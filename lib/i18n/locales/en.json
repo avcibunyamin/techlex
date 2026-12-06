@@ -34,7 +34,11 @@
     "chart_monthly": "Monthly",
     "chart_swipes": "Swipes",
     "chart_quiz": "Quiz",
-    "reviewCta": "Study Review-Needed Concepts"
+    "reviewCta": "Study Review-Needed Concepts",
+    "longestStreak": "Best: {{count}}",
+    "todaySwipes": "{{count}} swipes",
+    "todayNewTerms": "{{count}} new words",
+    "todayQuizCorrect": "{{count}} quiz correct"
   },
   "learn": {
     "title": "Learn",
@@ -73,7 +77,12 @@
     "savedQuiz": "Quiz these",
     "savedShowAll": "Show all",
     "savedNeedMore": "Save and see at least {{count}} words to quiz them.",
-    "savedStudy": "Study flashcards"
+    "savedStudy": "Study flashcards",
+    "quizSelected": "Quiz selected",
+    "selectedQuizSelectHint": "Select at least one category to quiz them.",
+    "selectedQuizNeedMore": "See at least {{count}} words in selected categories to quiz them ({{ready}}/{{count}}).",
+    "selectedQuizScope": "Selected categories ({{count}})",
+    "categoryProgressA11y": "{{learned}} of {{total}} learned"
   },
   "term": {
     "definition": "DEFINITION",

@@ -30,12 +30,21 @@ import {
   type GlobalSearchItem,
   type GlobalSearchSource,
 } from '@/lib/global-search';
+import {
+  computeCategoryNodeStats,
+  evaluateCategoryQuizSelection,
+  type CategoryNodeStats,
+} from '@/lib/category-quiz';
 
 function CategoryCheckbox({
   category,
   depth,
   selectedIds,
   onToggle,
+  statsMap,
+  rowDir,
+  shouldMirror,
+  textDirStyle,
   t,
   accent,
   tr,
@@ -44,6 +53,10 @@ function CategoryCheckbox({
   depth: number;
   selectedIds: Set<string>;
   onToggle: (id: string) => void;
+  statsMap: Record<string, CategoryNodeStats>;
+  rowDir: 'row' | 'row-reverse';
+  shouldMirror: boolean;
+  textDirStyle?: { writingDirection: 'rtl'; textAlign: 'right' };
   t: ReturnType<typeof useTheme>['colors'];
   accent: string;
   tr: (key: string, opts?: any) => string;
@@ -51,15 +64,25 @@ function CategoryCheckbox({
   const [expanded, setExpanded] = useState(depth === 0);
   const hasSubs = category.subcategories && category.subcategories.length > 0;
   const isSelected = selectedIds.has(category.id);
+  const stats = statsMap[category.id] ?? { learned: 0, total: 0 };
+  const isComplete = stats.total > 0 && stats.learned === stats.total;
+  const hasProgress = stats.learned > 0;
+  const isRTL = shouldMirror || I18nManager.isRTL;
 
   return (
-    <View style={{ marginLeft: depth > 0 ? spacing.xl : 0 }}>
+    <View style={depth > 0 ? (shouldMirror ? { marginRight: spacing.xl } : { marginLeft: spacing.xl }) : undefined}>
       <Pressable
-        style={[styles.nodeRow, { borderColor: t.border }]}
+        style={[styles.nodeRow, { borderColor: t.border, flexDirection: rowDir }]}
         onPress={() => onToggle(category.id)}
       >
         {depth > 0 && (
-          <View style={[styles.treeLine, { backgroundColor: t.border }]} />
+          <View
+            style={[
+              styles.treeLine,
+              shouldMirror ? styles.treeLineRtl : styles.treeLineLtr,
+              { backgroundColor: t.border },
+            ]}
+          />
         )}
 
         <View style={[
@@ -75,17 +98,52 @@ function CategoryCheckbox({
         <View style={[styles.nodeDot, { backgroundColor: category.color }]} />
         <Text style={[
           depth === 0 ? typography.headline : typography.subhead,
-          { color: t.text, flex: 1 }
+          { color: t.text, flex: 1 },
+          textDirStyle,
         ]}>
           {tr('categories.' + category.id)}
         </Text>
+        <View
+          style={[
+            styles.catProgressBadge,
+            {
+              backgroundColor: isComplete
+                ? colors.successMuted
+                : hasProgress
+                  ? colors.accentMuted
+                  : t.bgSubtle,
+              borderColor: isComplete
+                ? colors.success + '40'
+                : hasProgress
+                  ? accent + '40'
+                  : t.border,
+            },
+          ]}
+          accessibilityLabel={tr('explore.categoryProgressA11y', {
+            learned: stats.learned,
+            total: stats.total,
+          })}
+        >
+          <Text
+            style={[
+              typography.footnote,
+              {
+                color: isComplete ? colors.success : hasProgress ? accent : t.textTertiary,
+                fontWeight: '600',
+                writingDirection: 'ltr',
+              },
+            ]}
+          >
+            {stats.learned}/{stats.total}
+          </Text>
+        </View>
         {hasSubs && (
           <Pressable onPress={() => setExpanded(!expanded)} hitSlop={12}>
             <ChevronRight
               size={14}
               color={t.textTertiary}
               strokeWidth={1.5}
-              style={{ transform: [{ rotate: expanded ? '90deg' : '0deg' }] }}
+              style={{ transform: [{ rotate: expanded ? '90deg' : isRTL ? '180deg' : '0deg' }] }}
             />
           </Pressable>
         )}
@@ -97,6 +155,10 @@ function CategoryCheckbox({
           depth={depth + 1}
           selectedIds={selectedIds}
           onToggle={onToggle}
+          statsMap={statsMap}
+          rowDir={rowDir}
+          shouldMirror={shouldMirror}
+          textDirStyle={textDirStyle}
           t={t}
           accent={accent}
           tr={tr}
@@ -271,6 +333,55 @@ export default function ExploreScreen() {
   );
 
   const selectedSet = useMemo(() => new Set(selectedTags), [selectedTags]);
+
+  const categoryStats = useMemo(
+    () => computeCategoryNodeStats(categories, terms, progress),
+    [terms, progress]
+  );
+
+  const categoryQuiz = useMemo(
+    () =>
+      evaluateCategoryQuizSelection(
+        selectedTags,
+        categories,
+        terms,
+        progress,
+        MIN_SCOPED_QUIZ_SIZE
+      ),
+    [selectedTags, terms, progress]
+  );
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const selectedQuizReadyCount = useMemo(
+    () => countScopedQuizReady(categoryQuiz.termIds),
+    [countScopedQuizReady, categoryQuiz.termIds, progress, terms]
+  );
+  const canQuizSelected =
+    selectedTags.length > 0 && selectedQuizReadyCount >= MIN_SCOPED_QUIZ_SIZE;
+
+  const selectedQuizHint = useMemo(() => {
+    if (selectedTags.length === 0) {
+      return tr('explore.selectedQuizSelectHint');
+    }
+    if (selectedQuizReadyCount < MIN_SCOPED_QUIZ_SIZE) {
+      return tr('explore.selectedQuizNeedMore', {
+        ready: selectedQuizReadyCount,
+        count: MIN_SCOPED_QUIZ_SIZE,
+      });
+    }
+    return null;
+  }, [selectedTags.length, selectedQuizReadyCount, tr]);
+
+  const handleQuizSelected = useCallback(() => {
+    if (selectedTags.length === 0) return;
+    if (countScopedQuizReady(categoryQuiz.termIds) < MIN_SCOPED_QUIZ_SIZE) return;
+    const label =
+      selectedTags.length === 1 && i18n.exists(`categories.${selectedTags[0]}`)
+        ? tr(`categories.${selectedTags[0]}`)
+        : tr('explore.selectedQuizScope', { count: selectedTags.length });
+    setQuizScope({ ids: categoryQuiz.termIds, label });
+    router.navigate('/(tabs)/quiz' as unknown as Parameters<typeof router.navigate>[0]);
+  }, [selectedTags, categoryQuiz.termIds, countScopedQuizReady, i18n, tr, setQuizScope, router]);
 
   const handleSmartToggle = useCallback((id: string) => {
     const category = findCategoryById(id);
@@ -795,6 +906,39 @@ export default function ExploreScreen() {
               </Pressable>
             </View>
 
+            <View style={styles.mapQuizWrap}>
+              <Pressable
+                disabled={!canQuizSelected}
+                onPress={handleQuizSelected}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: !canQuizSelected }}
+                style={[
+                  styles.mapQuizBtn,
+                  {
+                    backgroundColor: canQuizSelected ? colors.accentMuted : t.bgSubtle,
+                    borderColor: canQuizSelected ? accent + '50' : t.border,
+                    flexDirection: rowDir,
+                  },
+                ]}
+              >
+                <Target size={15} color={canQuizSelected ? accent : t.textMuted} strokeWidth={2} />
+                <Text
+                  style={[
+                    typography.subhead,
+                    { color: canQuizSelected ? accent : t.textMuted, fontWeight: '600' },
+                    textDirStyle,
+                  ]}
+                >
+                  {tr('explore.quizSelected')}
+                </Text>
+              </Pressable>
+              {selectedQuizHint && (
+                <Text style={[typography.footnote, { color: t.textTertiary }, textDirStyle]}>
+                  {selectedQuizHint}
+                </Text>
+              )}
+            </View>
+
             {categories.map(cat => (
               <CategoryCheckbox
                 key={cat.id}
@@ -802,6 +946,10 @@ export default function ExploreScreen() {
                 depth={0}
                 selectedIds={selectedSet}
                 onToggle={handleSmartToggle}
+                statsMap={categoryStats}
+                rowDir={rowDir}
+                shouldMirror={shouldMirror}
+                textDirStyle={textDirStyle}
                 t={t}
                 accent={accent}
                 tr={tr}
@@ -950,6 +1098,19 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   mapContent: { padding: spacing.xl, paddingTop: 0, paddingBottom: 120 },
+  mapQuizWrap: {
+    marginBottom: spacing.md,
+    gap: spacing.xs,
+  },
+  mapQuizBtn: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.md,
+    borderWidth: 1,
+  },
   nodeRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -958,10 +1119,21 @@ const styles = StyleSheet.create({
   },
   treeLine: {
     position: 'absolute',
-    left: -spacing.md,
     top: 0,
     bottom: '50%',
     width: 1,
+  },
+  treeLineLtr: {
+    left: -spacing.md,
+  },
+  treeLineRtl: {
+    right: -spacing.md,
+  },
+  catProgressBadge: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: radius.full,
+    borderWidth: 0.5,
   },
   checkbox: {
     width: 20,

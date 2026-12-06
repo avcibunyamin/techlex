@@ -34,7 +34,11 @@
     "chart_monthly": "Aylık",
     "chart_swipes": "Kaydırmalar",
     "chart_quiz": "Test",
-    "reviewCta": "Tekrar Gerekli Kavramları Çalış"
+    "reviewCta": "Tekrar Gerekli Kavramları Çalış",
+    "longestStreak": "Rekor: {{count}}",
+    "todaySwipes": "{{count}} kaydırma",
+    "todayNewTerms": "{{count}} yeni kelime",
+    "todayQuizCorrect": "{{count}} doğru test"
   },
   "learn": {
     "title": "Öğren",
@@ -73,7 +77,12 @@
     "savedQuiz": "Bunlarla test et",
     "savedShowAll": "Tümünü göster",
     "savedNeedMore": "Test için en az {{count}} kelime kaydedip görmelisin.",
-    "savedStudy": "Kartlarla çalış"
+    "savedStudy": "Kartlarla çalış",
+    "quizSelected": "Seçililerle test et",
+    "selectedQuizSelectHint": "Test için en az bir kategori seç.",
+    "selectedQuizNeedMore": "Seçili kategorilerde test için en az {{count}} görülmüş kelime gerekli ({{ready}}/{{count}}).",
+    "selectedQuizScope": "Seçili kategoriler ({{count}})",
+    "categoryProgressA11y": "{{total}} kelimeden {{learned}} öğrenildi"
   },
   "term": {
     "definition": "TANIM",

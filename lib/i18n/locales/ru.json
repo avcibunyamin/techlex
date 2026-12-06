@@ -34,7 +34,11 @@
     "chart_monthly": "Месяц",
     "chart_swipes": "Свайпы",
     "chart_quiz": "Тест",
-    "reviewCta": "Повторить нужные термины"
+    "reviewCta": "Повторить нужные термины",
+    "longestStreak": "Рекорд: {{count}}",
+    "todaySwipes": "{{count}} свайпов",
+    "todayNewTerms": "{{count}} новых слов",
+    "todayQuizCorrect": "{{count}} верно в тесте"
   },
   "learn": {
     "title": "Учить",
@@ -73,7 +77,12 @@
     "savedQuiz": "Тест по этим словам",
     "savedShowAll": "Показать все",
     "savedNeedMore": "Сохраните и просмотрите не менее {{count}} слов, чтобы пройти тест.",
-    "savedStudy": "Учить по карточкам"
+    "savedStudy": "Учить по карточкам",
+    "quizSelected": "Тест по выбранным",
+    "selectedQuizSelectHint": "Выберите хотя бы одну категорию для теста.",
+    "selectedQuizNeedMore": "Просмотрите не менее {{count}} слов в выбранных категориях ({{ready}}/{{count}}).",
+    "selectedQuizScope": "Выбранные категории ({{count}})",
+    "categoryProgressA11y": "Изучено {{learned}} из {{total}}"
   },
   "term": {
     "definition": "ОПРЕДЕЛЕНИЕ",

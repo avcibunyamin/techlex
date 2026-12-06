@@ -34,7 +34,11 @@
     "chart_monthly": "Mensual",
     "chart_swipes": "Deslizamientos",
     "chart_quiz": "Quiz",
-    "reviewCta": "Estudiar conceptos a repasar"
+    "reviewCta": "Estudiar conceptos a repasar",
+    "longestStreak": "Récord: {{count}}",
+    "todaySwipes": "{{count}} deslizamientos",
+    "todayNewTerms": "{{count}} palabras nuevas",
+    "todayQuizCorrect": "{{count}} aciertos en test"
   },
   "learn": {
     "title": "Aprender",
@@ -73,7 +77,12 @@
     "savedQuiz": "Probar estas",
     "savedShowAll": "Mostrar todo",
     "savedNeedMore": "Guarda y revisa al menos {{count}} palabras para hacer un cuestionario.",
-    "savedStudy": "Estudiar con tarjetas"
+    "savedStudy": "Estudiar con tarjetas",
+    "quizSelected": "Probar seleccionadas",
+    "selectedQuizSelectHint": "Selecciona al menos una categoría para hacer un cuestionario.",
+    "selectedQuizNeedMore": "Revisa al menos {{count}} palabras en las categorías seleccionadas ({{ready}}/{{count}}).",
+    "selectedQuizScope": "Categorías seleccionadas ({{count}})",
+    "categoryProgressA11y": "{{learned}} de {{total}} aprendidas"
   },
   "term": {
     "definition": "DEFINICIÓN",

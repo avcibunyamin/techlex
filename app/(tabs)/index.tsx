@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View, ScrollView, Pressable, I18nManager } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, ArrowRight, BookOpen, Flame, Zap, Infinity, CheckCircle, RotateCcw } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, BookOpen, Flame, Zap, Infinity, CheckCircle, RotateCcw, Layers, Sparkles, Trophy } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/lib/store';
 import { useTheme } from '@/lib/useTheme';
@@ -11,6 +11,7 @@ import { getStats } from '@/lib/spaced-repetition';
 import { QUOTES, getDailyQuote } from '@/constants/quotes';
 import WeeklyChart, { ChartPeriod } from '@/components/WeeklyChart';
 import { buildHomeShortcut } from '@/lib/home-shortcut';
+import { getTodayActivity, resolveLongestStreak } from '@/lib/daily-activity';
 import { getTermLanguage } from '@/types';
 import type { Language } from '@/types';
 
@@ -20,7 +21,7 @@ export default function HomeScreen() {
   const { colors: t, isDark, accent } = useTheme();
   const router = useRouter();
   const { t: tr, i18n } = useTranslation();
-  const { isLoaded, loadData, streak, dailyGoal, todayCount, progress, terms, selectedTags, language, energyLevel, hasActivePremium, displayName, getReviewNeededTerms, packs, packsLoaded, activePackId, getDailyReviewQueue, getPackProgress, refillEnergy } = useAppStore();
+  const { isLoaded, loadData, streak, longestStreak, dailyGoal, todayCount, dailyStats, progress, terms, selectedTags, language, energyLevel, hasActivePremium, displayName, getReviewNeededTerms, packs, packsLoaded, activePackId, getDailyReviewQueue, getPackProgress, refillEnergy } = useAppStore();
   const isPremium = hasActivePremium();
   const [focusTick, setFocusTick] = useState(0);
 
@@ -79,6 +80,10 @@ export default function HomeScreen() {
     : getGreeting();
 
   const [chartPeriod, setChartPeriod] = useState<ChartPeriod>('daily');
+  // Recomputed on focus too so midnight day rollover updates today's summary.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const todayActivity = useMemo(() => getTodayActivity(dailyStats), [dailyStats, focusTick]);
+  const bestStreak = resolveLongestStreak(streak, longestStreak);
   const goalProgress = dailyGoal > 0 ? Math.min(todayCount / dailyGoal, 1) : 0;
   const goalComplete = todayCount >= dailyGoal;
 
@@ -103,20 +108,28 @@ export default function HomeScreen() {
 
         {/* Streak + Energy */}
         <View
-          style={[styles.streakRow, { borderColor: t.border }]}
+          style={[styles.streakRow, shortcutRow, { borderColor: t.border }]}
         >
-          <View style={styles.streakItem}>
-            <Flame size={16} color={streak > 0 ? '#F97316' : t.textTertiary} strokeWidth={2} />
-            <Text style={[typography.subhead, { color: t.text, marginLeft: spacing.sm }]}>
-              {tr('home.streak', { count: streak })}
-            </Text>
+          <View style={[styles.streakCluster, shortcutRow]}>
+            <View style={[styles.streakSubItem, shortcutRow]}>
+              <Flame size={16} color={streak > 0 ? '#F97316' : t.textTertiary} strokeWidth={2} />
+              <Text style={[typography.subhead, { color: t.text }, shortcutText]}>
+                {tr('home.streak', { count: streak })}
+              </Text>
+            </View>
+            <View style={[styles.recordBadge, shortcutRow, { backgroundColor: t.bgSubtle, borderColor: t.border }]}>
+              <Trophy size={12} color={bestStreak > 0 ? colors.warning : t.textTertiary} strokeWidth={2} />
+              <Text style={[typography.caption, { color: bestStreak > 0 ? t.textSecondary : t.textTertiary }, shortcutText]}>
+                {tr('home.longestStreak', { count: bestStreak })}
+              </Text>
+            </View>
           </View>
           <View style={[styles.divider, { backgroundColor: t.border }]} />
-          <View style={styles.streakItem}>
+          <View style={[styles.streakItem, shortcutRow]}>
             {isPremium
               ? <Infinity size={14} color={accent} strokeWidth={1.8} />
               : <Zap size={14} color={energyLevel > 0 ? colors.warning : colors.danger} strokeWidth={2} />}
-            <Text style={[typography.subhead, { color: energyLevel > 0 || isPremium ? t.text : colors.danger, marginLeft: spacing.sm }]}>
+            <Text style={[typography.subhead, { color: energyLevel > 0 || isPremium ? t.text : colors.danger }, shortcutText]}>
               {isPremium ? tr('profile.unlimited') : `${energyLevel}/30`}
             </Text>
           </View>
@@ -126,21 +139,29 @@ export default function HomeScreen() {
         <View
           style={[styles.dailyGoalCard, { backgroundColor: t.bgElevated, borderColor: t.border }]}
         >
-          <View style={styles.dailyGoalHeader}>
-            <Text style={[typography.caption, { color: t.textTertiary }]}>
+          <View style={[styles.dailyGoalHeader, shortcutRow]}>
+            <Text style={[typography.caption, { color: t.textTertiary }, shortcutText]}>
               {tr('home.dailyGoalLabel')}
             </Text>
             {goalComplete && (
-              <View style={styles.goalCompleteBadge}>
+              <View style={[styles.goalCompleteBadge, shortcutRow]}>
                 <CheckCircle size={12} color={colors.success} strokeWidth={2} />
-                <Text style={[typography.footnote, { color: colors.success, marginLeft: spacing.xs }]}>
+                <Text style={[typography.footnote, { color: colors.success }, shortcutText]}>
                   {tr('home.dailyGoalComplete')}
                 </Text>
               </View>
             )}
           </View>
-          <View style={styles.dailyGoalBarRow}>
-            <View style={[styles.dailyGoalBar, { backgroundColor: t.bgSubtle }]}>
+          <View style={[styles.dailyGoalBarRow, shortcutRow]}>
+            <View
+              style={[
+                styles.dailyGoalBar,
+                {
+                  backgroundColor: t.bgSubtle,
+                  alignItems: isArabic && !I18nManager.isRTL ? 'flex-end' : 'flex-start',
+                },
+              ]}
+            >
               <View
                 style={[
                   styles.dailyGoalFill,
@@ -151,9 +172,29 @@ export default function HomeScreen() {
                 ]}
               />
             </View>
-            <Text style={[typography.subhead, { color: goalComplete ? colors.success : t.text, fontWeight: '600' }]}>
+            <Text style={[typography.subhead, { color: goalComplete ? colors.success : t.text, fontWeight: '600' }, shortcutText]}>
               {todayCount}/{dailyGoal}
             </Text>
+          </View>
+          <View style={[styles.todayActivityRow, shortcutRow, { borderTopColor: t.border }]}>
+            <View style={[styles.activityBadge, shortcutRow, { backgroundColor: t.bgSubtle, borderColor: t.border }]}>
+              <Layers size={12} color={todayActivity.swipes > 0 ? accent : t.textTertiary} strokeWidth={2} />
+              <Text style={[typography.caption, { color: todayActivity.swipes > 0 ? t.text : t.textTertiary }, shortcutText]}>
+                {tr('home.todaySwipes', { count: todayActivity.swipes })}
+              </Text>
+            </View>
+            <View style={[styles.activityBadge, shortcutRow, { backgroundColor: t.bgSubtle, borderColor: t.border }]}>
+              <Sparkles size={12} color={todayActivity.newTerms > 0 ? colors.warning : t.textTertiary} strokeWidth={2} />
+              <Text style={[typography.caption, { color: todayActivity.newTerms > 0 ? t.text : t.textTertiary }, shortcutText]}>
+                {tr('home.todayNewTerms', { count: todayActivity.newTerms })}
+              </Text>
+            </View>
+            <View style={[styles.activityBadge, shortcutRow, { backgroundColor: t.bgSubtle, borderColor: t.border }]}>
+              <CheckCircle size={12} color={todayActivity.quizCorrect > 0 ? colors.success : t.textTertiary} strokeWidth={2} />
+              <Text style={[typography.caption, { color: todayActivity.quizCorrect > 0 ? t.text : t.textTertiary }, shortcutText]}>
+                {tr('home.todayQuizCorrect', { count: todayActivity.quizCorrect })}
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -305,7 +346,6 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { padding: spacing.xl, paddingBottom: spacing['6xl'], maxWidth: 800, alignSelf: 'center' as const, width: '100%' as any },
   streakRow: {
-    flexDirection: 'row',
     alignItems: 'center',
     marginTop: spacing['2xl'],
     marginBottom: spacing.xl,
@@ -313,7 +353,28 @@ const styles = StyleSheet.create({
     borderTopWidth: 0.5,
     borderBottomWidth: 0.5,
   },
-  streakItem: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  streakCluster: {
+    flex: 1,
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    columnGap: spacing.sm,
+    rowGap: spacing.xs,
+    paddingHorizontal: spacing.xs,
+  },
+  streakSubItem: {
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  recordBadge: {
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: radius.full,
+    borderWidth: 0.5,
+  },
+  streakItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
   divider: { width: 1, height: 20 },
   dailyGoalCard: {
     padding: spacing.xl,
@@ -322,19 +383,33 @@ const styles = StyleSheet.create({
     marginBottom: spacing['2xl'],
   },
   dailyGoalHeader: {
-    flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: spacing.md,
   },
   goalCompleteBadge: {
-    flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.xs,
   },
   dailyGoalBarRow: {
-    flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.lg,
+  },
+  todayActivityRow: {
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.lg,
+    paddingTop: spacing.md,
+    borderTopWidth: 0.5,
+  },
+  activityBadge: {
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.full,
+    borderWidth: 0.5,
   },
   dailyGoalBar: {
     flex: 1,

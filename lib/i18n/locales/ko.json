@@ -34,7 +34,11 @@
     "chart_monthly": "월별",
     "chart_swipes": "스와이프",
     "chart_quiz": "퀴즈",
-    "reviewCta": "복습 필요한 개념 학습하기"
+    "reviewCta": "복습 필요한 개념 학습하기",
+    "longestStreak": "최고: {{count}}일",
+    "todaySwipes": "스와이프 {{count}}",
+    "todayNewTerms": "새 단어 {{count}}",
+    "todayQuizCorrect": "퀴즈 정답 {{count}}"
   },
   "learn": {
     "title": "학습",
@@ -73,7 +77,12 @@
     "savedQuiz": "이 단어들로 퀴즈",
     "savedShowAll": "모두 보기",
     "savedNeedMore": "퀴즈를 풀려면 최소 {{count}}개의 단어를 저장하고 확인하세요.",
-    "savedStudy": "카드로 학습"
+    "savedStudy": "카드로 학습",
+    "quizSelected": "선택한 카테고리로 퀴즈",
+    "selectedQuizSelectHint": "퀴즈를 풀려면 카테고리를 하나 이상 선택하세요.",
+    "selectedQuizNeedMore": "선택한 카테고리에서 최소 {{count}}개의 단어를 확인하세요 ({{ready}}/{{count}}).",
+    "selectedQuizScope": "선택한 카테고리 ({{count}})",
+    "categoryProgressA11y": "{{total}}개 중 {{learned}}개 학습 완료"
   },
   "term": {
     "definition": "정의",

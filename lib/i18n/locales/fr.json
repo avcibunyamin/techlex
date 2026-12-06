@@ -34,7 +34,11 @@
     "chart_monthly": "Mensuel",
     "chart_swipes": "Balayages",
     "chart_quiz": "Quiz",
-    "reviewCta": "Réviser les concepts à revoir"
+    "reviewCta": "Réviser les concepts à revoir",
+    "longestStreak": "Record : {{count}}",
+    "todaySwipes": "{{count}} balayages",
+    "todayNewTerms": "{{count}} nouveaux mots",
+    "todayQuizCorrect": "{{count}} réponses justes"
   },
   "learn": {
     "title": "Apprendre",
@@ -73,7 +77,12 @@
     "savedQuiz": "Quiz sur ces mots",
     "savedShowAll": "Tout afficher",
     "savedNeedMore": "Enregistre et consulte au moins {{count}} mots pour lancer un quiz.",
-    "savedStudy": "Réviser par cartes"
+    "savedStudy": "Réviser par cartes",
+    "quizSelected": "Quiz sur la sélection",
+    "selectedQuizSelectHint": "Sélectionne au moins une catégorie pour lancer un quiz.",
+    "selectedQuizNeedMore": "Consulte au moins {{count}} mots dans les catégories sélectionnées ({{ready}}/{{count}}).",
+    "selectedQuizScope": "Catégories sélectionnées ({{count}})",
+    "categoryProgressA11y": "{{learned}} sur {{total}} appris"
   },
   "term": {
     "definition": "DÉFINITION",

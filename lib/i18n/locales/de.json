@@ -34,7 +34,11 @@
     "chart_monthly": "Monatlich",
     "chart_swipes": "Wischer",
     "chart_quiz": "Quiz",
-    "reviewCta": "Wiederholungsbedürftige Begriffe lernen"
+    "reviewCta": "Wiederholungsbedürftige Begriffe lernen",
+    "longestStreak": "Rekord: {{count}}",
+    "todaySwipes": "{{count}} Wischer",
+    "todayNewTerms": "{{count}} neue Wörter",
+    "todayQuizCorrect": "{{count}} Quiz richtig"
   },
   "learn": {
     "title": "Lernen",
@@ -73,7 +77,12 @@
     "savedQuiz": "Diese abfragen",
     "savedShowAll": "Alle anzeigen",
     "savedNeedMore": "Speichere und sieh dir mindestens {{count}} Wörter an, um sie abzufragen.",
-    "savedStudy": "Mit Karten lernen"
+    "savedStudy": "Mit Karten lernen",
+    "quizSelected": "Auswahl abfragen",
+    "selectedQuizSelectHint": "Wähle mindestens eine Kategorie für ein Quiz aus.",
+    "selectedQuizNeedMore": "Sieh dir mindestens {{count}} Wörter in den gewählten Kategorien an ({{ready}}/{{count}}).",
+    "selectedQuizScope": "Ausgewählte Kategorien ({{count}})",
+    "categoryProgressA11y": "{{learned}} von {{total}} gelernt"
   },
   "term": {
     "definition": "DEFINITION",

@@ -34,7 +34,11 @@
     "chart_monthly": "月別",
     "chart_swipes": "スワイプ",
     "chart_quiz": "クイズ",
-    "reviewCta": "復習が必要な概念を学習"
+    "reviewCta": "復習が必要な概念を学習",
+    "longestStreak": "最長: {{count}}日",
+    "todaySwipes": "スワイプ {{count}}",
+    "todayNewTerms": "新規 {{count}}語",
+    "todayQuizCorrect": "クイズ正解 {{count}}"
   },
   "learn": {
     "title": "学習",
@@ -73,7 +77,12 @@
     "savedQuiz": "これらでクイズ",
     "savedShowAll": "すべて表示",
     "savedNeedMore": "クイズを始めるには、少なくとも{{count}}個の単語を保存して閲覧してください。",
-    "savedStudy": "カードで学習"
+    "savedStudy": "カードで学習",
+    "quizSelected": "選択したカテゴリーでクイズ",
+    "selectedQuizSelectHint": "クイズを始めるにはカテゴリーを1つ以上選択してください。",
+    "selectedQuizNeedMore": "選択したカテゴリーで少なくとも{{count}}個の単語を閲覧してください（{{ready}}/{{count}}）。",
+    "selectedQuizScope": "選択したカテゴリー（{{count}}）",
+    "categoryProgressA11y": "{{total}}語中{{learned}}語を習得"
   },
   "term": {
     "definition": "定義",

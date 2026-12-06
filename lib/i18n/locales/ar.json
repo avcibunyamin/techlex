@@ -34,7 +34,11 @@
     "chart_monthly": "شهري",
     "chart_swipes": "التمريرات",
     "chart_quiz": "اختبار",
-    "reviewCta": "ادرس المفاهيم التي تحتاج مراجعة"
+    "reviewCta": "ادرس المفاهيم التي تحتاج مراجعة",
+    "longestStreak": "الأطول: {{count}}",
+    "todaySwipes": "{{count}} تمريرة",
+    "todayNewTerms": "{{count}} كلمة جديدة",
+    "todayQuizCorrect": "{{count}} اختبار صحيح"
   },
   "learn": {
     "title": "تعلّم",
@@ -73,7 +77,12 @@
     "savedQuiz": "اختبر هذه الكلمات",
     "savedShowAll": "عرض الكل",
     "savedNeedMore": "احفظ وشاهد {{count}} كلمات على الأقل لاختبارها.",
-    "savedStudy": "دراسة بالبطاقات"
+    "savedStudy": "دراسة بالبطاقات",
+    "quizSelected": "اختبر الفئات المحددة",
+    "selectedQuizSelectHint": "اختر فئة واحدة على الأقل لبدء الاختبار.",
+    "selectedQuizNeedMore": "شاهد {{count}} كلمات على الأقل في الفئات المحددة لاختبارها ({{ready}}/{{count}}).",
+    "selectedQuizScope": "الفئات المحددة ({{count}})",
+    "categoryProgressA11y": "تم تعلّم {{learned}} من أصل {{total}}"
   },
   "term": {
     "definition": "التعريف",
