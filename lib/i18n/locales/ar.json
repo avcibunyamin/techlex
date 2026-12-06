@@ -55,7 +55,9 @@
     "reviewMode": "مراجعة",
     "newTerms": "تعلم مصطلحات جديدة",
     "newTermsSub": "{{count}} مصطلح جاهز",
-    "noReview": "لا توجد مصطلحات للمراجعة"
+    "noReview": "لا توجد مصطلحات للمراجعة",
+    "categoryFilter": "الفئة: {{category}}",
+    "clearCategoryFilter": "إزالة فلتر الفئة"
   },
   "explore": {
     "title": "استكشاف",
@@ -150,7 +152,8 @@
     "deleteAccountConfirm": "سيتم حذف حسابك وجميع تقدمك في التعلم نهائيًا. لا يمكن التراجع عن هذا الإجراء.",
     "dailyGoal": "الهدف اليومي",
     "dailyGoalCards": "{{count}} بطاقة",
-    "packProgress": "تقدّم الحزم"
+    "packProgress": "تقدّم الحزم",
+    "categoryProgressCounts": "{{seen}} تمت مشاهدتها · {{mastered}} متقنة / {{total}}"
   },
   "auth": {
     "welcomeBack": "أهلاً بعودتك",

@@ -55,7 +55,9 @@
     "reviewMode": "Revisar",
     "newTerms": "Aprender novos termos",
     "newTermsSub": "{{count}} termos prontos",
-    "noReview": "Nenhum termo para revisar"
+    "noReview": "Nenhum termo para revisar",
+    "categoryFilter": "Categoria: {{category}}",
+    "clearCategoryFilter": "Limpar filtro de categoria"
   },
   "explore": {
     "title": "Explorar",
@@ -150,7 +152,8 @@
     "deleteAccountConfirm": "Sua conta e todo o seu progresso de aprendizado serão excluídos permanentemente. Esta ação não pode ser desfeita.",
     "dailyGoal": "Meta diária",
     "dailyGoalCards": "{{count}} cartões",
-    "packProgress": "Progresso nos pacotes"
+    "packProgress": "Progresso nos pacotes",
+    "categoryProgressCounts": "{{seen}} vistos · {{mastered}} dominados / {{total}}"
   },
   "auth": {
     "welcomeBack": "Bem-vindo de volta",

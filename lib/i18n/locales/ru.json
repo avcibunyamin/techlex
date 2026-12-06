@@ -55,7 +55,9 @@
     "reviewMode": "Повторить",
     "newTerms": "Учить новые термины",
     "newTermsSub": "{{count}} терминов готово",
-    "noReview": "Нет терминов для повторения"
+    "noReview": "Нет терминов для повторения",
+    "categoryFilter": "Категория: {{category}}",
+    "clearCategoryFilter": "Сбросить фильтр категории"
   },
   "explore": {
     "title": "Обзор",
@@ -150,7 +152,8 @@
     "deleteAccountConfirm": "Ваш аккаунт и весь прогресс обучения будут удалены навсегда. Это действие нельзя отменить.",
     "dailyGoal": "Дневная цель",
     "dailyGoalCards": "{{count}} карт.",
-    "packProgress": "Прогресс по наборам"
+    "packProgress": "Прогресс по наборам",
+    "categoryProgressCounts": "{{seen}} просмотрено · {{mastered}} освоено / {{total}}"
   },
   "auth": {
     "welcomeBack": "С возвращением",

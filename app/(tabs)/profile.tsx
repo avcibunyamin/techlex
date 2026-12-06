@@ -26,6 +26,7 @@ import { shareText, ShareTextResult } from '@/lib/share-text';
 import { DAILY_GOAL_OPTIONS } from '@/lib/daily-goal';
 import { SPEECH_RATES } from '@/lib/speech-logic';
 import { buildBadgeShowcase } from '@/lib/badge-showcase';
+import { computeCategoryProgress } from '@/lib/category-progress';
 import { Language, getTermLanguage } from '@/types';
 
 const BADGE_ICON_MAP: Record<string, typeof Award> = {
@@ -55,6 +56,7 @@ export default function ProfileScreen() {
     totalSwipes, xp, earnedBadges, getLevel, getLeague, hasActivePremium,
     cancelAtPeriodEnd, currentPeriodEnd, setCancelAtPeriodEnd,
     packs, packsLoaded, getAllPacksProgress, getShareSummaryInput,
+    setSelectedTags, setReviewMode, setStudyDeck,
   } = useAppStore();
 
   const isArabic = language === 'ar';
@@ -219,14 +221,17 @@ export default function ProfileScreen() {
 
   const ThemeIcon = themeMode === 'light' ? Sun : themeMode === 'dark' ? Moon : Monitor;
 
-  const categoryProgress = useMemo(() => categories.map(cat => {
-    const catTerms = terms.filter(term => term.tags.includes(cat.id));
-    const mastered = catTerms.filter(term => {
-      const p = progress[term.id];
-      return p && p.box >= 4;
-    }).length;
-    return { ...cat, total: catTerms.length, mastered };
-  }).filter(cat => cat.mastered > 0), [terms, progress]);
+  const categoryProgress = useMemo(
+    () => computeCategoryProgress(categories, terms, progress),
+    [terms, progress]
+  );
+
+  const handleStudyCategory = (categoryId: string) => {
+    setReviewMode(false);
+    setStudyDeck(null);
+    setSelectedTags([categoryId]);
+    router.navigate('/(tabs)/learn' as unknown as Parameters<typeof router.navigate>[0]);
+  };
 
   const badgeShowcase = useMemo(() => buildBadgeShowcase(earnedBadges), [earnedBadges]);
   const earnedBadgeCount = useMemo(
@@ -551,28 +556,78 @@ export default function ProfileScreen() {
         </View>
 
         {/* Category Progress */}
-        <Text style={[typography.caption, { color: t.textTertiary, marginTop: spacing['3xl'], marginBottom: spacing.lg }]}>
-          {tr('profile.masteryByCategory')}
-        </Text>
-        {categoryProgress.map(cat => (
-          <View key={cat.id} style={[styles.categoryRow, { borderColor: t.border }]}>
-            <View style={[styles.catDot, { backgroundColor: cat.color }]} />
-            <View style={{ flex: 1 }}>
-              <View style={styles.catHeader}>
-                <Text style={[typography.subhead, { color: t.text }]}>{tr('categories.' + cat.id)}</Text>
-                <Text style={[typography.footnote, { color: t.textTertiary }]}>
-                  {cat.mastered} / {cat.total}
-                </Text>
-              </View>
-              <View style={[styles.catBar, { backgroundColor: t.bgSubtle }]}>
-                <View style={[styles.catBarFill, {
-                  backgroundColor: cat.color,
-                  width: `${cat.total > 0 ? (cat.mastered / cat.total) * 100 : 0}%`,
-                }]} />
-              </View>
-            </View>
-          </View>
-        ))}
+        {categoryProgress.length > 0 && (
+          <>
+            <Text style={[typography.caption, { color: t.textTertiary, marginTop: spacing['3xl'], marginBottom: spacing.lg }, textDirStyle]}>
+              {tr('profile.masteryByCategory')}
+            </Text>
+            {categoryProgress.map(cat => {
+              const catTitle = i18n.exists('categories.' + cat.id) ? tr('categories.' + cat.id) : cat.name[termLang];
+              const countsText = tr('profile.categoryProgressCounts', {
+                seen: cat.seen,
+                mastered: cat.mastered,
+                total: cat.total,
+              });
+              const seenRatio = cat.total > 0 ? Math.min(1, Math.max(0, cat.seen / cat.total)) : 0;
+              const masteredRatio = cat.total > 0 ? Math.min(1, Math.max(0, cat.mastered / cat.total)) : 0;
+              const barAnchor = isArabic && !I18nManager.isRTL ? ({ right: 0 } as const) : ({ left: 0 } as const);
+              return (
+                <Pressable
+                  key={cat.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${catTitle}, ${countsText}`}
+                  onPress={() => handleStudyCategory(cat.id)}
+                  style={({ pressed }) => [
+                    styles.categoryRow,
+                    { borderColor: t.border, flexDirection: rowDir, opacity: pressed ? 0.7 : 1 },
+                  ]}
+                >
+                  <View style={[styles.catDot, { backgroundColor: cat.color }]} />
+                  <View style={{ flex: 1 }}>
+                    <View style={[styles.catHeader, { flexDirection: rowDir, alignItems: 'center', flexWrap: 'wrap', gap: spacing.xs }]}>
+                      <Text style={[typography.subhead, { color: t.text }, textDirStyle]}>{catTitle}</Text>
+                      <Text style={[typography.footnote, { color: t.textTertiary }, textDirStyle]}>
+                        {countsText}
+                      </Text>
+                    </View>
+                    <View style={[styles.catBar, { backgroundColor: t.bgSubtle }]}>
+                      <View
+                        style={[
+                          styles.catBarLayer,
+                          barAnchor,
+                          {
+                            backgroundColor: cat.color + '40',
+                            width: `${seenRatio * 100}%`,
+                            minWidth: 2,
+                          },
+                        ]}
+                      />
+                      {cat.mastered > 0 && (
+                        <View
+                          style={[
+                            styles.catBarLayer,
+                            barAnchor,
+                            {
+                              backgroundColor: cat.color,
+                              width: `${masteredRatio * 100}%`,
+                              minWidth: 2,
+                            },
+                          ]}
+                        />
+                      )}
+                    </View>
+                  </View>
+                  <ChevronRight
+                    size={14}
+                    color={t.textTertiary}
+                    strokeWidth={1.5}
+                    style={isArabic ? { transform: [{ rotate: '180deg' }] } : undefined}
+                  />
+                </Pressable>
+              );
+            })}
+          </>
+        )}
 
         {/* ==================== HESAP AYARLARI ==================== */}
         <Text style={[typography.caption, { color: t.textTertiary, marginTop: spacing['3xl'], marginBottom: spacing.lg }]}>
@@ -1140,8 +1195,9 @@ const styles = StyleSheet.create({
   },
   catDot: { width: 8, height: 8, borderRadius: 4 },
   catHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm },
-  catBar: { height: 3, borderRadius: 2, overflow: 'hidden' },
+  catBar: { height: 3, borderRadius: 2, overflow: 'hidden', position: 'relative' },
   catBarFill: { height: '100%', borderRadius: 2, minWidth: 2 },
+  catBarLayer: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2 },
   settingsGroup: { borderRadius: radius.lg, borderWidth: 0.5, overflow: 'hidden' },
   settingRow: {
     flexDirection: 'row',

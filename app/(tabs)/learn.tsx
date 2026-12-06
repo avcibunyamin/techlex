@@ -17,7 +17,7 @@ export default function LearnScreen() {
   const { colors: t, accent } = useTheme();
   const router = useRouter();
   const { t: tr, i18n } = useTranslation();
-  const { language, getTermsForReview, getReviewNeededTerms, selectedTags, todayCount, energyLevel, hasActivePremium, streak, reviewMode, setReviewMode, studyDeck, setStudyDeck, progress, packs, activePackId, getPackProgress, packsLoaded, getDailyReviewQueue } = useAppStore();
+  const { language, getTermsForReview, getReviewNeededTerms, selectedTags, setSelectedTags, todayCount, energyLevel, hasActivePremium, streak, reviewMode, setReviewMode, studyDeck, setStudyDeck, progress, packs, activePackId, getPackProgress, packsLoaded, getDailyReviewQueue } = useAppStore();
 
   const [phase, setPhase] = useState<LearnPhase>(() => (studyDeck ? 'deck' : 'choose'));
   const [dailyTerms, setDailyTerms] = useState<Term[]>([]);
@@ -50,6 +50,13 @@ export default function LearnScreen() {
   const terms = studyDeck ? studyDeck.terms : (reviewMode ? reviewOnlyTerms : normalTerms);
   const isPremium = hasActivePremium();
   const reviewCount = reviewOnlyTerms.length;
+
+  const selectedCategoryText = useMemo(() => {
+    if (selectedTags.length === 0) return '';
+    return selectedTags
+      .map((tag) => (i18n.exists(`categories.${tag}`) ? tr(`categories.${tag}`) : tag))
+      .join(', ');
+  }, [selectedTags, i18n, tr]);
 
   useEffect(() => {
     if (studyDeck) {
@@ -145,6 +152,38 @@ export default function LearnScreen() {
             <Text style={[typography.callout, { color: t.textTertiary, marginTop: spacing.sm }]}>
               {tr('learn.chooseMode')}
             </Text>
+            {selectedTags.length > 0 && (
+              <View
+                style={[
+                  styles.categoryFilterChip,
+                  {
+                    backgroundColor: accent + '15',
+                    borderColor: accent + '40',
+                    flexDirection: rowDir,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    typography.footnote,
+                    { color: accent, fontWeight: '600', flexShrink: 1 },
+                    textDirStyle,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {tr('learn.categoryFilter', { category: selectedCategoryText })}
+                </Text>
+                <Pressable
+                  onPress={() => setSelectedTags([])}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={tr('learn.clearCategoryFilter')}
+                  style={styles.categoryFilterClear}
+                >
+                  <X size={13} color={accent} strokeWidth={2.2} />
+                </Pressable>
+              </View>
+            )}
           </View>
 
           <View style={styles.chooseCards}>
@@ -284,6 +323,14 @@ export default function LearnScreen() {
               {studyDeck ? studyDeck.label : tr('learn.title')}
             </Text>
           </Pressable>
+          {!studyDeck && !reviewMode && selectedTags.length > 0 && (
+            <Text
+              style={[typography.footnote, { color: accent, fontWeight: '600', marginTop: 2 }, textDirStyle]}
+              numberOfLines={1}
+            >
+              {selectedCategoryText}
+            </Text>
+          )}
         </View>
 
         <View style={[styles.headerRight, { flexDirection: rowDir }]}>
@@ -393,6 +440,19 @@ const styles = StyleSheet.create({
   chooseHeader: {
     alignItems: 'center',
     marginBottom: spacing['3xl'],
+  },
+  categoryFilterChip: {
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    maxWidth: '100%',
+  },
+  categoryFilterClear: {
+    padding: 2,
   },
   chooseCards: {
     flexDirection: 'row',

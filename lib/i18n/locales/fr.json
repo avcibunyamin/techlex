@@ -55,7 +55,9 @@
     "reviewMode": "Réviser",
     "newTerms": "Apprendre de nouveaux termes",
     "newTermsSub": "{{count}} termes prêts",
-    "noReview": "Aucun terme à réviser"
+    "noReview": "Aucun terme à réviser",
+    "categoryFilter": "Catégorie : {{category}}",
+    "clearCategoryFilter": "Effacer le filtre de catégorie"
   },
   "explore": {
     "title": "Explorer",
@@ -150,7 +152,8 @@
     "deleteAccountConfirm": "Votre compte et toutes vos données de progression seront supprimés définitivement. Cette action est irréversible.",
     "dailyGoal": "Objectif quotidien",
     "dailyGoalCards": "{{count}} cartes",
-    "packProgress": "Progression des packs"
+    "packProgress": "Progression des packs",
+    "categoryProgressCounts": "{{seen}} vus · {{mastered}} maîtrisés / {{total}}"
   },
   "auth": {
     "welcomeBack": "Content de te revoir",

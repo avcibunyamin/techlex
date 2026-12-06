@@ -55,7 +55,9 @@
     "reviewMode": "Review",
     "newTerms": "Learn New Terms",
     "newTermsSub": "{{count}} terms ready",
-    "noReview": "No terms to review"
+    "noReview": "No terms to review",
+    "categoryFilter": "Category: {{category}}",
+    "clearCategoryFilter": "Clear category filter"
   },
   "explore": {
     "title": "Explore",
@@ -150,7 +152,8 @@
     "deleteAccountConfirm": "This will permanently delete your account and all learning progress. This cannot be undone.",
     "dailyGoal": "Daily goal",
     "dailyGoalCards": "{{count}} cards",
-    "packProgress": "Pack progress"
+    "packProgress": "Pack progress",
+    "categoryProgressCounts": "{{seen}} seen · {{mastered}} mastered / {{total}}"
   },
   "auth": {
     "welcomeBack": "Welcome back",

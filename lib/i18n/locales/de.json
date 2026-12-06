@@ -55,7 +55,9 @@
     "reviewMode": "Wiederholen",
     "newTerms": "Neue Begriffe lernen",
     "newTermsSub": "{{count}} Begriffe bereit",
-    "noReview": "Keine Begriffe zum Wiederholen"
+    "noReview": "Keine Begriffe zum Wiederholen",
+    "categoryFilter": "Kategorie: {{category}}",
+    "clearCategoryFilter": "Kategoriefilter zurücksetzen"
   },
   "explore": {
     "title": "Entdecken",
@@ -150,7 +152,8 @@
     "deleteAccountConfirm": "Ihr Konto und Ihr gesamter Lernfortschritt werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.",
     "dailyGoal": "Tagesziel",
     "dailyGoalCards": "{{count}} Karten",
-    "packProgress": "Paketfortschritt"
+    "packProgress": "Paketfortschritt",
+    "categoryProgressCounts": "{{seen}} gesehen · {{mastered}} gemeistert / {{total}}"
   },
   "auth": {
     "welcomeBack": "Willkommen zurück",

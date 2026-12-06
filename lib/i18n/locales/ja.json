@@ -55,7 +55,9 @@
     "reviewMode": "復習する",
     "newTerms": "新しい用語を学ぶ",
     "newTermsSub": "{{count}}個の用語が準備完了",
-    "noReview": "復習する用語はありません"
+    "noReview": "復習する用語はありません",
+    "categoryFilter": "カテゴリー: {{category}}",
+    "clearCategoryFilter": "カテゴリーフィルターを解除"
   },
   "explore": {
     "title": "探索",
@@ -150,7 +152,8 @@
     "deleteAccountConfirm": "アカウントとすべての学習進捗が完全に削除されます。この操作は取り消せません。",
     "dailyGoal": "1日の目標",
     "dailyGoalCards": "{{count}}枚",
-    "packProgress": "パックの進捗"
+    "packProgress": "パックの進捗",
+    "categoryProgressCounts": "{{seen}} 閲覧 · {{mastered}} 習得 / {{total}}"
   },
   "auth": {
     "welcomeBack": "おかえりなさい",

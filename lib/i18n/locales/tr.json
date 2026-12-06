@@ -55,7 +55,9 @@
     "reviewMode": "Tekrar Et",
     "newTerms": "Yeni Terim Öğren",
     "newTermsSub": "{{count}} terim hazır",
-    "noReview": "Tekrar edilecek terim yok"
+    "noReview": "Tekrar edilecek terim yok",
+    "categoryFilter": "Kategori: {{category}}",
+    "clearCategoryFilter": "Kategori filtresini temizle"
   },
   "explore": {
     "title": "Keşfet",
@@ -150,7 +152,8 @@
     "deleteAccountConfirm": "Hesabınız ve tüm öğrenme ilerlemeniz kalıcı olarak silinecektir. Bu işlem geri alınamaz.",
     "dailyGoal": "Günlük hedef",
     "dailyGoalCards": "{{count}} kart",
-    "packProgress": "Paket ilerlemesi"
+    "packProgress": "Paket ilerlemesi",
+    "categoryProgressCounts": "{{seen}} görülen · {{mastered}} ustalaşılan / {{total}}"
   },
   "auth": {
     "welcomeBack": "Tekrar hoş geldin",

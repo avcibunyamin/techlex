@@ -55,7 +55,9 @@
     "reviewMode": "복습하기",
     "newTerms": "새 용어 배우기",
     "newTermsSub": "{{count}}개 용어 준비됨",
-    "noReview": "복습할 용어가 없습니다"
+    "noReview": "복습할 용어가 없습니다",
+    "categoryFilter": "카테고리: {{category}}",
+    "clearCategoryFilter": "카테고리 필터 지우기"
   },
   "explore": {
     "title": "탐색",
@@ -150,7 +152,8 @@
     "deleteAccountConfirm": "계정과 모든 학습 진행 상황이 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
     "dailyGoal": "일일 목표",
     "dailyGoalCards": "{{count}}장",
-    "packProgress": "팩 진행도"
+    "packProgress": "팩 진행도",
+    "categoryProgressCounts": "{{seen}} 본 항목 · {{mastered}} 완전 습득 / {{total}}"
   },
   "auth": {
     "welcomeBack": "다시 오셨군요",
