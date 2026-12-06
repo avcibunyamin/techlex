@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View, ScrollView, Pressable, I18nManager } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, ArrowRight, BookOpen, Flame, Zap, Infinity, CheckCircle, RotateCcw } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -20,17 +20,27 @@ export default function HomeScreen() {
   const { colors: t, isDark, accent } = useTheme();
   const router = useRouter();
   const { t: tr, i18n } = useTranslation();
-  const { isLoaded, loadData, streak, dailyGoal, todayCount, progress, terms, selectedTags, language, energyLevel, hasActivePremium, displayName, getReviewNeededTerms, packs, packsLoaded, activePackId, getDailyReviewQueue, getPackProgress } = useAppStore();
+  const { isLoaded, loadData, streak, dailyGoal, todayCount, progress, terms, selectedTags, language, energyLevel, hasActivePremium, displayName, getReviewNeededTerms, packs, packsLoaded, activePackId, getDailyReviewQueue, getPackProgress, refillEnergy } = useAppStore();
   const isPremium = hasActivePremium();
+  const [focusTick, setFocusTick] = useState(0);
 
   useEffect(() => {
     if (!isLoaded) loadData();
   }, [isLoaded]);
 
+  useFocusEffect(
+    useCallback(() => {
+      refillEnergy();
+      setFocusTick((n) => n + 1);
+    }, [refillEnergy])
+  );
+
   const progressValues = Object.values(progress);
   const stats = getStats(progressValues);
   const seenCount = progressValues.filter(p => p.timesSeen > 0).length;
-  const reviewTerms = useMemo(() => getReviewNeededTerms(), [progress, terms]);
+  // Recomputed on focus too, because cards become due as time passes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const reviewTerms = useMemo(() => getReviewNeededTerms(), [progress, terms, packsLoaded, focusTick]);
 
   // Shortcut card: daily review (same flow as the packs screen) + resume last pack.
   const activePack = activePackId ? packs.find((p) => p.id === activePackId) ?? null : null;
@@ -44,7 +54,7 @@ export default function HomeScreen() {
         activePackSeen: activePack ? getPackProgress(activePack.id).seen : 0,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [progress, terms, packsLoaded, activePackId, activePack]
+    [progress, terms, packsLoaded, activePackId, activePack, focusTick]
   );
   const continuePackTitle =
     shortcut.kind === 'study' && shortcut.continuePackId && activePack
