@@ -70,7 +70,8 @@
     "savedEmpty": "Tippe auf das Lesezeichen eines Wortes, um es hier zu speichern.",
     "savedQuiz": "Diese abfragen",
     "savedShowAll": "Alle anzeigen",
-    "savedNeedMore": "Speichere und sieh dir mindestens {{count}} Wörter an, um sie abzufragen."
+    "savedNeedMore": "Speichere und sieh dir mindestens {{count}} Wörter an, um sie abzufragen.",
+    "savedStudy": "Mit Karten lernen"
   },
   "term": {
     "definition": "DEFINITION",

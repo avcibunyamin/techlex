@@ -70,7 +70,8 @@
     "savedEmpty": "Tap the bookmark on a word to keep it here.",
     "savedQuiz": "Quiz these",
     "savedShowAll": "Show all",
-    "savedNeedMore": "Save and see at least {{count}} words to quiz them."
+    "savedNeedMore": "Save and see at least {{count}} words to quiz them.",
+    "savedStudy": "Study flashcards"
   },
   "term": {
     "definition": "DEFINITION",

@@ -17,9 +17,9 @@ export default function LearnScreen() {
   const { colors: t, accent } = useTheme();
   const router = useRouter();
   const { t: tr, i18n } = useTranslation();
-  const { language, getTermsForReview, getReviewNeededTerms, selectedTags, todayCount, energyLevel, hasActivePremium, streak, reviewMode, setReviewMode, progress, packs, activePackId, getPackProgress, packsLoaded, getDailyReviewQueue } = useAppStore();
+  const { language, getTermsForReview, getReviewNeededTerms, selectedTags, todayCount, energyLevel, hasActivePremium, streak, reviewMode, setReviewMode, studyDeck, setStudyDeck, progress, packs, activePackId, getPackProgress, packsLoaded, getDailyReviewQueue } = useAppStore();
 
-  const [phase, setPhase] = useState<LearnPhase>('choose');
+  const [phase, setPhase] = useState<LearnPhase>(() => (studyDeck ? 'deck' : 'choose'));
   const [dailyTerms, setDailyTerms] = useState<Term[]>([]);
   const [dailyTotal, setDailyTotal] = useState(0);
   const [focusTick, setFocusTick] = useState(0);
@@ -47,9 +47,15 @@ export default function LearnScreen() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const normalTerms = useMemo(() => getTermsForReview(), [selectedTags, progress]);
   const reviewOnlyTerms = useMemo(() => getReviewNeededTerms(), [reviewMode, progress]);
-  const terms = reviewMode ? reviewOnlyTerms : normalTerms;
+  const terms = studyDeck ? studyDeck.terms : (reviewMode ? reviewOnlyTerms : normalTerms);
   const isPremium = hasActivePremium();
   const reviewCount = reviewOnlyTerms.length;
+
+  useEffect(() => {
+    if (studyDeck) {
+      setPhase('deck');
+    }
+  }, [studyDeck]);
 
   // Recomputed on focus too, because cards become due as time passes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -64,16 +70,22 @@ export default function LearnScreen() {
   useFocusEffect(
     useCallback(() => {
       setFocusTick((n) => n + 1);
-      if (!reviewModeRef.current) {
+      if (useAppStore.getState().studyDeck) {
+        setPhase('deck');
+      } else if (!reviewModeRef.current) {
         setPhase('choose');
       }
-      return () => { setReviewMode(false); };
-    }, [])
+      return () => {
+        setReviewMode(false);
+        setStudyDeck(null);
+      };
+    }, [setReviewMode, setStudyDeck])
   );
 
   // Snapshot the queue so the deck does not reset after every swipe.
   const startDailyReview = () => {
     const queue = getDailyReviewQueue();
+    setStudyDeck(null);
     setReviewMode(false);
     setDailyTerms(queue.items);
     setDailyTotal(queue.totalDue);
@@ -107,17 +119,20 @@ export default function LearnScreen() {
   }
 
   const handleChooseReview = () => {
+    setStudyDeck(null);
     setReviewMode(true);
     setPhase('deck');
   };
 
   const handleChooseNew = () => {
+    setStudyDeck(null);
     setReviewMode(false);
     setPhase('deck');
   };
 
   const handleBack = () => {
     setReviewMode(false);
+    setStudyDeck(null);
     setPhase('choose');
   };
 
@@ -262,14 +277,16 @@ export default function LearnScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: t.bg }]} edges={['top']}>
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
+      <View style={[styles.header, { flexDirection: rowDir }]}>
+        <View style={[styles.headerLeft, shouldMirror ? { marginRight: 0, marginLeft: spacing.md } : undefined]}>
           <Pressable onPress={handleBack} hitSlop={12}>
-            <Text style={[typography.title, { color: t.text }]} numberOfLines={1}>{tr('learn.title')}</Text>
+            <Text style={[typography.title, { color: t.text }, textDirStyle]} numberOfLines={1}>
+              {studyDeck ? studyDeck.label : tr('learn.title')}
+            </Text>
           </Pressable>
         </View>
 
-        <View style={styles.headerRight}>
+        <View style={[styles.headerRight, { flexDirection: rowDir }]}>
           {streak > 0 && (
             <View style={[styles.energyChip, { backgroundColor: t.bgElevated, borderColor: t.border }]}>
               <Flame size={14} color={colors.warning} strokeWidth={1.8} />
@@ -291,22 +308,24 @@ export default function LearnScreen() {
             </Text>
           </View>
 
-          <Pressable
-            onPress={() => {
-              if (reviewMode) {
-                setReviewMode(false);
-              } else {
-                handleChooseReview();
-              }
-            }}
-            style={[styles.switchBtn, { backgroundColor: reviewMode ? accent + '15' : colors.warning + '15', borderColor: reviewMode ? accent + '40' : colors.warning + '40' }]}
-          >
-            {reviewMode ? (
-              <BookOpen size={14} color={accent} strokeWidth={2} />
-            ) : (
-              <RotateCcw size={14} color={colors.warning} strokeWidth={2} />
-            )}
-          </Pressable>
+          {!studyDeck && (
+            <Pressable
+              onPress={() => {
+                if (reviewMode) {
+                  setReviewMode(false);
+                } else {
+                  handleChooseReview();
+                }
+              }}
+              style={[styles.switchBtn, { backgroundColor: reviewMode ? accent + '15' : colors.warning + '15', borderColor: reviewMode ? accent + '40' : colors.warning + '40' }]}
+            >
+              {reviewMode ? (
+                <BookOpen size={14} color={accent} strokeWidth={2} />
+              ) : (
+                <RotateCcw size={14} color={colors.warning} strokeWidth={2} />
+              )}
+            </Pressable>
+          )}
 
           <Pressable onPress={handleBack} hitSlop={12} style={styles.closeBtn}>
             <X size={22} color={t.textTertiary} strokeWidth={2} />
@@ -314,7 +333,7 @@ export default function LearnScreen() {
         </View>
       </View>
 
-      <CardDeck terms={terms} language={language} isReviewMode={reviewMode} />
+      <CardDeck terms={terms} language={language} isReviewMode={!studyDeck && reviewMode} />
     </SafeAreaView>
   );
 }

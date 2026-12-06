@@ -70,7 +70,8 @@
     "savedEmpty": "Bir kelimedeki yer imine dokun, burada dursun.",
     "savedQuiz": "Bunlarla test et",
     "savedShowAll": "Tümünü göster",
-    "savedNeedMore": "Test için en az {{count}} kelime kaydedip görmelisin."
+    "savedNeedMore": "Test için en az {{count}} kelime kaydedip görmelisin.",
+    "savedStudy": "Kartlarla çalış"
   },
   "term": {
     "definition": "TANIM",

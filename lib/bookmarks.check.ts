@@ -4,6 +4,7 @@ import {
   buildSavedWordsView,
   getUnloadedBookmarkPackIds,
   normalizeBookmarkIds,
+  selectBookmarkStudyDeck,
   toggleBookmarkIds,
 } from './bookmarks';
 
@@ -160,4 +161,112 @@ function assert(condition: boolean, message: string): void {
   assert(expanded.hasMore === false, 'hasMore should be false when showAll is true');
 }
 
-console.log('bookmarks: 8 checks passed');
+// 9. selectBookmarkStudyDeck returns an empty deck and no packs to load for empty/blank lists.
+{
+  const catalog = new Map<string, { id: string }>([['it-api', { id: 'it-api' }]]);
+  const emptyResult = selectBookmarkStudyDeck([], {
+    getTermById: (id) => catalog.get(id),
+    packIdOfTerm: () => undefined,
+    isPackLoaded: () => true,
+  });
+  assert(
+    emptyResult.terms.length === 0 &&
+      emptyResult.packIdsToLoad.length === 0 &&
+      emptyResult.skippedCount === 0,
+    'empty bookmark list should produce empty study deck'
+  );
+
+  const blankResult = selectBookmarkStudyDeck(['', '   '], {
+    getTermById: (id) => catalog.get(id),
+    packIdOfTerm: () => undefined,
+    isPackLoaded: () => true,
+  });
+  assert(
+    blankResult.terms.length === 0 &&
+      blankResult.packIdsToLoad.length === 0 &&
+      blankResult.skippedCount === 0,
+    'whitespace-only bookmark list should produce empty study deck'
+  );
+}
+
+// 10. selectBookmarkStudyDeck skips deleted/missing words in memory or loaded packs and deduplicates IDs.
+{
+  const catalog = new Map<string, { id: string }>([
+    ['it-api', { id: 'it-api' }],
+    ['ngsl-0001', { id: 'ngsl-0001' }],
+  ]);
+  const loadedPacks = new Set<string>(['ngsl-1']);
+  const packIdOf = (id: string): string | undefined => (id.startsWith('ngsl-') ? 'ngsl-1' : undefined);
+
+  const mixed = selectBookmarkStudyDeck(
+    ['it-api', 'deleted-word', 'ngsl-0001', 'ngsl-9999', 'it-api'],
+    {
+      getTermById: (id) => catalog.get(id),
+      packIdOfTerm: packIdOf,
+      isPackLoaded: (packId) => loadedPacks.has(packId),
+    }
+  );
+  assert(
+    mixed.terms.map((t) => t.id).join(',') === 'it-api,ngsl-0001',
+    'should keep valid terms in bookmark order without duplicates'
+  );
+  assert(mixed.packIdsToLoad.length === 0, 'loaded pack should not be scheduled for loading');
+  assert(mixed.skippedCount === 2, 'should skip unknown ID and missing ID in loaded pack');
+
+  const allDeleted = selectBookmarkStudyDeck(['deleted-1', 'ngsl-9999'], {
+    getTermById: (id) => catalog.get(id),
+    packIdOfTerm: packIdOf,
+    isPackLoaded: (packId) => loadedPacks.has(packId),
+  });
+  assert(
+    allDeleted.terms.length === 0 &&
+      allDeleted.packIdsToLoad.length === 0 &&
+      allDeleted.skippedCount === 2,
+    'all-deleted bookmarks should yield empty deck and skippedCount=2'
+  );
+}
+
+// 11. selectBookmarkStudyDeck identifies unloaded packs and resolves full deck in bookmark order once loaded.
+{
+  const catalog = new Map<string, { id: string }>([['it-api', { id: 'it-api' }]]);
+  const loadedPacks = new Set<string>(['nawl-1']);
+  const packIdOf = (id: string): string | undefined => {
+    if (id.startsWith('ngsl-')) return 'ngsl-1';
+    if (id.startsWith('nawl-')) return 'nawl-1';
+    if (id.startsWith('bsl-')) return 'bsl-1';
+    return undefined;
+  };
+  const bookmarks = ['it-api', 'ngsl-0001', 'ngsl-0002', 'nawl-9999', 'bsl-0010', 'gone-1'];
+
+  const pass1 = selectBookmarkStudyDeck(bookmarks, {
+    getTermById: (id) => catalog.get(id),
+    packIdOfTerm: packIdOf,
+    isPackLoaded: (packId) => loadedPacks.has(packId),
+  });
+  assert(pass1.terms.map((t) => t.id).join(',') === 'it-api', 'pass1 should include loaded IT term');
+  assert(
+    pass1.packIdsToLoad.join(',') === 'ngsl-1,bsl-1',
+    'pass1 should collect deduplicated unloaded pack IDs'
+  );
+  assert(pass1.skippedCount === 2, 'pass1 should count nawl-9999 (loaded pack) and gone-1 as skipped');
+
+  // Simulate ensurePacks(['ngsl-1', 'bsl-1']), where ngsl-0002 was deleted from the pack.
+  loadedPacks.add('ngsl-1');
+  loadedPacks.add('bsl-1');
+  catalog.set('ngsl-0001', { id: 'ngsl-0001' });
+  catalog.set('bsl-0010', { id: 'bsl-0010' });
+
+  const pass2 = selectBookmarkStudyDeck(bookmarks, {
+    getTermById: (id) => catalog.get(id),
+    packIdOfTerm: packIdOf,
+    isPackLoaded: (packId) => loadedPacks.has(packId),
+  });
+  assert(
+    pass2.terms.map((t) => t.id).join(',') === 'it-api,ngsl-0001,bsl-0010',
+    'pass2 should preserve bookmark order for all resolved terms'
+  );
+  assert(pass2.packIdsToLoad.length === 0, 'pass2 should require no further pack loads');
+  assert(pass2.skippedCount === 3, 'pass2 should also count deleted ngsl-0002 as skipped');
+}
+
+console.log('bookmarks: 11 checks passed');

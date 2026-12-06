@@ -124,6 +124,11 @@ export interface DailyStat {
   newTerms: number;
 }
 
+export interface StudyDeck {
+  terms: Term[];
+  label: string;
+}
+
 interface AppState {
   terms: Term[];
   packs: Pack[];
@@ -161,6 +166,7 @@ interface AppState {
   reviewMode: boolean;
   quizSeenIds: Set<string>;
   quizScope: QuizScope | null;
+  studyDeck: StudyDeck | null;
   isSyncConflict: boolean;
   isCheckingSync: boolean;
   isResettingPassword: boolean;
@@ -210,6 +216,7 @@ interface AppState {
   promoteQuizTerm: (termId: string) => void;
   generateQuiz: (mode?: QuizMode, scopeIds?: string[]) => QuizQuestion[];
   setQuizScope: (scope: QuizScope | null) => void;
+  setStudyDeck: (deck: StudyDeck | null) => void;
   countScopedQuizReady: (ids: string[]) => number;
   submitQuizResults: (correctCount: number, totalCount: number) => void;
   recordDailyStat: (field: 'swipes' | 'quizCorrect' | 'newTerms', amount: number) => void;
@@ -273,6 +280,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   reviewMode: false,
   quizSeenIds: new Set<string>(),
   quizScope: null,
+  studyDeck: null,
   isSyncConflict: false,
   isCheckingSync: false,
   isResettingPassword: false,
@@ -987,6 +995,10 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ quizScope: scope && scope.ids.length > 0 ? scope : null });
   },
 
+  setStudyDeck: (deck) => {
+    set({ studyDeck: deck && deck.terms.length > 0 ? deck : null });
+  },
+
   countScopedQuizReady: (ids) => {
     return scopedQuizIds(ids, get().progress).length;
   },
@@ -1135,6 +1147,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       reviewMode: false,
       quizSeenIds: new Set<string>(),
       quizScope: null,
+      studyDeck: null,
       isSyncConflict: false,
       isCheckingSync: false,
       isResettingPassword: false,

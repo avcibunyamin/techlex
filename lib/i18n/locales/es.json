@@ -70,7 +70,8 @@
     "savedEmpty": "Toca el marcador de una palabra para guardarla aquí.",
     "savedQuiz": "Probar estas",
     "savedShowAll": "Mostrar todo",
-    "savedNeedMore": "Guarda y revisa al menos {{count}} palabras para hacer un cuestionario."
+    "savedNeedMore": "Guarda y revisa al menos {{count}} palabras para hacer un cuestionario.",
+    "savedStudy": "Estudiar con tarjetas"
   },
   "term": {
     "definition": "DEFINICIÓN",

@@ -70,7 +70,8 @@
     "savedEmpty": "Appuie sur le signet d'un mot pour le garder ici.",
     "savedQuiz": "Quiz sur ces mots",
     "savedShowAll": "Tout afficher",
-    "savedNeedMore": "Enregistre et consulte au moins {{count}} mots pour lancer un quiz."
+    "savedNeedMore": "Enregistre et consulte au moins {{count}} mots pour lancer un quiz.",
+    "savedStudy": "Réviser par cartes"
   },
   "term": {
     "definition": "DÉFINITION",

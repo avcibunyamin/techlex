@@ -17,6 +17,7 @@ import {
   SAVED_WORDS_PREVIEW_LIMIT,
   buildSavedWordsView,
   getUnloadedBookmarkPackIds,
+  selectBookmarkStudyDeck,
 } from '@/lib/bookmarks';
 import {
   GLOBAL_SEARCH_DEBOUNCE_MS,
@@ -125,14 +126,23 @@ export default function ExploreScreen() {
     bookmarkedIds,
     countScopedQuizReady,
     setQuizScope,
+    setReviewMode,
+    setStudyDeck,
   } = useAppStore();
   const [queryInput, setQueryInput] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [isLoadingPacks, setIsLoadingPacks] = useState(false);
+  const [isStartingSavedStudy, setIsStartingSavedStudy] = useState(false);
   const [showAllSaved, setShowAllSaved] = useState(false);
   const exhaustedPackIdsRef = useRef<Set<string>>(new Set());
   const requestedBookmarkPacksRef = useRef<Set<string>>(new Set());
+  const startingSavedStudyRef = useRef(false);
+  const mountedRef = useRef(true);
   const loadRunIdRef = useRef(0);
+
+  useEffect(() => () => {
+    mountedRef.current = false;
+  }, []);
 
   useEffect(() => {
     if (bookmarkedIds.length <= SAVED_WORDS_PREVIEW_LIMIT && showAllSaved) {
@@ -160,6 +170,59 @@ export default function ExploreScreen() {
     () => buildSavedWordsView(bookmarkedIds, getTermById, showAllSaved, SAVED_WORDS_PREVIEW_LIMIT),
     [bookmarkedIds, getTermById, showAllSaved, terms, packsLoaded]
   );
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const savedStudyPlan = useMemo(
+    () =>
+      selectBookmarkStudyDeck(bookmarkedIds, {
+        getTermById,
+        packIdOfTerm,
+        isPackLoaded: (packId) => getPackTerms(packId).length > 0,
+      }),
+    [bookmarkedIds, getTermById, getPackTerms, terms, packsLoaded]
+  );
+  const canStudySaved =
+    bookmarkedIds.length > 0 &&
+    (savedStudyPlan.terms.length > 0 || savedStudyPlan.packIdsToLoad.length > 0) &&
+    !isStartingSavedStudy;
+
+  const handleStudySaved = useCallback(async () => {
+    if (startingSavedStudyRef.current) return;
+    const latestIds = useAppStore.getState().bookmarkedIds;
+    if (latestIds.length === 0) return;
+
+    const initialPlan = selectBookmarkStudyDeck(latestIds, {
+      getTermById,
+      packIdOfTerm,
+      isPackLoaded: (packId) => getPackTerms(packId).length > 0,
+    });
+    if (initialPlan.terms.length === 0 && initialPlan.packIdsToLoad.length === 0) return;
+
+    startingSavedStudyRef.current = true;
+    setIsStartingSavedStudy(true);
+    try {
+      if (initialPlan.packIdsToLoad.length > 0) {
+        await ensurePacks(initialPlan.packIdsToLoad);
+        if (!mountedRef.current) return;
+      }
+
+      const finalPlan = selectBookmarkStudyDeck(useAppStore.getState().bookmarkedIds, {
+        getTermById,
+        packIdOfTerm,
+        isPackLoaded: (packId) => getPackTerms(packId).length > 0,
+      });
+      if (finalPlan.terms.length === 0) return;
+
+      setReviewMode(false);
+      setStudyDeck({ terms: finalPlan.terms, label: tr('explore.savedTitle') });
+      router.navigate('/(tabs)/learn' as unknown as Parameters<typeof router.navigate>[0]);
+    } finally {
+      startingSavedStudyRef.current = false;
+      if (mountedRef.current) {
+        setIsStartingSavedStudy(false);
+      }
+    }
+  }, [ensurePacks, getPackTerms, getTermById, router, setReviewMode, setStudyDeck, tr]);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const savedQuizReadyCount = useMemo(
@@ -649,31 +712,63 @@ export default function ExploreScreen() {
                 )}
 
                 <View style={styles.savedQuizWrap}>
-                  <Pressable
-                    disabled={!canQuizSaved}
-                    onPress={handleQuizSaved}
-                    accessibilityRole="button"
-                    accessibilityState={{ disabled: !canQuizSaved }}
-                    style={[
-                      styles.savedQuizBtn,
-                      {
-                        backgroundColor: canQuizSaved ? accent : t.bgSubtle,
-                        borderColor: canQuizSaved ? accent : t.border,
-                        flexDirection: rowDir,
-                      },
-                    ]}
-                  >
-                    <Target size={15} color={canQuizSaved ? colors.dark.text : t.textMuted} strokeWidth={2} />
-                    <Text
+                  <View style={[styles.savedActionsRow, { flexDirection: rowDir }]}>
+                    <Pressable
+                      disabled={!canStudySaved}
+                      onPress={() => void handleStudySaved()}
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: !canStudySaved, busy: isStartingSavedStudy }}
                       style={[
-                        typography.subhead,
-                        { color: canQuizSaved ? colors.dark.text : t.textMuted, fontWeight: '600' },
-                        textDirStyle,
+                        styles.savedQuizBtn,
+                        {
+                          backgroundColor: canStudySaved ? accent : t.bgSubtle,
+                          borderColor: canStudySaved ? accent : t.border,
+                          flexDirection: rowDir,
+                        },
                       ]}
                     >
-                      {tr('explore.savedQuiz')}
-                    </Text>
-                  </Pressable>
+                      {isStartingSavedStudy ? (
+                        <ActivityIndicator size="small" color={t.textMuted} />
+                      ) : (
+                        <BookOpen size={15} color={canStudySaved ? colors.dark.text : t.textMuted} strokeWidth={2} />
+                      )}
+                      <Text
+                        style={[
+                          typography.subhead,
+                          { color: canStudySaved ? colors.dark.text : t.textMuted, fontWeight: '600' },
+                          textDirStyle,
+                        ]}
+                      >
+                        {tr('explore.savedStudy')}
+                      </Text>
+                    </Pressable>
+
+                    <Pressable
+                      disabled={!canQuizSaved}
+                      onPress={handleQuizSaved}
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: !canQuizSaved }}
+                      style={[
+                        styles.savedQuizBtn,
+                        {
+                          backgroundColor: canQuizSaved ? colors.accentMuted : t.bgSubtle,
+                          borderColor: canQuizSaved ? accent + '50' : t.border,
+                          flexDirection: rowDir,
+                        },
+                      ]}
+                    >
+                      <Target size={15} color={canQuizSaved ? accent : t.textMuted} strokeWidth={2} />
+                      <Text
+                        style={[
+                          typography.subhead,
+                          { color: canQuizSaved ? accent : t.textMuted, fontWeight: '600' },
+                          textDirStyle,
+                        ]}
+                      >
+                        {tr('explore.savedQuiz')}
+                      </Text>
+                    </Pressable>
+                  </View>
                   {!canQuizSaved && (
                     <Text style={[typography.footnote, { color: t.textTertiary }, textDirStyle]}>
                       {tr('explore.savedNeedMore', { count: MIN_SCOPED_QUIZ_SIZE })}
@@ -800,7 +895,13 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     gap: spacing.xs,
   },
+  savedActionsRow: {
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
   savedQuizBtn: {
+    flex: 1,
+    minWidth: 140,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,

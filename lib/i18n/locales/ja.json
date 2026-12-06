@@ -70,7 +70,8 @@
     "savedEmpty": "単語のブックマークをタップすると、ここに保存されます。",
     "savedQuiz": "これらでクイズ",
     "savedShowAll": "すべて表示",
-    "savedNeedMore": "クイズを始めるには、少なくとも{{count}}個の単語を保存して閲覧してください。"
+    "savedNeedMore": "クイズを始めるには、少なくとも{{count}}個の単語を保存して閲覧してください。",
+    "savedStudy": "カードで学習"
   },
   "term": {
     "definition": "定義",

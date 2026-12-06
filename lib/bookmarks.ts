@@ -129,3 +129,59 @@ export function buildSavedWordsView<T>(
     hasMore,
   };
 }
+
+export interface BookmarkStudyDeckOptions<T> {
+  getTermById: (termId: string) => T | undefined;
+  packIdOfTerm: (termId: string) => string | undefined;
+  isPackLoaded?: (packId: string) => boolean;
+}
+
+export interface BookmarkStudyDeck<T> {
+  terms: T[];
+  packIdsToLoad: string[];
+  skippedCount: number;
+}
+
+/**
+ * Selects the flashcard study deck for bookmarked term IDs:
+ * - Preserves normalized bookmark order (deduplicated, non-empty).
+ * - Resolves terms currently in memory via `getTermById`.
+ * - Collects deduplicated unloaded pack IDs that must be loaded via `ensurePacks`.
+ * - Skips and counts deleted/unknown IDs that cannot be resolved and have no unloaded pack.
+ */
+export function selectBookmarkStudyDeck<T>(
+  bookmarkedIds: readonly string[],
+  options: BookmarkStudyDeckOptions<T>
+): BookmarkStudyDeck<T> {
+  const { getTermById, packIdOfTerm, isPackLoaded } = options;
+  const normalizedIds = normalizeBookmarkIds(bookmarkedIds, Infinity);
+  const terms: T[] = [];
+  const seenPacks = new Set<string>();
+  const packIdsToLoad: string[] = [];
+  let skippedCount = 0;
+
+  for (const id of normalizedIds) {
+    const term = getTermById(id);
+    if (term !== undefined) {
+      terms.push(term);
+      continue;
+    }
+
+    const packId = packIdOfTerm(id);
+    if (packId && !isPackLoaded?.(packId)) {
+      if (!seenPacks.has(packId)) {
+        seenPacks.add(packId);
+        packIdsToLoad.push(packId);
+      }
+      continue;
+    }
+
+    skippedCount += 1;
+  }
+
+  return {
+    terms,
+    packIdsToLoad,
+    skippedCount,
+  };
+}

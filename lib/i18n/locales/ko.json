@@ -70,7 +70,8 @@
     "savedEmpty": "단어의 북마크를 탭하면 여기에 보관됩니다.",
     "savedQuiz": "이 단어들로 퀴즈",
     "savedShowAll": "모두 보기",
-    "savedNeedMore": "퀴즈를 풀려면 최소 {{count}}개의 단어를 저장하고 확인하세요."
+    "savedNeedMore": "퀴즈를 풀려면 최소 {{count}}개의 단어를 저장하고 확인하세요.",
+    "savedStudy": "카드로 학습"
   },
   "term": {
     "definition": "정의",
