@@ -185,3 +185,27 @@ export function selectBookmarkStudyDeck<T>(
     skippedCount,
   };
 }
+
+export interface StudyDeckPlan<T> extends BookmarkStudyDeck<T> {
+  canStart: boolean;
+  needsPackLoad: boolean;
+}
+
+/**
+ * Shared pure launch plan for flashcard study decks built from any list of term IDs
+ * (bookmarks, missed quiz words, etc.). Delegates to `selectBookmarkStudyDeck` so
+ * duplicate IDs collapse to one card, missing terms are skipped, and unloaded packs
+ * are collected without duplicates.
+ */
+export function buildStudyDeckPlan<T>(
+  termIds: readonly string[],
+  options: BookmarkStudyDeckOptions<T>
+): StudyDeckPlan<T> {
+  const deck = selectBookmarkStudyDeck(termIds, options);
+  const needsPackLoad = deck.packIdsToLoad.length > 0;
+  return {
+    ...deck,
+    canStart: deck.terms.length > 0 || needsPackLoad,
+    needsPackLoad,
+  };
+}

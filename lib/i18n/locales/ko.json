@@ -417,7 +417,8 @@
     "scopeNotEnough": "먼저 이 단어 중 {{min}}개 이상을 학습한 뒤 다시 오세요.",
     "scopeClear": "대신 내 모든 단어로 퀴즈 풀기",
     "missedTitle": "틀리거나 건너뛴 단어",
-    "retryMissed": "틀린 단어만 다시 풀기"
+    "retryMissed": "틀린 단어만 다시 풀기",
+    "studyMissed": "틀린 단어 카드로 학습"
   },
   "premiumModal": {
     "title": "Premium 기능",

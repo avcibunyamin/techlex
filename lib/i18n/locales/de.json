@@ -417,7 +417,8 @@
     "scopeNotEnough": "Lerne zuerst mindestens {{min}} dieser Wörter und komm dann zurück.",
     "scopeClear": "Stattdessen alle meine Wörter abfragen",
     "missedTitle": "Falsche und übersprungene Wörter",
-    "retryMissed": "Meine Fehler nochmal üben"
+    "retryMissed": "Meine Fehler nochmal üben",
+    "studyMissed": "Fehler mit Karten lernen"
   },
   "premiumModal": {
     "title": "Premium-Funktion",

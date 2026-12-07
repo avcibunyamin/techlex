@@ -417,7 +417,8 @@
     "scopeNotEnough": "Önce bu kelimelerden en az {{min}} tanesini çalış, sonra geri gel.",
     "scopeClear": "Bunun yerine tüm kelimelerimle test et",
     "missedTitle": "Yanlış ve boş bırakılanlar",
-    "retryMissed": "Yanlışlarımı tekrar çöz"
+    "retryMissed": "Yanlışlarımı tekrar çöz",
+    "studyMissed": "Yanlışları kartlarla çalış"
   },
   "premiumModal": {
     "title": "Premium Özellik",

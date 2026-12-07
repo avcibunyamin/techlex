@@ -417,7 +417,8 @@
     "scopeNotEnough": "まずこの中の単語を{{min}}語以上学習してから戻ってきてください。",
     "scopeClear": "代わりにすべての単語でクイズ",
     "missedTitle": "間違えた・スキップした単語",
-    "retryMissed": "間違えた単語だけもう一度解く"
+    "retryMissed": "間違えた単語だけもう一度解く",
+    "studyMissed": "間違えた単語をカードで学習"
   },
   "premiumModal": {
     "title": "Premium機能",

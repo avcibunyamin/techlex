@@ -16,8 +16,8 @@ import { tokenizeQuery } from '@/lib/pack-filter';
 import {
   SAVED_WORDS_PREVIEW_LIMIT,
   buildSavedWordsView,
+  buildStudyDeckPlan,
   getUnloadedBookmarkPackIds,
-  selectBookmarkStudyDeck,
 } from '@/lib/bookmarks';
 import {
   GLOBAL_SEARCH_DEBOUNCE_MS,
@@ -236,39 +236,36 @@ export default function ExploreScreen() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const savedStudyPlan = useMemo(
     () =>
-      selectBookmarkStudyDeck(bookmarkedIds, {
+      buildStudyDeckPlan(bookmarkedIds, {
         getTermById,
         packIdOfTerm,
         isPackLoaded: (packId) => getPackTerms(packId).length > 0,
       }),
     [bookmarkedIds, getTermById, getPackTerms, terms, packsLoaded]
   );
-  const canStudySaved =
-    bookmarkedIds.length > 0 &&
-    (savedStudyPlan.terms.length > 0 || savedStudyPlan.packIdsToLoad.length > 0) &&
-    !isStartingSavedStudy;
+  const canStudySaved = savedStudyPlan.canStart && !isStartingSavedStudy;
 
   const handleStudySaved = useCallback(async () => {
     if (startingSavedStudyRef.current) return;
     const latestIds = useAppStore.getState().bookmarkedIds;
     if (latestIds.length === 0) return;
 
-    const initialPlan = selectBookmarkStudyDeck(latestIds, {
+    const initialPlan = buildStudyDeckPlan(latestIds, {
       getTermById,
       packIdOfTerm,
       isPackLoaded: (packId) => getPackTerms(packId).length > 0,
     });
-    if (initialPlan.terms.length === 0 && initialPlan.packIdsToLoad.length === 0) return;
+    if (!initialPlan.canStart) return;
 
     startingSavedStudyRef.current = true;
     setIsStartingSavedStudy(true);
     try {
-      if (initialPlan.packIdsToLoad.length > 0) {
+      if (initialPlan.needsPackLoad) {
         await ensurePacks(initialPlan.packIdsToLoad);
         if (!mountedRef.current) return;
       }
 
-      const finalPlan = selectBookmarkStudyDeck(useAppStore.getState().bookmarkedIds, {
+      const finalPlan = buildStudyDeckPlan(useAppStore.getState().bookmarkedIds, {
         getTermById,
         packIdOfTerm,
         isPackLoaded: (packId) => getPackTerms(packId).length > 0,

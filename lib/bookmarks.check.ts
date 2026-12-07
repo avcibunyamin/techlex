@@ -2,6 +2,7 @@ import {
   MAX_BOOKMARKS,
   SAVED_WORDS_PREVIEW_LIMIT,
   buildSavedWordsView,
+  buildStudyDeckPlan,
   getUnloadedBookmarkPackIds,
   normalizeBookmarkIds,
   selectBookmarkStudyDeck,
@@ -269,4 +270,115 @@ function assert(condition: boolean, message: string): void {
   assert(pass2.skippedCount === 3, 'pass2 should also count deleted ngsl-0002 as skipped');
 }
 
-console.log('bookmarks: 11 checks passed');
+// 12. buildStudyDeckPlan collapses duplicate IDs into one card in first-seen order without mutating input.
+{
+  const catalog = new Map<string, { id: string }>([
+    ['it-api', { id: 'it-api' }],
+    ['ngsl-0001', { id: 'ngsl-0001' }],
+  ]);
+  const input = ['it-api', ' it-api ', 'ngsl-0001', 'it-api', 'ngsl-0001'];
+  const snapshot = [...input];
+  const plan = buildStudyDeckPlan(input, {
+    getTermById: (id) => catalog.get(id),
+    packIdOfTerm: (id) => (id.startsWith('ngsl-') ? 'ngsl-1' : undefined),
+    isPackLoaded: () => true,
+  });
+  assert(
+    plan.terms.map((t) => t.id).join(',') === 'it-api,ngsl-0001',
+    'duplicate IDs should collapse to one card in first-seen order'
+  );
+  assert(
+    plan.packIdsToLoad.length === 0 &&
+      plan.skippedCount === 0 &&
+      plan.canStart === true &&
+      plan.needsPackLoad === false,
+    'duplicate IDs plan should be ready without pack loads or skipped terms'
+  );
+  assert(
+    input.length === snapshot.length && input.every((v, i) => v === snapshot[i]),
+    'buildStudyDeckPlan should not mutate input array'
+  );
+}
+
+// 13. buildStudyDeckPlan skips missing terms and reports canStart=false when nothing resolves.
+{
+  const catalog = new Map<string, { id: string }>([['it-api', { id: 'it-api' }]]);
+  const loadedPacks = new Set<string>(['ngsl-1']);
+  const options = {
+    getTermById: (id: string) => catalog.get(id),
+    packIdOfTerm: (id: string) => (id.startsWith('ngsl-') ? 'ngsl-1' : undefined),
+    isPackLoaded: (packId: string) => loadedPacks.has(packId),
+  };
+
+  const mixed = buildStudyDeckPlan(['it-api', 'missing-1', 'ngsl-9999'], options);
+  assert(
+    mixed.terms.map((t) => t.id).join(',') === 'it-api' &&
+      mixed.skippedCount === 2 &&
+      mixed.canStart === true &&
+      mixed.needsPackLoad === false,
+    'mixed missing terms should keep found terms and count skipped=2'
+  );
+
+  const allMissing = buildStudyDeckPlan(['missing-1', 'ngsl-9999'], options);
+  assert(
+    allMissing.terms.length === 0 &&
+      allMissing.packIdsToLoad.length === 0 &&
+      allMissing.skippedCount === 2 &&
+      allMissing.canStart === false &&
+      allMissing.needsPackLoad === false,
+    'all-missing terms should not be startable'
+  );
+
+  const empty = buildStudyDeckPlan([], options);
+  assert(
+    empty.terms.length === 0 &&
+      empty.packIdsToLoad.length === 0 &&
+      empty.skippedCount === 0 &&
+      empty.canStart === false &&
+      empty.needsPackLoad === false,
+    'empty IDs should not be startable'
+  );
+}
+
+// 14. buildStudyDeckPlan detects unloaded packs and resolves deck after ensurePacks loads them.
+{
+  const catalog = new Map<string, { id: string }>();
+  const loadedPacks = new Set<string>();
+  const options = {
+    getTermById: (id: string) => catalog.get(id),
+    packIdOfTerm: (id: string) => {
+      if (id.startsWith('ngsl-')) return 'ngsl-1';
+      if (id.startsWith('bsl-')) return 'bsl-1';
+      return undefined;
+    },
+    isPackLoaded: (packId: string) => loadedPacks.has(packId),
+  };
+  const ids = ['ngsl-0001', 'ngsl-0002', 'ngsl-0001', 'bsl-0010'];
+
+  const pass1 = buildStudyDeckPlan(ids, options);
+  assert(
+    pass1.terms.length === 0 &&
+      pass1.packIdsToLoad.join(',') === 'ngsl-1,bsl-1' &&
+      pass1.needsPackLoad === true &&
+      pass1.canStart === true &&
+      pass1.skippedCount === 0,
+    'unloaded packs should schedule deduplicated pack loads and mark canStart=true'
+  );
+
+  loadedPacks.add('ngsl-1');
+  loadedPacks.add('bsl-1');
+  catalog.set('ngsl-0001', { id: 'ngsl-0001' });
+  catalog.set('bsl-0010', { id: 'bsl-0010' });
+
+  const pass2 = buildStudyDeckPlan(ids, options);
+  assert(
+    pass2.terms.map((t) => t.id).join(',') === 'ngsl-0001,bsl-0010' &&
+      pass2.packIdsToLoad.length === 0 &&
+      pass2.needsPackLoad === false &&
+      pass2.canStart === true &&
+      pass2.skippedCount === 1,
+    'loaded packs should resolve unique terms in order and skip missing ngsl-0002'
+  );
+}
+
+console.log('bookmarks: 14 checks passed');

@@ -417,7 +417,8 @@
     "scopeNotEnough": "Study at least {{min}} of these words first, then come back.",
     "scopeClear": "Quiz all my words instead",
     "missedTitle": "Missed and skipped words",
-    "retryMissed": "Retry missed words"
+    "retryMissed": "Retry missed words",
+    "studyMissed": "Study missed with flashcards"
   },
   "premiumModal": {
     "title": "Premium Feature",

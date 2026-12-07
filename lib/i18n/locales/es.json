@@ -417,7 +417,8 @@
     "scopeNotEnough": "Estudia primero al menos {{min}} de estas palabras y luego vuelve.",
     "scopeClear": "Mejor hacer el quiz con todas mis palabras",
     "missedTitle": "Palabras falladas y omitidas",
-    "retryMissed": "Repasar mis errores"
+    "retryMissed": "Repasar mis errores",
+    "studyMissed": "Estudiar errores con tarjetas"
   },
   "premiumModal": {
     "title": "Función Premium",

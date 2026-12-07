@@ -417,7 +417,8 @@
     "scopeNotEnough": "Estude primeiro pelo menos {{min}} destas palavras e depois volte.",
     "scopeClear": "Fazer o quiz com todas as minhas palavras",
     "missedTitle": "Palavras erradas e puladas",
-    "retryMissed": "Refazer meus erros"
+    "retryMissed": "Refazer meus erros",
+    "studyMissed": "Estudar erros com cartões"
   },
   "premiumModal": {
     "title": "Recurso Premium",

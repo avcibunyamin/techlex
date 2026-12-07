@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import {
-  StyleSheet, Text, View, Pressable, ScrollView, I18nManager, Platform,
+  StyleSheet, Text, View, Pressable, ScrollView, I18nManager, Platform, ActivityIndicator,
 } from 'react-native';
 import Animated, {
   FadeIn,
@@ -13,11 +13,13 @@ import Animated, {
   withDelay,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Target, X, Check, HelpCircle, RefreshCw, Zap, Lock, Volume2 } from 'lucide-react-native';
+import { Target, X, Check, HelpCircle, RefreshCw, Zap, Lock, Volume2, BookOpen } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useAppStore, QuizQuestion, QuizMode, MIN_SCOPED_QUIZ_SIZE } from '@/lib/store';
 import { buildQuizReview, getQuizResultMessageKey, getQuizScopeKey } from '@/lib/quiz-review';
+import { packIdOfTerm } from '@/data/packs';
+import { buildStudyDeckPlan } from '@/lib/bookmarks';
 import { useTheme } from '@/lib/useTheme';
 import { colors, spacing, radius, typography } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
@@ -50,7 +52,20 @@ export default function QuizScreen() {
   const quizScope = useAppStore(s => s.quizScope);
   // Selector re-runs on progress changes, so the ready count stays current after a quiz.
   const scopedReady = useAppStore(s => (s.quizScope ? s.countScopedQuizReady(s.quizScope.ids) : 0));
-  const { generateQuiz, submitQuizResults, downgradeQuizTerm, promoteQuizTerm, setQuizScope } = useAppStore();
+  const {
+    terms,
+    packsLoaded,
+    generateQuiz,
+    submitQuizResults,
+    downgradeQuizTerm,
+    promoteQuizTerm,
+    setQuizScope,
+    ensurePacks,
+    getTermById,
+    getPackTerms,
+    setReviewMode,
+    setStudyDeck,
+  } = useAppStore();
   const rowDir = language === 'ar' && !I18nManager.isRTL ? 'row-reverse' : 'row';
 
   const [quizState, setQuizState] = useState<QuizState>('idle');
@@ -67,6 +82,7 @@ export default function QuizScreen() {
   const [showSkipFeedback, setShowSkipFeedback] = useState(false);
   // Set when speech fails during this quiz; remaining listen questions are shown written.
   const [speechFailed, setSpeechFailed] = useState(false);
+  const [isStartingMissedStudy, setIsStartingMissedStudy] = useState(false);
   const speechAvailable = useSpeechAvailability();
   const listenAvailability = quizModeAvailability('listen', speechAvailable);
   const isArabic = language === 'ar';
@@ -85,6 +101,17 @@ export default function QuizScreen() {
     review.canRetryMissed ? s.countScopedQuizReady(review.missedIds) : 0
   );
   const canRetryMissed = review.canRetryMissed && missedReadyCount >= MIN_SCOPED_QUIZ_SIZE;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const missedStudyPlan = useMemo(
+    () =>
+      buildStudyDeckPlan(review.missedIds, {
+        getTermById,
+        packIdOfTerm,
+        isPackLoaded: (packId) => getPackTerms(packId).length > 0,
+      }),
+    [review.missedIds, getTermById, getPackTerms, terms, packsLoaded]
+  );
+  const canStudyMissed = missedStudyPlan.canStart && !isStartingMissedStudy;
 
   const scopeKey = useMemo(() => getQuizScopeKey(quizScope), [quizScope]);
   const lastScopeRef = useRef(quizScope);
@@ -92,6 +119,9 @@ export default function QuizScreen() {
   const advancingRef = useRef(false);
   const answeredRef = useRef(false);
   const submittedRef = useRef(false);
+  const startingMissedStudyRef = useRef(false);
+  const mountedRef = useRef(true);
+  const studyMissedRunIdRef = useRef(0);
   const advanceTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const borderGlow = useSharedValue(0);
@@ -103,6 +133,7 @@ export default function QuizScreen() {
   const startBtnScale = useSharedValue(1);
   const retryBtnScale = useSharedValue(1);
   const retryMissedBtnScale = useSharedValue(1);
+  const studyMissedBtnScale = useSharedValue(1);
   const skipBtnScale = useSharedValue(1);
   const gotItBtnScale = useSharedValue(1);
 
@@ -120,6 +151,9 @@ export default function QuizScreen() {
   }));
   const retryMissedBtnStyle = useAnimatedStyle(() => ({
     transform: [{ scale: retryMissedBtnScale.value }],
+  }));
+  const studyMissedBtnStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: studyMissedBtnScale.value }],
   }));
   const skipBtnStyle = useAnimatedStyle(() => ({
     transform: [{ scale: skipBtnScale.value }],
@@ -141,6 +175,7 @@ export default function QuizScreen() {
       clearTimeout(advanceTimer.current);
       advanceTimer.current = undefined;
     }
+    studyMissedRunIdRef.current += 1;
     stopSpeech();
     advancingRef.current = false;
     answeredRef.current = false;
@@ -155,6 +190,7 @@ export default function QuizScreen() {
   }, []);
 
   useEffect(() => () => {
+    mountedRef.current = false;
     if (advanceTimer.current) {
       clearTimeout(advanceTimer.current);
       advanceTimer.current = undefined;
@@ -191,6 +227,7 @@ export default function QuizScreen() {
     const qs = generateQuiz(effectiveMode, scopeIds);
     if (qs.length === 0) return false;
 
+    studyMissedRunIdRef.current += 1;
     if (advanceTimer.current) {
       clearTimeout(advanceTimer.current);
       advanceTimer.current = undefined;
@@ -233,6 +270,47 @@ export default function QuizScreen() {
       label: tr('quiz.missedTitle'),
     });
   }, [canRetryMissed, review.missedIds, tr, startQuizWithScope]);
+
+  const handleStudyMissed = useCallback(async () => {
+    if (startingMissedStudyRef.current) return;
+    const missedIds = review.missedIds;
+    if (missedIds.length === 0) return;
+
+    const initialPlan = buildStudyDeckPlan(missedIds, {
+      getTermById,
+      packIdOfTerm,
+      isPackLoaded: (packId) => getPackTerms(packId).length > 0,
+    });
+    if (!initialPlan.canStart) return;
+
+    const runId = studyMissedRunIdRef.current + 1;
+    studyMissedRunIdRef.current = runId;
+    startingMissedStudyRef.current = true;
+    setIsStartingMissedStudy(true);
+    try {
+      stopSpeech();
+      if (initialPlan.needsPackLoad) {
+        await ensurePacks(initialPlan.packIdsToLoad);
+        if (!mountedRef.current || studyMissedRunIdRef.current !== runId) return;
+      }
+
+      const finalPlan = buildStudyDeckPlan(missedIds, {
+        getTermById,
+        packIdOfTerm,
+        isPackLoaded: (packId) => getPackTerms(packId).length > 0,
+      });
+      if (finalPlan.terms.length === 0) return;
+
+      setReviewMode(false);
+      setStudyDeck({ terms: finalPlan.terms, label: tr('quiz.missedTitle') });
+      router.navigate('/(tabs)/learn' as unknown as Parameters<typeof router.navigate>[0]);
+    } finally {
+      startingMissedStudyRef.current = false;
+      if (mountedRef.current) {
+        setIsStartingMissedStudy(false);
+      }
+    }
+  }, [ensurePacks, getPackTerms, getTermById, review.missedIds, router, setReviewMode, setStudyDeck, tr]);
 
   const advanceToNext = useCallback((wasCorrect: boolean) => {
     if (advancingRef.current) return;
@@ -537,6 +615,17 @@ export default function QuizScreen() {
     const finalScore = score;
     const xpEarned = finalScore * XP_PER_QUIZ;
     const hasMissed = review.missedItems.length > 0;
+    const isPrimaryStudyMissed = !canRetryMissed;
+    const studyMissedFg = !canStudyMissed
+      ? t.textMuted
+      : isPrimaryStudyMissed
+        ? '#fff'
+        : accent;
+    const studyMissedStyle = !canStudyMissed
+      ? { backgroundColor: t.bgSubtle, borderColor: t.border, borderWidth: 1 }
+      : isPrimaryStudyMissed
+        ? { backgroundColor: accent }
+        : { backgroundColor: colors.accentMuted, borderColor: accent + '50', borderWidth: 1 };
 
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: t.bg }]} edges={['top']}>
@@ -666,26 +755,44 @@ export default function QuizScreen() {
                     accessibilityRole="button"
                   >
                     <RefreshCw size={16} color="#fff" strokeWidth={2} />
-                    <Text style={[typography.headline, { color: '#fff' }]}>{tr('quiz.retryMissed')}</Text>
+                    <Text style={[typography.headline, { color: '#fff' }, textDirStyle]}>{tr('quiz.retryMissed')}</Text>
                   </Pressable>
                 </Animated.View>
               )}
 
-              <Animated.View style={[canRetryMissed ? styles.secondaryRetryBtnWrap : styles.retryBtnWrap, retryBtnStyle]}>
+              <Animated.View style={[canRetryMissed ? styles.secondaryRetryBtnWrap : styles.retryBtnWrap, studyMissedBtnStyle]}>
+                <Pressable
+                  disabled={!canStudyMissed}
+                  style={[styles.startBtn, { flexDirection: rowDir }, studyMissedStyle]}
+                  onPressIn={() => { if (canStudyMissed) studyMissedBtnScale.value = withSpring(0.95, PRESS_SPRING); }}
+                  onPressOut={() => { studyMissedBtnScale.value = withSpring(1, PRESS_SPRING); }}
+                  onPress={() => void handleStudyMissed()}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: !canStudyMissed, busy: isStartingMissedStudy }}
+                >
+                  {isStartingMissedStudy ? (
+                    <ActivityIndicator size="small" color={t.textMuted} />
+                  ) : (
+                    <BookOpen size={16} color={studyMissedFg} strokeWidth={2} />
+                  )}
+                  <Text style={[typography.headline, { color: studyMissedFg }, textDirStyle]}>
+                    {tr('quiz.studyMissed')}
+                  </Text>
+                </Pressable>
+              </Animated.View>
+
+              <Animated.View style={[styles.secondaryRetryBtnWrap, retryBtnStyle]}>
                 <Pressable
                   style={[
                     styles.startBtn,
-                    { flexDirection: rowDir },
-                    canRetryMissed
-                      ? { backgroundColor: t.bgElevated, borderColor: t.border, borderWidth: 1 }
-                      : { backgroundColor: accent },
+                    { flexDirection: rowDir, backgroundColor: t.bgElevated, borderColor: t.border, borderWidth: 1 },
                   ]}
                   onPressIn={() => { retryBtnScale.value = withSpring(0.95, PRESS_SPRING); }}
                   onPressOut={() => { retryBtnScale.value = withSpring(1, PRESS_SPRING); }}
                   onPress={resetToIdle}
                 >
-                  <RefreshCw size={16} color={canRetryMissed ? t.text : '#fff'} strokeWidth={2} />
-                  <Text style={[typography.headline, { color: canRetryMissed ? t.text : '#fff' }]}>
+                  <RefreshCw size={16} color={t.text} strokeWidth={2} />
+                  <Text style={[typography.headline, { color: t.text }, textDirStyle]}>
                     {tr('quiz.retry')}
                   </Text>
                 </Pressable>

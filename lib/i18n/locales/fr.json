@@ -417,7 +417,8 @@
     "scopeNotEnough": "Étudie d'abord au moins {{min}} de ces mots, puis reviens.",
     "scopeClear": "Faire plutôt le quiz sur tous mes mots",
     "missedTitle": "Mots manqués et passés",
-    "retryMissed": "Revoir mes erreurs"
+    "retryMissed": "Revoir mes erreurs",
+    "studyMissed": "Réviser les erreurs par cartes"
   },
   "premiumModal": {
     "title": "Fonctionnalité Premium",
