@@ -4,6 +4,7 @@
 import {
   DAILY_GOAL_OPTIONS,
   DEFAULT_DAILY_GOAL,
+  dailyGoalProgress,
   resolvePersistedDailyGoal,
 } from './daily-goal';
 
@@ -49,6 +50,77 @@ check('non-10 goals are preserved regardless of dailyGoalUserSet flag', () => {
   expectEqual(resolvePersistedDailyGoal(50, false), 50, '50 without flag');
   expectEqual(resolvePersistedDailyGoal(20, true), 20, '20 with flag');
   expectEqual(resolvePersistedDailyGoal(50, true), 50, '50 with flag');
+});
+
+check('dailyGoalProgress returns 0 ratio and incomplete for 0/30', () => {
+  const res = dailyGoalProgress(0, 30);
+  expectEqual(res.ratio, 0, '0/30 ratio');
+  expectEqual(res.complete, false, '0/30 complete');
+});
+
+check('dailyGoalProgress returns 0.5 ratio and incomplete for 15/30', () => {
+  const res = dailyGoalProgress(15, 30);
+  expectEqual(res.ratio, 0.5, '15/30 ratio');
+  expectEqual(res.complete, false, '15/30 complete');
+});
+
+check('dailyGoalProgress returns 1 ratio and complete for 30/30', () => {
+  const res = dailyGoalProgress(30, 30);
+  expectEqual(res.ratio, 1, '30/30 ratio');
+  expectEqual(res.complete, true, '30/30 complete');
+});
+
+check('dailyGoalProgress caps ratio at 1 when exceeding goal (45/30)', () => {
+  const res = dailyGoalProgress(45, 30);
+  expectEqual(res.ratio, 1, '45/30 ratio');
+  expectEqual(res.complete, true, '45/30 complete');
+});
+
+check('dailyGoalProgress returns 0 ratio and false for zero or invalid goal', () => {
+  for (const [label, done, goal] of [
+    ['0/0', 0, 0],
+    ['10/0', 10, 0],
+    ['10/NaN', 10, Number.NaN],
+    ['10/Inf', 10, Number.POSITIVE_INFINITY],
+  ] as const) {
+    const res = dailyGoalProgress(done, goal);
+    expectEqual(res.ratio, 0, `${label} ratio`);
+    expectEqual(res.complete, false, `${label} complete`);
+  }
+});
+
+check('dailyGoalProgress handles negative and fractional inputs safely', () => {
+  const negDone = dailyGoalProgress(-5, 30);
+  expectEqual(negDone.ratio, 0, '-5/30 ratio');
+  expectEqual(negDone.complete, false, '-5/30 complete');
+
+  const negGoal = dailyGoalProgress(10, -30);
+  expectEqual(negGoal.ratio, 0, '10/-30 ratio');
+  expectEqual(negGoal.complete, false, '10/-30 complete');
+
+  const bothNeg = dailyGoalProgress(-5, -10);
+  expectEqual(bothNeg.ratio, 0, '-5/-10 ratio');
+  expectEqual(bothNeg.complete, false, '-5/-10 complete');
+
+  const fracHalf = dailyGoalProgress(15.7, 30);
+  expectEqual(fracHalf.ratio, 0.5, '15.7/30 ratio');
+  expectEqual(fracHalf.complete, false, '15.7/30 complete');
+
+  const fracAlmost = dailyGoalProgress(29.9, 30);
+  expectEqual(fracAlmost.ratio, 29 / 30, '29.9/30 ratio');
+  expectEqual(fracAlmost.complete, false, '29.9/30 complete');
+
+  const fracDone = dailyGoalProgress(30.8, 30);
+  expectEqual(fracDone.ratio, 1, '30.8/30 ratio');
+  expectEqual(fracDone.complete, true, '30.8/30 complete');
+
+  const fracGoalZero = dailyGoalProgress(10, 0.5);
+  expectEqual(fracGoalZero.ratio, 0, '10/0.5 ratio');
+  expectEqual(fracGoalZero.complete, false, '10/0.5 complete');
+
+  const nanDone = dailyGoalProgress(Number.NaN, 30);
+  expectEqual(nanDone.ratio, 0, 'NaN/30 ratio');
+  expectEqual(nanDone.complete, false, 'NaN/30 complete');
 });
 
 console.log(`daily-goal: ${passed} checks passed`);

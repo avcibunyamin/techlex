@@ -26,3 +26,32 @@ export function resolvePersistedDailyGoal(
   }
   return goal;
 }
+
+export interface DailyGoalProgress {
+  ratio: number;
+  complete: boolean;
+}
+
+/**
+ * Computes clamped daily goal completion ratio (0..1) and completion flag safely.
+ */
+export function dailyGoalProgress(
+  todayCount: number,
+  dailyGoal: number
+): DailyGoalProgress {
+  const goal =
+    typeof dailyGoal === 'number' && Number.isFinite(dailyGoal) && dailyGoal > 0
+      ? Math.floor(dailyGoal)
+      : 0;
+  if (goal <= 0) {
+    return { ratio: 0, complete: false };
+  }
+  const done =
+    typeof todayCount === 'number' && Number.isFinite(todayCount) && todayCount > 0
+      ? Math.floor(todayCount)
+      : 0;
+  return {
+    ratio: Math.min(done / goal, 1),
+    complete: done >= goal,
+  };
+}

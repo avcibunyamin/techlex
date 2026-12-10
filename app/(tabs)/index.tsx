@@ -12,6 +12,7 @@ import { QUOTES, getDailyQuote } from '@/constants/quotes';
 import WeeklyChart, { ChartPeriod } from '@/components/WeeklyChart';
 import { buildHomeShortcut } from '@/lib/home-shortcut';
 import { getTodayActivity, resolveLongestStreak } from '@/lib/daily-activity';
+import { dailyGoalProgress } from '@/lib/daily-goal';
 import { getTermLanguage } from '@/types';
 import type { Language } from '@/types';
 
@@ -84,8 +85,7 @@ export default function HomeScreen() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const todayActivity = useMemo(() => getTodayActivity(dailyStats), [dailyStats, focusTick]);
   const bestStreak = resolveLongestStreak(streak, longestStreak);
-  const goalProgress = dailyGoal > 0 ? Math.min(todayCount / dailyGoal, 1) : 0;
-  const goalComplete = todayCount >= dailyGoal;
+  const { ratio: goalProgress, complete: goalComplete } = dailyGoalProgress(todayCount, dailyGoal);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: t.bg }]} edges={['top']}>

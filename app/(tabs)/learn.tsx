@@ -5,6 +5,7 @@ import { X, RotateCcw, BookOpen, Zap, Infinity, Flame, ChevronRight } from 'luci
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/lib/store';
+import { dailyGoalProgress } from '@/lib/daily-goal';
 import { useTheme } from '@/lib/useTheme';
 import { colors, spacing, radius, typography } from '@/constants/theme';
 import { getTermLanguage, Term } from '@/types';
@@ -17,7 +18,7 @@ export default function LearnScreen() {
   const { colors: t, accent } = useTheme();
   const router = useRouter();
   const { t: tr, i18n } = useTranslation();
-  const { language, getTermsForReview, getReviewNeededTerms, selectedTags, setSelectedTags, todayCount, energyLevel, hasActivePremium, streak, reviewMode, setReviewMode, studyDeck, setStudyDeck, progress, packs, activePackId, getPackProgress, packsLoaded, getDailyReviewQueue } = useAppStore();
+  const { language, getTermsForReview, getReviewNeededTerms, selectedTags, setSelectedTags, todayCount, dailyGoal, energyLevel, hasActivePremium, streak, reviewMode, setReviewMode, studyDeck, setStudyDeck, progress, packs, activePackId, getPackProgress, packsLoaded, getDailyReviewQueue } = useAppStore();
 
   const [phase, setPhase] = useState<LearnPhase>(() => (studyDeck ? 'deck' : 'choose'));
   const [dailyTerms, setDailyTerms] = useState<Term[]>([]);
@@ -32,6 +33,22 @@ export default function LearnScreen() {
   const textDirStyle = isArabic
     ? ({ writingDirection: 'rtl' as const, textAlign: (shouldMirror ? 'right' : 'left') as 'right' | 'left' })
     : undefined;
+
+  const { ratio: goalRatio, complete: goalComplete } = dailyGoalProgress(todayCount, dailyGoal);
+  const safeGoalMax =
+    typeof dailyGoal === 'number' && Number.isFinite(dailyGoal) && dailyGoal > 0
+      ? Math.floor(dailyGoal)
+      : 0;
+  const safeGoalNow = Math.min(
+    typeof todayCount === 'number' && Number.isFinite(todayCount) && todayCount > 0
+      ? Math.floor(todayCount)
+      : 0,
+    safeGoalMax
+  );
+  const goalA11yBase = tr('home.today', { done: todayCount, goal: dailyGoal });
+  const goalA11yLabel = goalComplete
+    ? `${goalA11yBase}, ${tr('home.dailyGoalComplete')}`
+    : goalA11yBase;
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const activePack = useMemo(
@@ -380,6 +397,30 @@ export default function LearnScreen() {
         </View>
       </View>
 
+      <View
+        accessible
+        accessibilityRole="progressbar"
+        accessibilityValue={{ min: 0, max: safeGoalMax, now: safeGoalNow }}
+        accessibilityLabel={goalA11yLabel}
+        style={[
+          styles.dailyGoalTrack,
+          {
+            backgroundColor: t.bgSubtle,
+            alignItems: isArabic && !I18nManager.isRTL ? 'flex-end' : 'flex-start',
+          },
+        ]}
+      >
+        <View
+          style={[
+            styles.dailyGoalFill,
+            {
+              backgroundColor: goalComplete ? colors.success : accent,
+              width: `${goalRatio * 100}%`,
+            },
+          ]}
+        />
+      </View>
+
       <CardDeck terms={terms} language={language} isReviewMode={!studyDeck && reviewMode} />
     </SafeAreaView>
   );
@@ -404,6 +445,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     flexShrink: 0,
+  },
+  dailyGoalTrack: {
+    height: 4,
+    borderRadius: 2,
+    overflow: 'hidden',
+    marginHorizontal: spacing.xl,
+    marginBottom: spacing.xs,
+  },
+  dailyGoalFill: {
+    height: '100%',
+    borderRadius: 2,
   },
   energyChip: {
     flexDirection: 'row',
