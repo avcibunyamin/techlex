@@ -13,7 +13,7 @@ import Animated, {
   withDelay,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Target, X, Check, HelpCircle, RefreshCw, Zap, Lock, Volume2, BookOpen } from 'lucide-react-native';
+import { Target, X, Check, HelpCircle, RefreshCw, Zap, Lock, Volume2, BookOpen, Bookmark, BookmarkCheck } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useAppStore, QuizQuestion, QuizMode, MIN_SCOPED_QUIZ_SIZE } from '@/lib/store';
@@ -65,6 +65,8 @@ export default function QuizScreen() {
     getPackTerms,
     setReviewMode,
     setStudyDeck,
+    bookmarkedIds,
+    toggleBookmark,
   } = useAppStore();
   const rowDir = language === 'ar' && !I18nManager.isRTL ? 'row-reverse' : 'row';
 
@@ -92,6 +94,27 @@ export default function QuizScreen() {
   const wordDirStyle = isArabic
     ? ({ writingDirection: 'ltr' as const, textAlign: 'right' as const })
     : ({ writingDirection: 'ltr' as const });
+  const bookmarkedSet = useMemo(() => new Set(bookmarkedIds), [bookmarkedIds]);
+
+  const renderBookmarkButton = (termId: string) => {
+    const isBookmarked = bookmarkedSet.has(termId);
+    return (
+      <Pressable
+        onPress={() => toggleBookmark(termId)}
+        hitSlop={6}
+        style={({ pressed }) => [styles.bookmarkBtn, pressed && { opacity: 0.7 }]}
+        accessibilityRole="button"
+        accessibilityState={{ selected: isBookmarked }}
+        accessibilityLabel={tr(isBookmarked ? 'term.unbookmark' : 'term.bookmark')}
+      >
+        {isBookmarked ? (
+          <BookmarkCheck size={20} color={accent} strokeWidth={1.8} />
+        ) : (
+          <Bookmark size={20} color={t.textSecondary} strokeWidth={1.5} />
+        )}
+      </Pressable>
+    );
+  };
   const review = useMemo(
     () => buildQuizReview(questions, results, MIN_SCOPED_QUIZ_SIZE),
     [questions, results]
@@ -730,16 +753,19 @@ export default function QuizScreen() {
                       <Text style={[typography.headline, { color: t.text }, wordDirStyle]}>
                         {item.term}
                       </Text>
-                      <Text style={[typography.footnote, { color: t.textSecondary, marginTop: spacing.xs }, wordDirStyle]}>
+                      <Text style={[typography.footnote, { color: t.textSecondary, marginTop: spacing.xs }, textDirStyle]}>
                         {item.correctDefinition}
                       </Text>
                     </Pressable>
-                    <View style={styles.missedRowSpeak}>
-                      <SpeakButton
-                        key={`missed-speak-${item.id}`}
-                        text={item.term}
-                        accessibilityLabel={tr('speech.playTerm', { term: item.term })}
-                      />
+                    <View style={[styles.missedRowActions, { flexDirection: rowDir }]}>
+                      <View style={styles.missedRowSpeak}>
+                        <SpeakButton
+                          key={`missed-speak-${item.id}`}
+                          text={item.term}
+                          accessibilityLabel={tr('speech.playTerm', { term: item.term })}
+                        />
+                      </View>
+                      {renderBookmarkButton(item.id)}
                     </View>
                   </View>
                 ))}
@@ -808,6 +834,16 @@ export default function QuizScreen() {
   const q = questions[currentQ];
   if (!q) return null;
   const choice = q.cloze ?? q.listen;
+  const skipHeaderText = q.listen || q.cloze
+    ? tr('quiz.correctAnswerLabel')
+    : q.isCorrect
+      ? tr('quiz.skipMatchCorrect')
+      : tr('quiz.skipMatchWrong');
+  const skipHeaderColor = q.listen || q.cloze
+    ? accent
+    : q.isCorrect
+      ? colors.success
+      : colors.warning;
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: t.bg }]} edges={['top']}>
@@ -977,55 +1013,50 @@ export default function QuizScreen() {
             entering={FadeIn.duration(250)}
             style={[styles.correctionBox, { borderColor: colors.danger, backgroundColor: colors.dangerMuted }]}
           >
+            <View style={[styles.correctionHeader, { flexDirection: rowDir }]}>
+              <Text style={[typography.subhead, styles.correctionHeaderLabel, { color: colors.danger }, textDirStyle]}>
+                {q.listen || q.cloze ? tr('quiz.correctAnswerLabel') : tr('quiz.correctDefinitionLabel')}
+              </Text>
+              {renderBookmarkButton(q.term.id)}
+            </View>
             {q.listen ? (
               <>
-                <Text style={[typography.subhead, { color: colors.danger }]}>
-                  {tr('quiz.correctAnswerLabel')}
-                </Text>
-                <View style={styles.answerRow}>
-                  <Text style={[typography.headline, styles.answerText, { color: t.text }]}>
+                <View style={[styles.answerRow, { flexDirection: rowDir }]}>
+                  <Text style={[typography.headline, styles.answerText, { color: t.text }, wordDirStyle]}>
                     {q.term.term}
                   </Text>
                   <SpeakButton text={q.term.term} accessibilityLabel={tr('speech.playTerm', { term: q.term.term })} />
                 </View>
-                <Text style={[typography.body, { color: t.textSecondary, marginTop: spacing.xs }]}>
+                <Text style={[typography.body, { color: t.textSecondary, marginTop: spacing.xs }, textDirStyle]}>
                   {q.correctDefinition}
                 </Text>
               </>
             ) : q.cloze ? (
               <>
-                <Text style={[typography.subhead, { color: colors.danger }]}>
-                  {tr('quiz.correctAnswerLabel')}
-                </Text>
-                <Text style={[typography.headline, { color: t.text, marginTop: spacing.xs, writingDirection: 'ltr' }]}>
+                <Text style={[typography.headline, { color: t.text, marginTop: spacing.xs }, wordDirStyle]}>
                   {q.cloze.answerForm}
                 </Text>
-                <View style={styles.answerRow}>
-                  <Text style={[typography.body, styles.answerText, { color: t.textSecondary, fontStyle: 'italic' }]}>
+                <View style={[styles.answerRow, { flexDirection: rowDir }]}>
+                  <Text style={[typography.body, styles.answerText, { color: t.textSecondary, fontStyle: 'italic' }, wordDirStyle]}>
                     {q.term.translations.en.example}
                   </Text>
                   <SpeakButton text={q.term.translations.en.example} accessibilityLabel={tr('speech.playExample')} size={14} />
                 </View>
               </>
             ) : (
-              <>
-                <Text style={[typography.subhead, { color: colors.danger }]}>
-                  {tr('quiz.correctDefinitionLabel')}
-                </Text>
-                <Text style={[typography.body, { color: t.text, marginTop: spacing.xs }]}>
-                  {q.correctDefinition}
-                </Text>
-              </>
+              <Text style={[typography.body, { color: t.text, marginTop: spacing.xs }, textDirStyle]}>
+                {q.correctDefinition}
+              </Text>
             )}
             {!choice && q.sourceTerm && (
               isPremium ? (
-                <Text style={[typography.footnote, { color: t.textTertiary, marginTop: spacing.sm }]}>
+                <Text style={[typography.footnote, { color: t.textTertiary, marginTop: spacing.sm }, textDirStyle]}>
                   {tr('quiz.definitionFrom', { term: q.sourceTerm.term })}
                 </Text>
               ) : (
-                <Pressable onPress={() => setShowPaywall(true)} style={[styles.unlockBox, { backgroundColor: accent + '15', borderColor: accent + '40', marginTop: spacing.md }]}>
+                <Pressable onPress={() => setShowPaywall(true)} style={[styles.unlockBox, { flexDirection: rowDir, backgroundColor: accent + '15', borderColor: accent + '40', marginTop: spacing.md }]}>
                   <Lock size={14} color={accent} strokeWidth={2} />
-                  <Text style={[typography.subhead, { color: accent, fontWeight: '600' }]}>
+                  <Text style={[typography.subhead, { color: accent, fontWeight: '600' }, textDirStyle]}>
                     {tr('quiz.unlockSource')}
                   </Text>
                 </Pressable>
@@ -1049,68 +1080,62 @@ export default function QuizScreen() {
             entering={FadeIn.duration(250)}
             style={[styles.correctionBox, { borderColor: accent, backgroundColor: accent + '10' }]}
           >
+            <View style={[styles.correctionHeader, { flexDirection: rowDir }]}>
+              <Text style={[typography.subhead, styles.correctionHeaderLabel, { color: skipHeaderColor }, textDirStyle]}>
+                {skipHeaderText}
+              </Text>
+              {renderBookmarkButton(q.term.id)}
+            </View>
             {q.listen ? (
               <>
-                <Text style={[typography.subhead, { color: accent }]}>
-                  {tr('quiz.correctAnswerLabel')}
-                </Text>
-                <View style={styles.answerRow}>
-                  <Text style={[typography.headline, styles.answerText, { color: t.text }]}>
+                <View style={[styles.answerRow, { flexDirection: rowDir }]}>
+                  <Text style={[typography.headline, styles.answerText, { color: t.text }, wordDirStyle]}>
                     {q.term.term}
                   </Text>
                   <SpeakButton text={q.term.term} accessibilityLabel={tr('speech.playTerm', { term: q.term.term })} />
                 </View>
-                <Text style={[typography.body, { color: t.text, marginTop: spacing.md }]}>
+                <Text style={[typography.body, { color: t.text, marginTop: spacing.md }, textDirStyle]}>
                   {tr('quiz.skipRealDefinition')}
                 </Text>
-                <Text style={[typography.body, { color: t.textSecondary, marginTop: spacing.xs, fontStyle: 'italic' }]}>
+                <Text style={[typography.body, { color: t.textSecondary, marginTop: spacing.xs, fontStyle: 'italic' }, textDirStyle]}>
                   {q.correctDefinition}
                 </Text>
               </>
             ) : q.cloze ? (
               <>
-                <Text style={[typography.subhead, { color: accent }]}>
-                  {tr('quiz.correctAnswerLabel')}
-                </Text>
-                <Text style={[typography.headline, { color: t.text, marginTop: spacing.xs, writingDirection: 'ltr' }]}>
+                <Text style={[typography.headline, { color: t.text, marginTop: spacing.xs }, wordDirStyle]}>
                   {q.cloze.answerForm}
                 </Text>
-                <Text style={[typography.body, { color: t.textSecondary, marginTop: spacing.xs, fontStyle: 'italic', writingDirection: 'ltr' }]}>
+                <Text style={[typography.body, { color: t.textSecondary, marginTop: spacing.xs, fontStyle: 'italic' }, wordDirStyle]}>
                   {q.term.translations.en.example}
                 </Text>
-                <Text style={[typography.body, { color: t.text, marginTop: spacing.md }]}>
+                <Text style={[typography.body, { color: t.text, marginTop: spacing.md }, textDirStyle]}>
                   {tr('quiz.skipRealDefinition')}
                 </Text>
-                <Text style={[typography.body, { color: t.textSecondary, marginTop: spacing.xs, fontStyle: 'italic' }]}>
+                <Text style={[typography.body, { color: t.textSecondary, marginTop: spacing.xs, fontStyle: 'italic' }, textDirStyle]}>
                   {q.correctDefinition}
                 </Text>
               </>
             ) : q.isCorrect ? (
               <>
-                <Text style={[typography.subhead, { color: colors.success }]}>
-                  {tr('quiz.skipMatchCorrect')}
-                </Text>
-                <Text style={[typography.body, { color: t.text, marginTop: spacing.xs }]}>
+                <Text style={[typography.body, { color: t.text, marginTop: spacing.xs }, textDirStyle]}>
                   {tr('quiz.skipRealDefinition')}
                 </Text>
-                <Text style={[typography.body, { color: t.textSecondary, marginTop: spacing.xs, fontStyle: 'italic' }]}>
+                <Text style={[typography.body, { color: t.textSecondary, marginTop: spacing.xs, fontStyle: 'italic' }, textDirStyle]}>
                   {q.correctDefinition}
                 </Text>
               </>
             ) : (
               <>
-                <Text style={[typography.subhead, { color: colors.warning }]}>
-                  {tr('quiz.skipMatchWrong')}
-                </Text>
                 {q.sourceTerm && (
-                  <Text style={[typography.body, { color: t.textSecondary, marginTop: spacing.xs }]}>
+                  <Text style={[typography.body, { color: t.textSecondary, marginTop: spacing.xs }, textDirStyle]}>
                     {tr('quiz.skipBelongsTo', { term: q.sourceTerm.term })}
                   </Text>
                 )}
-                <Text style={[typography.body, { color: t.text, marginTop: spacing.md }]}>
+                <Text style={[typography.body, { color: t.text, marginTop: spacing.md }, textDirStyle]}>
                   {tr('quiz.skipRealDefinition')}
                 </Text>
-                <Text style={[typography.body, { color: t.textSecondary, marginTop: spacing.xs, fontStyle: 'italic' }]}>
+                <Text style={[typography.body, { color: t.textSecondary, marginTop: spacing.xs, fontStyle: 'italic' }, textDirStyle]}>
                   {q.correctDefinition}
                 </Text>
               </>
@@ -1131,10 +1156,11 @@ export default function QuizScreen() {
 
       {/* Answer feedback */}
       {answered && lastCorrect !== null && !showCorrection && (
-        <Animated.View entering={FadeIn.duration(150)} style={styles.feedbackRow}>
-          <Text style={[typography.subhead, { color: lastCorrect ? colors.success : colors.danger }]}>
+        <Animated.View entering={FadeIn.duration(150)} style={[styles.feedbackRow, { flexDirection: rowDir }]}>
+          <Text style={[typography.subhead, { color: lastCorrect ? colors.success : colors.danger }, textDirStyle]}>
             {lastCorrect ? tr('quiz.correct') : tr('quiz.wrong')}
           </Text>
+          {renderBookmarkButton(q.term.id)}
         </Animated.View>
       )}
 
@@ -1412,7 +1438,9 @@ const styles = StyleSheet.create({
   },
   feedbackRow: {
     alignItems: 'center',
-    paddingVertical: spacing.sm,
+    justifyContent: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.xs,
   },
   actions: {
     flexDirection: 'row',
@@ -1485,10 +1513,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   missedRowSpeak: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
+    minWidth: 44,
+    minHeight: 44,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  bookmarkBtn: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
+  },
+  correctionHeader: {
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  correctionHeaderLabel: {
+    flex: 1,
+  },
+  missedRowActions: {
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.xs,
   },
   scoreText: {
     fontSize: 64,
