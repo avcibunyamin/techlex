@@ -11,6 +11,7 @@ import { PACKS, findPackById, packIdOfTerm } from '@/data/packs';
 import { buildReviewQueue, DEFAULT_REVIEW_LIMIT, ReviewQueueResult } from './review-queue';
 import { buildClozeQuestion, buildChoiceOptions, ClozeQuestion, ChoiceOptions } from './cloze-quiz';
 import { normalizeSpeechRate, DEFAULT_SPEECH_RATE, SpeechRate } from './speech-logic';
+import { DEFAULT_QUIZ_MODE, normalizeQuizMode, QuizMode } from './quiz-mode';
 import { DEFAULT_DAILY_GOAL, resolvePersistedDailyGoal } from './daily-goal';
 import { normalizeBookmarkIds, toggleBookmarkIds } from './bookmarks';
 import type { ShareSummaryInput } from './share-summary';
@@ -65,7 +66,7 @@ function findLoadedTerm(termId: string): Term | undefined {
   return packId ? PACK_TERMS_MAP[packId]?.find(t => t.id === termId) : undefined;
 }
 
-export type QuizMode = 'definition' | 'cloze' | 'listen';
+export type { QuizMode };
 
 /** Words picked on another screen (e.g. a filtered pack list) to quiz on. Not persisted. */
 export interface QuizScope {
@@ -153,6 +154,8 @@ interface AppState {
   themeMode: ThemeMode;
   /** Local-only pronunciation speed; persisted in AsyncStorage, never synced. */
   speechRate: SpeechRate;
+  /** Local-only last selected quiz mode; persisted in AsyncStorage, never synced. */
+  lastQuizMode: QuizMode;
   /** Local-only saved term IDs (newest first); persisted in AsyncStorage, never synced. */
   bookmarkedIds: string[];
   subscriptionTier: SubscriptionTier;
@@ -184,6 +187,7 @@ interface AppState {
   setDisplayName: (name: string) => void;
   setThemeMode: (mode: ThemeMode) => void;
   setSpeechRate: (rate: SpeechRate) => void;
+  setLastQuizMode: (mode: QuizMode) => void;
   toggleBookmark: (termId: string) => void;
   swipeRight: (termId: string) => void;
   swipeLeft: (termId: string) => void;
@@ -268,6 +272,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   displayName: '',
   themeMode: 'system',
   speechRate: DEFAULT_SPEECH_RATE,
+  lastQuizMode: DEFAULT_QUIZ_MODE,
   bookmarkedIds: [],
   subscriptionTier: 'free',
   cancelAtPeriodEnd: false,
@@ -359,6 +364,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           needsCloudHydration: data.needsCloudHydration ?? false,
           themeMode: data.themeMode || 'system',
           speechRate: normalizeSpeechRate(data.speechRate),
+          lastQuizMode: normalizeQuizMode(data.lastQuizMode),
           bookmarkedIds: normalizeBookmarkIds(data.bookmarkedIds),
           subscriptionTier: tier,
           cancelAtPeriodEnd: data.cancelAtPeriodEnd || false,
@@ -410,6 +416,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           needsCloudHydration: s.needsCloudHydration,
           themeMode: s.themeMode,
           speechRate: s.speechRate,
+          lastQuizMode: s.lastQuizMode,
           bookmarkedIds: s.bookmarkedIds,
           subscriptionTier: s.subscriptionTier,
           cancelAtPeriodEnd: s.cancelAtPeriodEnd,
@@ -465,6 +472,11 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setSpeechRate: (rate) => {
     set({ speechRate: rate });
+    get().saveData();
+  },
+
+  setLastQuizMode: (mode) => {
+    set({ lastQuizMode: normalizeQuizMode(mode) });
     get().saveData();
   },
 

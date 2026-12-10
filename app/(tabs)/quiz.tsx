@@ -67,11 +67,13 @@ export default function QuizScreen() {
     setStudyDeck,
     bookmarkedIds,
     toggleBookmark,
+    lastQuizMode,
+    setLastQuizMode,
   } = useAppStore();
   const rowDir = language === 'ar' && !I18nManager.isRTL ? 'row-reverse' : 'row';
 
   const [quizState, setQuizState] = useState<QuizState>('idle');
-  const [mode, setMode] = useState<QuizMode>('definition');
+  const [mode, setMode] = useState<QuizMode>(lastQuizMode);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [currentQ, setCurrentQ] = useState(0);
@@ -441,12 +443,17 @@ export default function QuizScreen() {
     useCallback(() => () => stopSpeech(), [])
   );
 
-  // Voice lost before the quiz starts: do not keep an unusable mode selected.
+  // Keep local mode synced to the stored preference while idle:
+  // fall back to 'definition' when voice is unavailable without overwriting lastQuizMode,
+  // and restore 'listen' automatically when voice becomes available again.
   useEffect(() => {
-    if (mode === 'listen' && !listenAvailability.enabled && listenAvailability.reason === 'noVoice') {
+    if (quizState !== 'idle') return;
+    if (lastQuizMode === 'listen' && !listenAvailability.enabled && listenAvailability.reason === 'noVoice') {
       setMode('definition');
+    } else {
+      setMode(lastQuizMode);
     }
-  }, [mode, listenAvailability.enabled, listenAvailability.reason]);
+  }, [quizState, lastQuizMode, listenAvailability.enabled, listenAvailability.reason]);
 
   const handleGotIt = useCallback(() => {
     if (advancingRef.current) return;
@@ -526,7 +533,10 @@ export default function QuizScreen() {
                   active && { backgroundColor: t.bgElevated, borderColor: accent },
                   !enabled && styles.modeOptionDisabled,
                 ]}
-                onPress={() => setMode(m)}
+                onPress={() => {
+                  setMode(m);
+                  setLastQuizMode(m);
+                }}
                 disabled={!enabled}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: active, disabled: !enabled }}
