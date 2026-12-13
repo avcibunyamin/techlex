@@ -64,7 +64,9 @@ export function sortByPriority(progressList: UserProgress[]): UserProgress[] {
 export function getStats(progressList: UserProgress[]) {
   const total = progressList.length;
   const mastered = progressList.filter(p => p.box >= 4).length;
-  const learning = progressList.filter(p => p.box >= 2 && p.box < 4).length;
+  const learning = progressList.filter(
+    p => (p.box === 1 && p.timesSeen > 0) || (p.box >= 2 && p.box < 4)
+  ).length;
   const newTerms = progressList.filter(p => p.box === 1 && p.timesSeen === 0).length;
   const dueForReview = progressList.filter(isDueForReview).length;
 
