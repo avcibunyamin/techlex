@@ -164,7 +164,17 @@
     "dailyGoal": "Meta diária",
     "dailyGoalCards": "{{count}} cartões",
     "packProgress": "Progresso nos pacotes",
-    "categoryProgressCounts": "{{seen}} vistos · {{mastered}} dominados / {{total}}"
+    "categoryProgressCounts": "{{seen}} vistos · {{mastered}} dominados / {{total}}",
+    "boxDistributionTitle": "Distribuição por caixas",
+    "boxDistributionEmpty": "Nenhuma palavra vista ainda. Comece a estudar cartões na aba Aprender.",
+    "boxLabel": "Caixa {{box}}",
+    "boxRowA11y_zero": "Caixa {{box}}: {{count}} palavras",
+    "boxRowA11y_one": "Caixa {{box}}: {{count}} palavra",
+    "boxRowA11y_two": "Caixa {{box}}: {{count}} palavras",
+    "boxRowA11y_few": "Caixa {{box}}: {{count}} palavras",
+    "boxRowA11y_many": "Caixa {{box}}: {{count}} palavras",
+    "boxRowA11y_other": "Caixa {{box}}: {{count}} palavras",
+    "reviewBox1": "Revisar caixa 1 ({{count}})"
   },
   "auth": {
     "welcomeBack": "Bem-vindo de volta",

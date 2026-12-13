@@ -17,7 +17,7 @@ import { useAppStore } from '@/lib/store';
 import { useAuth } from '@/lib/useAuth';
 import { useTheme, ThemeMode } from '@/lib/useTheme';
 import { colors, spacing, radius, typography } from '@/constants/theme';
-import { getStats } from '@/lib/spaced-repetition';
+import { getBoxDistribution, getStats } from '@/lib/spaced-repetition';
 import { categories } from '@/data/categories';
 import { changeLanguage } from '@/lib/i18n';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
@@ -56,7 +56,7 @@ export default function ProfileScreen() {
     totalSwipes, xp, earnedBadges, getLevel, getLeague, hasActivePremium,
     cancelAtPeriodEnd, currentPeriodEnd, setCancelAtPeriodEnd,
     packs, packsLoaded, getAllPacksProgress, getShareSummaryInput,
-    setSelectedTags, setReviewMode, setStudyDeck,
+    setSelectedTags, setReviewMode, setStudyDeck, getReviewNeededTerms,
   } = useAppStore();
 
   const isArabic = language === 'ar';
@@ -233,6 +233,28 @@ export default function ProfileScreen() {
     router.navigate('/(tabs)/learn' as unknown as Parameters<typeof router.navigate>[0]);
   };
 
+  const boxDistribution = useMemo(
+    () => getBoxDistribution(Object.values(progress)),
+    [progress]
+  );
+  const totalBoxedWords = useMemo(
+    () => boxDistribution.reduce((sum, count) => sum + count, 0),
+    [boxDistribution]
+  );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const reviewBox1Count = useMemo(
+    () => getReviewNeededTerms().length,
+    [progress, packsLoaded, terms, getReviewNeededTerms]
+  );
+
+  const handleReviewBox1 = () => {
+    setStudyDeck(null);
+    setReviewMode(true);
+    router.navigate('/(tabs)/learn' as unknown as Parameters<typeof router.navigate>[0]);
+  };
+
+  const boxBarColors = [colors.danger, colors.warning, accent, colors.success, colors.success] as const;
+
   const badgeShowcase = useMemo(() => buildBadgeShowcase(earnedBadges), [earnedBadges]);
   const earnedBadgeCount = useMemo(
     () => badgeShowcase.filter(b => b.earned).length,
@@ -333,6 +355,93 @@ export default function ProfileScreen() {
             <Text style={[typography.title, { color: t.text, marginTop: spacing.sm }]}>{todayCount}/{dailyGoal}</Text>
             <Text style={[typography.footnote, { color: t.textTertiary }]}>{tr('profile.today')}</Text>
           </View>
+        </View>
+
+        {/* Box Distribution */}
+        <View style={[styles.boxDistCard, { backgroundColor: t.bgElevated, borderColor: t.border }]}>
+          <Text style={[typography.caption, { color: t.textTertiary }, textDirStyle]}>
+            {tr('profile.boxDistributionTitle')}
+          </Text>
+          {totalBoxedWords === 0 ? (
+            <Text style={[typography.callout, { color: t.textSecondary, marginTop: spacing.sm }, textDirStyle]}>
+              {tr('profile.boxDistributionEmpty')}
+            </Text>
+          ) : (
+            <View style={styles.boxDistList}>
+              {boxDistribution.map((count, idx) => {
+                const box = idx + 1;
+                const ratio = totalBoxedWords > 0 ? Math.min(1, Math.max(0, count / totalBoxedWords)) : 0;
+                return (
+                  <View
+                    key={box}
+                    accessible
+                    accessibilityLabel={tr('profile.boxRowA11y', { box, count })}
+                    style={[styles.boxDistRow, { flexDirection: rowDir }]}
+                  >
+                    <Text
+                      style={[typography.footnote, styles.boxDistLabel, { color: t.textSecondary }, textDirStyle]}
+                      numberOfLines={1}
+                    >
+                      {tr('profile.boxLabel', { box })}
+                    </Text>
+                    <View
+                      style={[
+                        styles.boxDistBarTrack,
+                        {
+                          backgroundColor: t.bgSubtle,
+                          alignItems: isArabic && !I18nManager.isRTL ? 'flex-end' : 'flex-start',
+                        },
+                      ]}
+                    >
+                      {count > 0 && (
+                        <View
+                          style={[
+                            styles.boxDistBarFill,
+                            {
+                              backgroundColor: boxBarColors[idx],
+                              width: `${ratio * 100}%`,
+                            },
+                          ]}
+                        />
+                      )}
+                    </View>
+                    <Text
+                      style={[
+                        typography.footnote,
+                        styles.boxDistCount,
+                        {
+                          color: count > 0 ? t.text : t.textMuted,
+                          textAlign: isArabic && !I18nManager.isRTL ? 'left' : 'right',
+                        },
+                      ]}
+                    >
+                      {count}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+          {reviewBox1Count > 0 && (
+            <Pressable
+              onPress={handleReviewBox1}
+              accessibilityRole="button"
+              accessibilityLabel={tr('profile.reviewBox1', { count: reviewBox1Count })}
+              style={({ pressed }) => [
+                styles.reviewBox1Btn,
+                {
+                  backgroundColor: colors.accentSubtle,
+                  flexDirection: rowDir,
+                  opacity: pressed ? 0.75 : 1,
+                },
+              ]}
+            >
+              <RotateCcw size={15} color={accent} strokeWidth={2} />
+              <Text style={[typography.subhead, { color: accent, fontWeight: '600' }, textDirStyle]}>
+                {tr('profile.reviewBox1', { count: reviewBox1Count })}
+              </Text>
+            </Pressable>
+          )}
         </View>
 
         {/* Badges Showcase */}
@@ -1113,6 +1222,48 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xl,
     borderRadius: radius.lg,
     borderWidth: 0.5,
+  },
+  boxDistCard: {
+    marginTop: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: 0.5,
+  },
+  boxDistList: {
+    marginTop: spacing.md,
+    gap: spacing.sm,
+  },
+  boxDistRow: {
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  boxDistLabel: {
+    width: 78,
+  },
+  boxDistBarTrack: {
+    flex: 1,
+    height: 8,
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  boxDistBarFill: {
+    height: '100%',
+    borderRadius: 4,
+    minWidth: 4,
+  },
+  boxDistCount: {
+    minWidth: 36,
+    fontWeight: '600',
+  },
+  reviewBox1Btn: {
+    minHeight: 44,
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
   },
   sectionHeaderRow: {
     justifyContent: 'space-between',

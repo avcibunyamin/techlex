@@ -164,7 +164,17 @@
     "dailyGoal": "Tagesziel",
     "dailyGoalCards": "{{count}} Karten",
     "packProgress": "Paketfortschritt",
-    "categoryProgressCounts": "{{seen}} gesehen · {{mastered}} gemeistert / {{total}}"
+    "categoryProgressCounts": "{{seen}} gesehen · {{mastered}} gemeistert / {{total}}",
+    "boxDistributionTitle": "Box-Verteilung",
+    "boxDistributionEmpty": "Noch keine gesehenen Wörter. Beginne im Lernen-Tab mit den Karten.",
+    "boxLabel": "Box {{box}}",
+    "boxRowA11y_zero": "Box {{box}}: {{count}} Wörter",
+    "boxRowA11y_one": "Box {{box}}: {{count}} Wort",
+    "boxRowA11y_two": "Box {{box}}: {{count}} Wörter",
+    "boxRowA11y_few": "Box {{box}}: {{count}} Wörter",
+    "boxRowA11y_many": "Box {{box}}: {{count}} Wörter",
+    "boxRowA11y_other": "Box {{box}}: {{count}} Wörter",
+    "reviewBox1": "Box 1 wiederholen ({{count}})"
   },
   "auth": {
     "welcomeBack": "Willkommen zurück",

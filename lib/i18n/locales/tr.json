@@ -164,7 +164,17 @@
     "dailyGoal": "Günlük hedef",
     "dailyGoalCards": "{{count}} kart",
     "packProgress": "Paket ilerlemesi",
-    "categoryProgressCounts": "{{seen}} görülen · {{mastered}} ustalaşılan / {{total}}"
+    "categoryProgressCounts": "{{seen}} görülen · {{mastered}} ustalaşılan / {{total}}",
+    "boxDistributionTitle": "Kutu dağılımı",
+    "boxDistributionEmpty": "Henüz görülmüş kelime yok. Öğren sekmesinden kart çalışmaya başla.",
+    "boxLabel": "Kutu {{box}}",
+    "boxRowA11y_zero": "Kutu {{box}}: {{count}} kelime",
+    "boxRowA11y_one": "Kutu {{box}}: {{count}} kelime",
+    "boxRowA11y_two": "Kutu {{box}}: {{count}} kelime",
+    "boxRowA11y_few": "Kutu {{box}}: {{count}} kelime",
+    "boxRowA11y_many": "Kutu {{box}}: {{count}} kelime",
+    "boxRowA11y_other": "Kutu {{box}}: {{count}} kelime",
+    "reviewBox1": "1. kutuyu tekrar et ({{count}})"
   },
   "auth": {
     "welcomeBack": "Tekrar hoş geldin",

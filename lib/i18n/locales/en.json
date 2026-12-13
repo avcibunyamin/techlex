@@ -164,7 +164,17 @@
     "dailyGoal": "Daily goal",
     "dailyGoalCards": "{{count}} cards",
     "packProgress": "Pack progress",
-    "categoryProgressCounts": "{{seen}} seen · {{mastered}} mastered / {{total}}"
+    "categoryProgressCounts": "{{seen}} seen · {{mastered}} mastered / {{total}}",
+    "boxDistributionTitle": "Box distribution",
+    "boxDistributionEmpty": "No seen words yet. Start studying cards in the Learn tab.",
+    "boxLabel": "Box {{box}}",
+    "boxRowA11y_zero": "Box {{box}}: {{count}} words",
+    "boxRowA11y_one": "Box {{box}}: {{count}} word",
+    "boxRowA11y_two": "Box {{box}}: {{count}} words",
+    "boxRowA11y_few": "Box {{box}}: {{count}} words",
+    "boxRowA11y_many": "Box {{box}}: {{count}} words",
+    "boxRowA11y_other": "Box {{box}}: {{count}} words",
+    "reviewBox1": "Review Box 1 ({{count}})"
   },
   "auth": {
     "welcomeBack": "Welcome back",

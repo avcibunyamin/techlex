@@ -164,7 +164,17 @@
     "dailyGoal": "일일 목표",
     "dailyGoalCards": "{{count}}장",
     "packProgress": "팩 진행도",
-    "categoryProgressCounts": "{{seen}} 본 항목 · {{mastered}} 완전 습득 / {{total}}"
+    "categoryProgressCounts": "{{seen}} 본 항목 · {{mastered}} 완전 습득 / {{total}}",
+    "boxDistributionTitle": "상자 분포",
+    "boxDistributionEmpty": "아직 본 단어가 없습니다. 학습 탭에서 카드 공부를 시작해 보세요.",
+    "boxLabel": "상자 {{box}}",
+    "boxRowA11y_zero": "상자 {{box}}: {{count}}개 단어",
+    "boxRowA11y_one": "상자 {{box}}: {{count}}개 단어",
+    "boxRowA11y_two": "상자 {{box}}: {{count}}개 단어",
+    "boxRowA11y_few": "상자 {{box}}: {{count}}개 단어",
+    "boxRowA11y_many": "상자 {{box}}: {{count}}개 단어",
+    "boxRowA11y_other": "상자 {{box}}: {{count}}개 단어",
+    "reviewBox1": "상자 1 복습하기 ({{count}})"
   },
   "auth": {
     "welcomeBack": "다시 오셨군요",

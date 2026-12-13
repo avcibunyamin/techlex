@@ -2,7 +2,7 @@
 // Dependency-free checks for lib/spaced-repetition.ts; exits with a thrown error on the first failure.
 
 import type { UserProgress } from '@/types';
-import { createProgress, getStats, markKnown, markUnknown, pickQuizTermIds, reviewNeededTerms } from './spaced-repetition';
+import { createProgress, getBoxDistribution, getStats, markKnown, markUnknown, pickQuizTermIds, reviewNeededTerms } from './spaced-repetition';
 
 function expectEqual(actual: unknown, expected: unknown, name: string): void {
   if (actual !== expected) {
@@ -299,6 +299,65 @@ check('pickQuizTermIds is deterministic for a fixed rng, shuffles within same no
 
   expectEqual(JSON.stringify(ids), idsBefore, 'ids input unmutated');
   expectEqual(JSON.stringify(progress), progressBefore, 'progress input unmutated');
+});
+
+check('getBoxDistribution returns zeros for empty input, ignores unseen items, and counts boxes 1..5', () => {
+  const empty = getBoxDistribution([]);
+  expectEqual(empty.length, 5, 'empty distribution length');
+  expectEqual(empty.join(','), '0,0,0,0,0', 'empty distribution counts');
+
+  const unseenOnly: UserProgress[] = [
+    createProgress('unseen-1'),
+    { ...createProgress('unseen-3'), box: 3 },
+  ];
+  expectEqual(getBoxDistribution(unseenOnly).join(','), '0,0,0,0,0', 'unseen entries ignored');
+
+  const mixed: UserProgress[] = [
+    createProgress('unseen-a'),
+    { ...createProgress('unseen-b'), box: 5 },
+    { ...createProgress('b1-a'), box: 1, timesSeen: 1 },
+    { ...createProgress('b1-b'), box: 1, timesSeen: 3 },
+    { ...createProgress('b2-a'), box: 2, timesSeen: 2 },
+    { ...createProgress('b3-a'), box: 3, timesSeen: 1 },
+    { ...createProgress('b3-b'), box: 3, timesSeen: 4 },
+    { ...createProgress('b3-c'), box: 3, timesSeen: 2 },
+    { ...createProgress('b4-a'), box: 4, timesSeen: 5 },
+    { ...createProgress('b5-a'), box: 5, timesSeen: 6 },
+    { ...createProgress('b5-b'), box: 5, timesSeen: 4 },
+  ];
+  expectEqual(getBoxDistribution(mixed).join(','), '2,1,3,1,2', 'seen entries counted across boxes 1..5');
+});
+
+check('getBoxDistribution counts corrupted boxes as box 1 and does not mutate input', () => {
+  const badBoxes = [0, -3, 6, 99, 2.5, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY];
+  const input: UserProgress[] = [
+    ...badBoxes.map((badBox, idx) => ({
+      ...createProgress(`bad-${idx}`),
+      box: badBox as UserProgress['box'],
+      timesSeen: 1,
+    })),
+    {
+      ...createProgress('unseen-bad'),
+      box: 99 as UserProgress['box'],
+      timesSeen: 0,
+    },
+    {
+      ...createProgress('valid-b4'),
+      box: 4,
+      timesSeen: 2,
+    },
+  ];
+  const boxesBefore = input.map(p => p.box);
+  const seenBefore = input.map(p => p.timesSeen);
+  const lengthBefore = input.length;
+
+  expectEqual(getBoxDistribution(input).join(','), '8,0,0,1,0', 'corrupted seen boxes normalized to 1');
+  expectEqual(input.length, lengthBefore, 'input array length unmutated');
+  for (let i = 0; i < input.length; i += 1) {
+    if (!Object.is(input[i].box, boxesBefore[i]) || !Object.is(input[i].timesSeen, seenBefore[i])) {
+      throw new Error(`input mutated at index ${i}`);
+    }
+  }
 });
 
 console.log(`spaced-repetition: ${passed} checks passed`);

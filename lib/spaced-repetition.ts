@@ -73,6 +73,18 @@ export function getStats(progressList: UserProgress[]) {
   return { total, mastered, learning, newTerms, dueForReview };
 }
 
+export type BoxDistribution = [number, number, number, number, number];
+
+export function getBoxDistribution(progressList: readonly UserProgress[]): BoxDistribution {
+  const counts: BoxDistribution = [0, 0, 0, 0, 0];
+  for (const item of progressList) {
+    if (!item || !(item.timesSeen > 0)) continue;
+    const box = normalizeBox(item.box);
+    counts[box - 1] += 1;
+  }
+  return counts;
+}
+
 export function reviewNeededTerms<T extends { id: string }>(
   termLists: readonly (readonly T[])[],
   progress: Record<string, UserProgress>
