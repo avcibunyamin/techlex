@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Term, UserProgress, Language, Pack, PackProgress, LeitnerBox, getTermLanguage } from '@/types';
-import { createProgress, markKnown, markUnknown, isDueForReview } from './spaced-repetition';
+import { createProgress, markKnown, markUnknown, isDueForReview, reviewNeededTerms } from './spaced-repetition';
 import { pushPreferences, pullProgress, pushBatchSwipes } from './sync';
 import { getSupabase, isSupabaseConfigured } from './supabase';
 import { ThemeMode } from './useTheme';
@@ -860,10 +860,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   getReviewNeededTerms: () => {
     const { progress, terms } = get();
-    return terms.filter(t => {
-      const p = progress[t.id];
-      return p && p.box === 1 && p.timesSeen > 0;
-    });
+    return reviewNeededTerms([terms, ...Object.values(PACK_TERMS_MAP)], progress);
   },
 
   getLevel: () => {

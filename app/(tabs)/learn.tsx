@@ -63,7 +63,8 @@ export default function LearnScreen() {
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const normalTerms = useMemo(() => getTermsForReview(), [selectedTags, progress]);
-  const reviewOnlyTerms = useMemo(() => getReviewNeededTerms(), [reviewMode, progress]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const reviewOnlyTerms = useMemo(() => getReviewNeededTerms(), [reviewMode, progress, packsLoaded, focusTick]);
   const terms = studyDeck ? studyDeck.terms : (reviewMode ? reviewOnlyTerms : normalTerms);
   const isPremium = hasActivePremium();
   const reviewCount = reviewOnlyTerms.length;

@@ -2,7 +2,7 @@
 // Dependency-free checks for lib/spaced-repetition.ts; exits with a thrown error on the first failure.
 
 import type { UserProgress } from '@/types';
-import { createProgress, getStats, markKnown, markUnknown } from './spaced-repetition';
+import { createProgress, getStats, markKnown, markUnknown, reviewNeededTerms } from './spaced-repetition';
 
 function expectEqual(actual: unknown, expected: unknown, name: string): void {
   if (actual !== expected) {
@@ -103,6 +103,65 @@ check('getStats partitions boxes 1..5 into newTerms, learning, and mastered with
     mixedStats.mastered + mixedStats.learning + mixedStats.newTerms,
     mixedStats.total,
     'mixed partition sum'
+  );
+});
+
+check('reviewNeededTerms filters seen box 1 across lists, deduplicates by id, and preserves first-seen order', () => {
+  type TestItem = { id: string; source: 'it' | 'pack' };
+  const itList: TestItem[] = [
+    { id: 'it-unseen', source: 'it' },
+    { id: 'it-seen', source: 'it' },
+    { id: 'shared-1', source: 'it' },
+    { id: 'it-box2', source: 'it' },
+  ];
+  const packList: TestItem[] = [
+    { id: 'pack-seen', source: 'pack' },
+    { id: 'shared-1', source: 'pack' },
+    { id: 'pack-demoted', source: 'pack' },
+    { id: 'pack-box3', source: 'pack' },
+    { id: 'pack-no-progress', source: 'pack' },
+  ];
+
+  const progress: Record<string, UserProgress> = {
+    'it-unseen': createProgress('it-unseen'),
+    'it-seen': markUnknown(createProgress('it-seen')),
+    'shared-1': markUnknown(createProgress('shared-1')),
+    'it-box2': markKnown(createProgress('it-box2')),
+    'pack-seen': markUnknown(createProgress('pack-seen')),
+    'pack-demoted': markUnknown(markKnown(createProgress('pack-demoted'))),
+    'pack-box3': markKnown(markKnown(createProgress('pack-box3'))),
+  };
+
+  const result = reviewNeededTerms([itList, packList], progress);
+  expectEqual(
+    result.map(item => item.id).join(','),
+    'it-seen,shared-1,pack-seen,pack-demoted',
+    'reviewNeededTerms order and dedup'
+  );
+  expectEqual(result[1].source, 'it', 'first-seen duplicate is kept');
+  expectEqual(itList.length, 4, 'itList unmutated');
+  expectEqual(packList.length, 5, 'packList unmutated');
+});
+
+check('reviewNeededTerms handles empty inputs and excludes unseen box 1 and boxes 2..5', () => {
+  const progress: Record<string, UserProgress> = {
+    unseen: createProgress('unseen'),
+    box2: markKnown(createProgress('box2')),
+    box3: markKnown(markKnown(createProgress('box3'))),
+    box4: markKnown(markKnown(markKnown(createProgress('box4')))),
+    box5: markKnown(markKnown(markKnown(markKnown(createProgress('box5'))))),
+  };
+
+  expectEqual(reviewNeededTerms([], progress).length, 0, 'empty termLists');
+  expectEqual(reviewNeededTerms([[], []], progress).length, 0, 'nested empty lists');
+  expectEqual(reviewNeededTerms([[{ id: 'a' }]], {}).length, 0, 'empty progress');
+  expectEqual(
+    reviewNeededTerms(
+      [[{ id: 'unseen' }, { id: 'box2' }, { id: 'box3' }, { id: 'box4' }, { id: 'box5' }]],
+      progress
+    ).length,
+    0,
+    'excludes unseen box 1 and boxes 2..5'
   );
 });
 

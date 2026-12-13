@@ -72,3 +72,24 @@ export function getStats(progressList: UserProgress[]) {
 
   return { total, mastered, learning, newTerms, dueForReview };
 }
+
+export function reviewNeededTerms<T extends { id: string }>(
+  termLists: readonly (readonly T[])[],
+  progress: Record<string, UserProgress>
+): T[] {
+  const seen = new Set<string>();
+  const result: T[] = [];
+
+  for (const list of termLists) {
+    for (const term of list) {
+      if (!term?.id || seen.has(term.id)) continue;
+      seen.add(term.id);
+      const p = progress[term.id];
+      if (p && p.box === 1 && p.timesSeen > 0) {
+        result.push(term);
+      }
+    }
+  }
+
+  return result;
+}
