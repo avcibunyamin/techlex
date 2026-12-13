@@ -1,10 +1,11 @@
-import React, { useMemo, useEffect, useState, useCallback, useRef } from 'react';
+import React, { useMemo, useEffect, useState, useCallback } from 'react';
 import { StyleSheet, View, Text, Pressable, TouchableOpacity, I18nManager } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { X, RotateCcw, BookOpen, Zap, Infinity, Flame, ChevronRight } from 'lucide-react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/lib/store';
+import { LearnPhase, resolveLearnFocusPhase } from '@/lib/learn-phase';
 import { dailyGoalProgress, effectiveTodayCount } from '@/lib/daily-goal';
 import { getLocalDateString } from '@/lib/date-utils';
 import { useTheme } from '@/lib/useTheme';
@@ -13,20 +14,18 @@ import { getTermLanguage, Term } from '@/types';
 import CardDeck from '@/components/CardDeck';
 import { DailyReviewCard, DailyReviewSession } from '@/components/DailyReview';
 
-type LearnPhase = 'choose' | 'deck' | 'daily';
-
 export default function LearnScreen() {
   const { colors: t, accent } = useTheme();
   const router = useRouter();
   const { t: tr, i18n } = useTranslation();
   const { language, getTermsForReview, getReviewNeededTerms, selectedTags, setSelectedTags, todayCount, lastActiveDate, dailyGoal, energyLevel, hasActivePremium, streak, reviewMode, setReviewMode, studyDeck, setStudyDeck, progress, packs, activePackId, getPackProgress, packsLoaded, getDailyReviewQueue } = useAppStore();
 
-  const [phase, setPhase] = useState<LearnPhase>(() => (studyDeck ? 'deck' : 'choose'));
+  const [phase, setPhase] = useState<LearnPhase>(() =>
+    resolveLearnFocusPhase({ hasStudyDeck: Boolean(studyDeck), reviewMode })
+  );
   const [dailyTerms, setDailyTerms] = useState<Term[]>([]);
   const [dailyTotal, setDailyTotal] = useState(0);
   const [focusTick, setFocusTick] = useState(0);
-  const reviewModeRef = useRef(reviewMode);
-  reviewModeRef.current = reviewMode;
 
   const isArabic = language === 'ar';
   const shouldMirror = isArabic && !I18nManager.isRTL;
@@ -97,11 +96,13 @@ export default function LearnScreen() {
   useFocusEffect(
     useCallback(() => {
       setFocusTick((n) => n + 1);
-      if (useAppStore.getState().studyDeck) {
-        setPhase('deck');
-      } else if (!reviewModeRef.current) {
-        setPhase('choose');
-      }
+      const { studyDeck: activeStudyDeck, reviewMode: activeReviewMode } = useAppStore.getState();
+      setPhase(
+        resolveLearnFocusPhase({
+          hasStudyDeck: Boolean(activeStudyDeck),
+          reviewMode: activeReviewMode,
+        })
+      );
       return () => {
         setReviewMode(false);
         setStudyDeck(null);

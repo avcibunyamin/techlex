@@ -224,6 +224,7 @@ export default function HomeScreen() {
             <Pressable
               style={[styles.reviewBtn, { backgroundColor: colors.warning + '15', borderColor: colors.warning + '40' }]}
               onPress={() => {
+                useAppStore.getState().setStudyDeck(null);
                 useAppStore.getState().setReviewMode(true);
                 router.push('/(tabs)/learn');
               }}
