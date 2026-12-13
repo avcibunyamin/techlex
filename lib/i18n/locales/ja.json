@@ -168,12 +168,7 @@
     "boxDistributionTitle": "ボックス分布",
     "boxDistributionEmpty": "まだ学習した単語はありません。「学習」タブでカードを始めましょう。",
     "boxLabel": "ボックス {{box}}",
-    "boxRowA11y_zero": "ボックス {{box}}：{{count}}語",
-    "boxRowA11y_one": "ボックス {{box}}：{{count}}語",
-    "boxRowA11y_two": "ボックス {{box}}：{{count}}語",
-    "boxRowA11y_few": "ボックス {{box}}：{{count}}語",
-    "boxRowA11y_many": "ボックス {{box}}：{{count}}語",
-    "boxRowA11y_other": "ボックス {{box}}：{{count}}語",
+    "boxRowA11y": "ボックス {{box}}：{{count}}語",
     "reviewBox1": "ボックス1を復習 ({{count}})"
   },
   "auth": {

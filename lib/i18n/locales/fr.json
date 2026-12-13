@@ -168,12 +168,7 @@
     "boxDistributionTitle": "Répartition par boîtes",
     "boxDistributionEmpty": "Aucun mot vu pour l'instant. Commence à étudier des cartes dans l'onglet Apprendre.",
     "boxLabel": "Boîte {{box}}",
-    "boxRowA11y_zero": "Boîte {{box}} : {{count}} mot",
-    "boxRowA11y_one": "Boîte {{box}} : {{count}} mot",
-    "boxRowA11y_two": "Boîte {{box}} : {{count}} mots",
-    "boxRowA11y_few": "Boîte {{box}} : {{count}} mots",
-    "boxRowA11y_many": "Boîte {{box}} : {{count}} mots",
-    "boxRowA11y_other": "Boîte {{box}} : {{count}} mots",
+    "boxRowA11y": "Boîte {{box}} : {{count}} mots",
     "reviewBox1": "Réviser la boîte 1 ({{count}})"
   },
   "auth": {

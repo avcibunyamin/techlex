@@ -168,12 +168,7 @@
     "boxDistributionTitle": "توزيع الصناديق",
     "boxDistributionEmpty": "لا توجد كلمات مُشاهَدة بعد. ابدأ دراسة البطاقات من تبويب التعلّم.",
     "boxLabel": "الصندوق {{box}}",
-    "boxRowA11y_zero": "الصندوق {{box}}: {{count}} كلمة",
-    "boxRowA11y_one": "الصندوق {{box}}: كلمة واحدة ({{count}})",
-    "boxRowA11y_two": "الصندوق {{box}}: كلمتان ({{count}})",
-    "boxRowA11y_few": "الصندوق {{box}}: {{count}} كلمات",
-    "boxRowA11y_many": "الصندوق {{box}}: {{count}} كلمة",
-    "boxRowA11y_other": "الصندوق {{box}}: {{count}} كلمة",
+    "boxRowA11y": "الصندوق {{box}}: {{count}} كلمة",
     "reviewBox1": "مراجعة الصندوق 1 ({{count}})"
   },
   "auth": {

@@ -168,12 +168,7 @@
     "boxDistributionTitle": "Распределение по коробкам",
     "boxDistributionEmpty": "Пока нет просмотренных слов. Начни изучать карточки во вкладке «Учить».",
     "boxLabel": "Коробка {{box}}",
-    "boxRowA11y_zero": "Коробка {{box}}: {{count}} слов",
-    "boxRowA11y_one": "Коробка {{box}}: {{count}} слово",
-    "boxRowA11y_two": "Коробка {{box}}: {{count}} слова",
-    "boxRowA11y_few": "Коробка {{box}}: {{count}} слова",
-    "boxRowA11y_many": "Коробка {{box}}: {{count}} слов",
-    "boxRowA11y_other": "Коробка {{box}}: {{count}} слов",
+    "boxRowA11y": "Коробка {{box}}: {{count}} слов",
     "reviewBox1": "Повторить коробку 1 ({{count}})"
   },
   "auth": {
