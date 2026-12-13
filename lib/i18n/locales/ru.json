@@ -98,7 +98,9 @@
     "rank": "Ранг #{{rank}}",
     "notFound": "Слово не найдено",
     "bookmark": "Сохранить слово",
-    "unbookmark": "Удалить из сохранённых"
+    "unbookmark": "Удалить из сохранённых",
+    "bookmarkTerm": "Сохранить {{term}}",
+    "unbookmarkTerm": "Удалить {{term}} из сохранённых"
   },
   "profile": {
     "title": "Профиль",

@@ -98,7 +98,9 @@
     "rank": "Sıra #{{rank}}",
     "notFound": "Kelime bulunamadı",
     "bookmark": "Kelimeyi kaydet",
-    "unbookmark": "Kaydedilenlerden çıkar"
+    "unbookmark": "Kaydedilenlerden çıkar",
+    "bookmarkTerm": "{{term}} kelimesini kaydet",
+    "unbookmarkTerm": "{{term}} kelimesini kaydedilenlerden çıkar"
   },
   "profile": {
     "title": "Profil",

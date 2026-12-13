@@ -98,7 +98,9 @@
     "rank": "순위 #{{rank}}",
     "notFound": "단어를 찾을 수 없습니다",
     "bookmark": "단어 저장",
-    "unbookmark": "저장됨에서 제거"
+    "unbookmark": "저장됨에서 제거",
+    "bookmarkTerm": "{{term}} 저장",
+    "unbookmarkTerm": "저장됨에서 {{term}} 제거"
   },
   "profile": {
     "title": "프로필",

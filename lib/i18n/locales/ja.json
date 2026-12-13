@@ -98,7 +98,9 @@
     "rank": "頻度順 #{{rank}}",
     "notFound": "単語が見つかりません",
     "bookmark": "単語を保存",
-    "unbookmark": "保存済みから削除"
+    "unbookmark": "保存済みから削除",
+    "bookmarkTerm": "{{term}}を保存",
+    "unbookmarkTerm": "{{term}}を保存済みから削除"
   },
   "profile": {
     "title": "プロフィール",

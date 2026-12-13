@@ -98,7 +98,9 @@
     "rank": "الترتيب #{{rank}}",
     "notFound": "لم يتم العثور على الكلمة",
     "bookmark": "حفظ الكلمة",
-    "unbookmark": "إزالة من المحفوظات"
+    "unbookmark": "إزالة من المحفوظات",
+    "bookmarkTerm": "حفظ {{term}}",
+    "unbookmarkTerm": "إزالة {{term}} من المحفوظات"
   },
   "profile": {
     "title": "الملف الشخصي",

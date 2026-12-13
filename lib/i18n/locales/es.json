@@ -98,7 +98,9 @@
     "rank": "Rango #{{rank}}",
     "notFound": "Palabra no encontrada",
     "bookmark": "Guardar palabra",
-    "unbookmark": "Quitar de guardadas"
+    "unbookmark": "Quitar de guardadas",
+    "bookmarkTerm": "Guardar {{term}}",
+    "unbookmarkTerm": "Quitar {{term}} de guardadas"
   },
   "profile": {
     "title": "Perfil",

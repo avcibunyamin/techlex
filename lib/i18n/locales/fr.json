@@ -98,7 +98,9 @@
     "rank": "Rang #{{rank}}",
     "notFound": "Mot introuvable",
     "bookmark": "Enregistrer le mot",
-    "unbookmark": "Retirer des enregistrés"
+    "unbookmark": "Retirer des enregistrés",
+    "bookmarkTerm": "Enregistrer {{term}}",
+    "unbookmarkTerm": "Retirer {{term}} des enregistrés"
   },
   "profile": {
     "title": "Profil",

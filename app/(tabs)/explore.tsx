@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { StyleSheet, Text, View, ScrollView, Pressable, TextInput, FlatList, I18nManager, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, X, ChevronRight, ArrowUpRight, Shuffle, Check, BookOpen, Bookmark, Target } from 'lucide-react-native';
+import { Search, X, ChevronRight, ArrowUpRight, Shuffle, Check, BookOpen, Bookmark, BookmarkCheck, Target } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -186,11 +186,13 @@ export default function ExploreScreen() {
     getPackProgress,
     progress,
     bookmarkedIds,
+    toggleBookmark,
     countScopedQuizReady,
     setQuizScope,
     setReviewMode,
     setStudyDeck,
   } = useAppStore();
+  const bookmarkedIdSet = useMemo(() => new Set(bookmarkedIds), [bookmarkedIds]);
   const [queryInput, setQueryInput] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [isLoadingPacks, setIsLoadingPacks] = useState(false);
@@ -205,12 +207,6 @@ export default function ExploreScreen() {
   useEffect(() => () => {
     mountedRef.current = false;
   }, []);
-
-  useEffect(() => {
-    if (bookmarkedIds.length <= SAVED_WORDS_PREVIEW_LIMIT && showAllSaved) {
-      setShowAllSaved(false);
-    }
-  }, [bookmarkedIds.length, showAllSaved]);
 
   useEffect(() => {
     if (bookmarkedIds.length === 0) return;
@@ -232,6 +228,12 @@ export default function ExploreScreen() {
     () => buildSavedWordsView(bookmarkedIds, getTermById, showAllSaved, SAVED_WORDS_PREVIEW_LIMIT),
     [bookmarkedIds, getTermById, showAllSaved, terms, packsLoaded]
   );
+
+  useEffect(() => {
+    if (savedWordsView.totalCount <= SAVED_WORDS_PREVIEW_LIMIT && showAllSaved) {
+      setShowAllSaved(false);
+    }
+  }, [savedWordsView.totalCount, showAllSaved]);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const savedStudyPlan = useMemo(
@@ -543,6 +545,7 @@ export default function ExploreScreen() {
       {showSearch ? (
         <FlatList
           data={searchResult.items}
+          extraData={bookmarkedIds}
           keyExtractor={item => item.term.id}
           contentContainerStyle={styles.resultsList}
           keyboardShouldPersistTaps="handled"
@@ -580,42 +583,60 @@ export default function ExploreScreen() {
                 : t.textTertiary;
             const boxLabel =
               item.box !== null ? tr('packs.filterBox', { box: item.box }) : tr('packs.filterNew');
+            const isBookmarked = bookmarkedIdSet.has(item.term.id);
 
             return (
-              <Pressable
-                style={[styles.resultItem, { borderColor: t.border, flexDirection: rowDir }]}
-                onPress={() => router.push(`/term/${item.term.id}`)}
-                accessibilityRole="button"
-                accessibilityLabel={tr('packs.openWordDetail', { term: item.term.term })}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text style={[typography.headline, { color: t.text }, wordDirStyle]}>
-                    {item.term.term}
-                  </Text>
-                  <View style={[styles.resultMetaRow, { flexDirection: rowDir }]}>
-                    <View style={[styles.sourceBadge, { backgroundColor: t.bgSubtle, borderColor: t.border }]}>
-                      <Text
-                        style={[typography.footnote, { color: t.textSecondary }, textDirStyle]}
-                        numberOfLines={1}
-                      >
-                        {resolveSourceLabel(item)}
-                      </Text>
+              <View style={[styles.resultItem, { borderColor: t.border, flexDirection: rowDir }]}>
+                <Pressable
+                  style={[styles.resultItemMain, { flexDirection: rowDir }]}
+                  onPress={() => router.push(`/term/${item.term.id}`)}
+                  accessibilityRole="button"
+                  accessibilityLabel={tr('packs.openWordDetail', { term: item.term.term })}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={[typography.headline, { color: t.text }, wordDirStyle]}>
+                      {item.term.term}
+                    </Text>
+                    <View style={[styles.resultMetaRow, { flexDirection: rowDir }]}>
+                      <View style={[styles.sourceBadge, { backgroundColor: t.bgSubtle, borderColor: t.border }]}>
+                        <Text
+                          style={[typography.footnote, { color: t.textSecondary }, textDirStyle]}
+                          numberOfLines={1}
+                        >
+                          {resolveSourceLabel(item)}
+                        </Text>
+                      </View>
+                      <View style={[styles.boxBadge, { backgroundColor: boxBg }]}>
+                        <Text style={[typography.footnote, { color: boxColor, fontWeight: '600' }, textDirStyle]}>
+                          {boxLabel}
+                        </Text>
+                      </View>
                     </View>
-                    <View style={[styles.boxBadge, { backgroundColor: boxBg }]}>
-                      <Text style={[typography.footnote, { color: boxColor, fontWeight: '600' }, textDirStyle]}>
-                        {boxLabel}
-                      </Text>
-                    </View>
+                    <Text
+                      style={[typography.callout, { color: t.textSecondary, marginTop: spacing.sm }, wordDirStyle]}
+                      numberOfLines={2}
+                    >
+                      {item.term.translations[getTermLanguage(language)].definition}
+                    </Text>
                   </View>
-                  <Text
-                    style={[typography.callout, { color: t.textSecondary, marginTop: spacing.sm }, wordDirStyle]}
-                    numberOfLines={2}
-                  >
-                    {item.term.translations[getTermLanguage(language)].definition}
-                  </Text>
-                </View>
-                <ArrowUpRight size={16} color={t.textTertiary} strokeWidth={1.5} />
-              </Pressable>
+                  <ArrowUpRight size={16} color={t.textTertiary} strokeWidth={1.5} />
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [styles.rowBookmarkBtn, pressed && { opacity: 0.6 }]}
+                  onPress={() => toggleBookmark(item.term.id)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isBookmarked }}
+                  accessibilityLabel={tr(isBookmarked ? 'term.unbookmarkTerm' : 'term.bookmarkTerm', {
+                    term: item.term.term,
+                  })}
+                >
+                  {isBookmarked ? (
+                    <BookmarkCheck size={18} color={accent} strokeWidth={1.8} />
+                  ) : (
+                    <Bookmark size={18} color={t.textSecondary} strokeWidth={1.5} />
+                  )}
+                </Pressable>
+              </View>
             );
           }}
           ListFooterComponent={
@@ -783,39 +804,61 @@ export default function ExploreScreen() {
 
                 {savedWordsView.visibleTerms.length > 0 && (
                   <View style={[styles.savedCard, { backgroundColor: t.bgElevated, borderColor: t.border }]}>
-                    {savedWordsView.visibleTerms.map((item, idx) => (
-                      <Pressable
-                        key={item.id}
-                        style={[
-                          styles.savedWordRow,
-                          idx > 0 && { borderTopWidth: 0.5, borderTopColor: t.border },
-                          { flexDirection: rowDir },
-                        ]}
-                        onPress={() => router.push(`/term/${item.id}`)}
-                        accessibilityRole="button"
-                        accessibilityLabel={tr('packs.openWordDetail', { term: item.term })}
-                      >
-                        <View style={{ flex: 1 }}>
-                          <Text
-                            style={[typography.headline, { color: t.text }, wordDirStyle]}
-                            numberOfLines={1}
+                    {savedWordsView.visibleTerms.map((item, idx) => {
+                      const isBookmarked = bookmarkedIdSet.has(item.id);
+                      return (
+                        <View
+                          key={item.id}
+                          style={[
+                            styles.savedWordRow,
+                            idx > 0 && { borderTopWidth: 0.5, borderTopColor: t.border },
+                            { flexDirection: rowDir },
+                          ]}
+                        >
+                          <Pressable
+                            style={[styles.savedWordMain, { flexDirection: rowDir }]}
+                            onPress={() => router.push(`/term/${item.id}`)}
+                            accessibilityRole="button"
+                            accessibilityLabel={tr('packs.openWordDetail', { term: item.term })}
                           >
-                            {item.term}
-                          </Text>
-                          <Text
-                            style={[
-                              typography.footnote,
-                              { color: t.textSecondary, marginTop: 2 },
-                              wordDirStyle,
-                            ]}
-                            numberOfLines={1}
+                            <View style={{ flex: 1 }}>
+                              <Text
+                                style={[typography.headline, { color: t.text }, wordDirStyle]}
+                                numberOfLines={1}
+                              >
+                                {item.term}
+                              </Text>
+                              <Text
+                                style={[
+                                  typography.footnote,
+                                  { color: t.textSecondary, marginTop: 2 },
+                                  wordDirStyle,
+                                ]}
+                                numberOfLines={1}
+                              >
+                                {item.translations[getTermLanguage(language)].definition}
+                              </Text>
+                            </View>
+                            <ArrowUpRight size={15} color={t.textTertiary} strokeWidth={1.5} />
+                          </Pressable>
+                          <Pressable
+                            style={({ pressed }) => [styles.rowBookmarkBtn, pressed && { opacity: 0.6 }]}
+                            onPress={() => toggleBookmark(item.id)}
+                            accessibilityRole="button"
+                            accessibilityState={{ selected: isBookmarked }}
+                            accessibilityLabel={tr(isBookmarked ? 'term.unbookmarkTerm' : 'term.bookmarkTerm', {
+                              term: item.term,
+                            })}
                           >
-                            {item.translations[getTermLanguage(language)].definition}
-                          </Text>
+                            {isBookmarked ? (
+                              <BookmarkCheck size={18} color={accent} strokeWidth={1.8} />
+                            ) : (
+                              <Bookmark size={18} color={t.textSecondary} strokeWidth={1.5} />
+                            )}
+                          </Pressable>
                         </View>
-                        <ArrowUpRight size={15} color={t.textTertiary} strokeWidth={1.5} />
-                      </Pressable>
-                    ))}
+                      );
+                    })}
                   </View>
                 )}
 
@@ -1031,9 +1074,15 @@ const styles = StyleSheet.create({
   },
   savedWordRow: {
     alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+  },
+  savedWordMain: {
+    flex: 1,
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.sm,
     paddingVertical: spacing.md,
   },
   savedQuizWrap: {
@@ -1153,11 +1202,22 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   resultItem: {
-    flexDirection: 'row',
+    alignItems: 'center',
+    borderBottomWidth: 0.5,
+    gap: spacing.xs,
+  },
+  resultItemMain: {
+    flex: 1,
     alignItems: 'flex-start',
     paddingVertical: spacing.lg,
-    borderBottomWidth: 0.5,
     gap: spacing.md,
+  },
+  rowBookmarkBtn: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
   },
   resultMetaRow: {
     flexDirection: 'row',

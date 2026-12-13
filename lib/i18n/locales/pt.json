@@ -98,7 +98,9 @@
     "rank": "Posição #{{rank}}",
     "notFound": "Palavra não encontrada",
     "bookmark": "Salvar palavra",
-    "unbookmark": "Remover das salvas"
+    "unbookmark": "Remover das salvas",
+    "bookmarkTerm": "Salvar {{term}}",
+    "unbookmarkTerm": "Remover {{term}} das salvas"
   },
   "profile": {
     "title": "Perfil",
