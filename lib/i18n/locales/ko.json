@@ -169,7 +169,9 @@
     "boxDistributionEmpty": "아직 본 단어가 없습니다. 학습 탭에서 카드 공부를 시작해 보세요.",
     "boxLabel": "상자 {{box}}",
     "boxRowA11y": "상자 {{box}}: {{count}}개 단어",
-    "reviewBox1": "상자 1 복습하기 ({{count}})"
+    "reviewBox1": "상자 1 복습하기 ({{count}})",
+    "boxDeckTitle": "상자 {{box}} 덱",
+    "boxDeckHint": "이 상자의 단어를 카드로 학습합니다"
   },
   "auth": {
     "welcomeBack": "다시 오셨군요",

@@ -17,8 +17,10 @@ import { useAppStore } from '@/lib/store';
 import { useAuth } from '@/lib/useAuth';
 import { useTheme, ThemeMode } from '@/lib/useTheme';
 import { colors, spacing, radius, typography } from '@/constants/theme';
-import { getBoxDistribution, getStats } from '@/lib/spaced-repetition';
+import { boxTermIds, getBoxDistribution, getStats } from '@/lib/spaced-repetition';
+import { buildStudyDeckPlan } from '@/lib/bookmarks';
 import { categories } from '@/data/categories';
+import { packIdOfTerm } from '@/data/packs';
 import { changeLanguage } from '@/lib/i18n';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { buildShareSummary } from '@/lib/share-summary';
@@ -56,7 +58,8 @@ export default function ProfileScreen() {
     setThemeMode, speechRate, setSpeechRate, subscriptionTier, energyLevel,
     totalSwipes, xp, earnedBadges, getLevel, getLeague, hasActivePremium,
     cancelAtPeriodEnd, currentPeriodEnd, setCancelAtPeriodEnd,
-    packs, packsLoaded, getAllPacksProgress, getShareSummaryInput,
+    packs, packsLoaded, ensurePacks, getTermById, getPackTerms,
+    getAllPacksProgress, getShareSummaryInput,
     setSelectedTags, setReviewMode, setStudyDeck, getReviewNeededTerms,
   } = useAppStore();
 
@@ -260,6 +263,52 @@ export default function ProfileScreen() {
     [progress, packsLoaded, terms, getReviewNeededTerms]
   );
 
+  const [startingBoxDeck, setStartingBoxDeck] = useState<number | null>(null);
+  const startingBoxDeckRef = useRef(false);
+  const mountedRef = useRef(true);
+  useEffect(() => () => {
+    mountedRef.current = false;
+  }, []);
+
+  const handleStartBoxDeck = useCallback(async (box: number) => {
+    if (startingBoxDeckRef.current) return;
+    const latestIds = boxTermIds(useAppStore.getState().progress, box);
+    if (latestIds.length === 0) return;
+
+    const initialPlan = buildStudyDeckPlan(latestIds, {
+      getTermById,
+      packIdOfTerm,
+      isPackLoaded: (packId) => getPackTerms(packId).length > 0,
+    });
+    if (!initialPlan.canStart) return;
+
+    startingBoxDeckRef.current = true;
+    setStartingBoxDeck(box);
+    try {
+      if (initialPlan.needsPackLoad) {
+        await ensurePacks(initialPlan.packIdsToLoad);
+        if (!mountedRef.current) return;
+      }
+
+      const finalIds = boxTermIds(useAppStore.getState().progress, box);
+      const finalPlan = buildStudyDeckPlan(finalIds, {
+        getTermById,
+        packIdOfTerm,
+        isPackLoaded: (packId) => getPackTerms(packId).length > 0,
+      });
+      if (finalPlan.terms.length === 0) return;
+
+      setReviewMode(false);
+      setStudyDeck({ terms: finalPlan.terms, label: tr('profile.boxDeckTitle', { box }) });
+      router.navigate('/(tabs)/learn' as unknown as Parameters<typeof router.navigate>[0]);
+    } finally {
+      startingBoxDeckRef.current = false;
+      if (mountedRef.current) {
+        setStartingBoxDeck(null);
+      }
+    }
+  }, [ensurePacks, getPackTerms, getTermById, router, setReviewMode, setStudyDeck, tr]);
+
   const handleReviewBox1 = () => {
     setStudyDeck(null);
     setReviewMode(true);
@@ -384,13 +433,10 @@ export default function ProfileScreen() {
               {boxDistribution.map((count, idx) => {
                 const box = idx + 1;
                 const ratio = totalBoxedWords > 0 ? Math.min(1, Math.max(0, count / totalBoxedWords)) : 0;
-                return (
-                  <View
-                    key={box}
-                    accessible
-                    accessibilityLabel={tr('profile.boxRowA11y', { box, count })}
-                    style={[styles.boxDistRow, { flexDirection: rowDir }]}
-                  >
+                const isStartingThisBox = startingBoxDeck === box;
+                const shouldFlipChevron = isArabic || I18nManager.isRTL;
+                const rowContent = (
+                  <>
                     <Text
                       style={[typography.footnote, styles.boxDistLabel, { color: t.textSecondary }, textDirStyle]}
                       numberOfLines={1}
@@ -430,6 +476,58 @@ export default function ProfileScreen() {
                     >
                       {count}
                     </Text>
+                    <View style={styles.boxDistChevronSlot}>
+                      {count > 0 && (
+                        isStartingThisBox ? (
+                          <ActivityIndicator size="small" color={accent} />
+                        ) : (
+                          <ChevronRight
+                            size={14}
+                            color={t.textTertiary}
+                            strokeWidth={2}
+                            style={shouldFlipChevron ? { transform: [{ scaleX: -1 }] } : undefined}
+                          />
+                        )
+                      )}
+                    </View>
+                  </>
+                );
+
+                if (count > 0) {
+                  return (
+                    <Pressable
+                      key={box}
+                      onPress={() => {
+                        void handleStartBoxDeck(box);
+                      }}
+                      disabled={startingBoxDeck !== null}
+                      accessibilityRole="button"
+                      accessibilityLabel={tr('profile.boxRowA11y', { box, count })}
+                      accessibilityHint={tr('profile.boxDeckHint')}
+                      accessibilityState={{ busy: isStartingThisBox, disabled: startingBoxDeck !== null }}
+                      style={({ pressed }) => [
+                        styles.boxDistRow,
+                        styles.boxDistRowPressable,
+                        {
+                          flexDirection: rowDir,
+                          backgroundColor: pressed ? t.bgSubtle : 'transparent',
+                          opacity: pressed || isStartingThisBox ? 0.7 : 1,
+                        },
+                      ]}
+                    >
+                      {rowContent}
+                    </Pressable>
+                  );
+                }
+
+                return (
+                  <View
+                    key={box}
+                    accessible
+                    accessibilityLabel={tr('profile.boxRowA11y', { box, count })}
+                    style={[styles.boxDistRow, { flexDirection: rowDir }]}
+                  >
+                    {rowContent}
                   </View>
                 );
               })}
@@ -1244,11 +1342,21 @@ const styles = StyleSheet.create({
   },
   boxDistList: {
     marginTop: spacing.md,
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
   boxDistRow: {
     alignItems: 'center',
     gap: spacing.sm,
+    paddingHorizontal: spacing.xs,
+  },
+  boxDistRowPressable: {
+    minHeight: 44,
+    borderRadius: radius.md,
+  },
+  boxDistChevronSlot: {
+    width: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   boxDistLabel: {
     width: 78,

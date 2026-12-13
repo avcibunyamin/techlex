@@ -169,7 +169,9 @@
     "boxDistributionEmpty": "No seen words yet. Start studying cards in the Learn tab.",
     "boxLabel": "Box {{box}}",
     "boxRowA11y": "Box {{box}}: {{count}} words",
-    "reviewBox1": "Review Box 1 ({{count}})"
+    "reviewBox1": "Review Box 1 ({{count}})",
+    "boxDeckTitle": "Box {{box}} deck",
+    "boxDeckHint": "Study words in this box as flashcards"
   },
   "auth": {
     "welcomeBack": "Welcome back",

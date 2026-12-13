@@ -169,7 +169,9 @@
     "boxDistributionEmpty": "Henüz görülmüş kelime yok. Öğren sekmesinden kart çalışmaya başla.",
     "boxLabel": "Kutu {{box}}",
     "boxRowA11y": "Kutu {{box}}: {{count}} kelime",
-    "reviewBox1": "1. kutuyu tekrar et ({{count}})"
+    "reviewBox1": "1. kutuyu tekrar et ({{count}})",
+    "boxDeckTitle": "Kutu {{box}} destesi",
+    "boxDeckHint": "Bu kutudaki kelimeleri kartlarla çalış"
   },
   "auth": {
     "welcomeBack": "Tekrar hoş geldin",

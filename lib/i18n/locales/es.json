@@ -169,7 +169,9 @@
     "boxDistributionEmpty": "Aún no hay palabras vistas. Empieza a estudiar tarjetas en la pestaña Aprender.",
     "boxLabel": "Caja {{box}}",
     "boxRowA11y": "Caja {{box}}: {{count}} palabras",
-    "reviewBox1": "Repasar caja 1 ({{count}})"
+    "reviewBox1": "Repasar caja 1 ({{count}})",
+    "boxDeckTitle": "Mazo de caja {{box}}",
+    "boxDeckHint": "Estudiar las palabras de esta caja con tarjetas"
   },
   "auth": {
     "welcomeBack": "Bienvenido de vuelta",

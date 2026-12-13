@@ -169,7 +169,9 @@
     "boxDistributionEmpty": "Nenhuma palavra vista ainda. Comece a estudar cartões na aba Aprender.",
     "boxLabel": "Caixa {{box}}",
     "boxRowA11y": "Caixa {{box}}: {{count}} palavras",
-    "reviewBox1": "Revisar caixa 1 ({{count}})"
+    "reviewBox1": "Revisar caixa 1 ({{count}})",
+    "boxDeckTitle": "Baralho da caixa {{box}}",
+    "boxDeckHint": "Estudar as palavras desta caixa com cartões"
   },
   "auth": {
     "welcomeBack": "Bem-vindo de volta",

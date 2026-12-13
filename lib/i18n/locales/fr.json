@@ -169,7 +169,9 @@
     "boxDistributionEmpty": "Aucun mot vu pour l'instant. Commence à étudier des cartes dans l'onglet Apprendre.",
     "boxLabel": "Boîte {{box}}",
     "boxRowA11y": "Boîte {{box}} : {{count}} mots",
-    "reviewBox1": "Réviser la boîte 1 ({{count}})"
+    "reviewBox1": "Réviser la boîte 1 ({{count}})",
+    "boxDeckTitle": "Paquet boîte {{box}}",
+    "boxDeckHint": "Étudier les mots de cette boîte avec des cartes"
   },
   "auth": {
     "welcomeBack": "Content de te revoir",

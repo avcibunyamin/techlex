@@ -85,6 +85,32 @@ export function getBoxDistribution(progressList: readonly UserProgress[]): BoxDi
   return counts;
 }
 
+export function boxTermIds(
+  progress: Readonly<Record<string, UserProgress>>,
+  box: number
+): string[] {
+  if (!Number.isInteger(box) || box < 1 || box > 5) return [];
+
+  const matches: UserProgress[] = [];
+  for (const item of Object.values(progress)) {
+    if (!item || !item.termId || !(item.timesSeen > 0)) continue;
+    if (normalizeBox(item.box) === box) {
+      matches.push(item);
+    }
+  }
+
+  matches.sort((a, b) => {
+    const aNext = Number.isFinite(a.nextReview) ? a.nextReview : Number.POSITIVE_INFINITY;
+    const bNext = Number.isFinite(b.nextReview) ? b.nextReview : Number.POSITIVE_INFINITY;
+    if (aNext !== bNext) return aNext - bNext;
+    if (a.termId < b.termId) return -1;
+    if (a.termId > b.termId) return 1;
+    return 0;
+  });
+
+  return matches.map((item) => item.termId);
+}
+
 export function reviewNeededTerms<T extends { id: string }>(
   termLists: readonly (readonly T[])[],
   progress: Record<string, UserProgress>

@@ -169,7 +169,9 @@
     "boxDistributionEmpty": "لا توجد كلمات مُشاهَدة بعد. ابدأ دراسة البطاقات من تبويب التعلّم.",
     "boxLabel": "الصندوق {{box}}",
     "boxRowA11y": "الصندوق {{box}}: {{count}} كلمة",
-    "reviewBox1": "مراجعة الصندوق 1 ({{count}})"
+    "reviewBox1": "مراجعة الصندوق 1 ({{count}})",
+    "boxDeckTitle": "مجموعة الصندوق {{box}}",
+    "boxDeckHint": "ادرس كلمات هذا الصندوق بالبطاقات"
   },
   "auth": {
     "welcomeBack": "أهلاً بعودتك",

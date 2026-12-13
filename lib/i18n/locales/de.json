@@ -169,7 +169,9 @@
     "boxDistributionEmpty": "Noch keine gesehenen Wörter. Beginne im Lernen-Tab mit den Karten.",
     "boxLabel": "Box {{box}}",
     "boxRowA11y": "Box {{box}}: {{count}} Wörter",
-    "reviewBox1": "Box 1 wiederholen ({{count}})"
+    "reviewBox1": "Box 1 wiederholen ({{count}})",
+    "boxDeckTitle": "Box-{{box}}-Stapel",
+    "boxDeckHint": "Wörter in dieser Box mit Karten lernen"
   },
   "auth": {
     "welcomeBack": "Willkommen zurück",

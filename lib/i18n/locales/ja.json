@@ -169,7 +169,9 @@
     "boxDistributionEmpty": "まだ学習した単語はありません。「学習」タブでカードを始めましょう。",
     "boxLabel": "ボックス {{box}}",
     "boxRowA11y": "ボックス {{box}}：{{count}}語",
-    "reviewBox1": "ボックス1を復習 ({{count}})"
+    "reviewBox1": "ボックス1を復習 ({{count}})",
+    "boxDeckTitle": "ボックス {{box}} デッキ",
+    "boxDeckHint": "このボックスの単語をカードで学習します"
   },
   "auth": {
     "welcomeBack": "おかえりなさい",
