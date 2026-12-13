@@ -93,3 +93,82 @@ export function reviewNeededTerms<T extends { id: string }>(
 
   return result;
 }
+
+function shuffleWithRng<T>(items: readonly T[], rng: () => number): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const raw = rng();
+    const clamped = Number.isFinite(raw) ? Math.min(Math.max(raw, 0), 0.9999999999999999) : 0;
+    const j = Math.floor(clamped * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;
+}
+
+export function pickQuizTermIds(
+  ids: readonly string[],
+  progress: Readonly<Record<string, UserProgress>>,
+  size: number,
+  now: number = Date.now(),
+  rng: () => number = Math.random
+): string[] {
+  const limit = Number.isFinite(size) ? Math.max(0, Math.floor(size)) : 0;
+  if (limit === 0 || ids.length === 0) return [];
+
+  const seen = new Set<string>();
+  const due: { id: string; box: 1 | 2 | 3 | 4 | 5; nextReview: number }[] = [];
+  const notDueByBox: Record<1 | 2 | 3 | 4 | 5, string[]> = {
+    1: [],
+    2: [],
+    3: [],
+    4: [],
+    5: [],
+  };
+  const missing: string[] = [];
+
+  for (const id of ids) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const p = Object.prototype.hasOwnProperty.call(progress, id) ? progress[id] : undefined;
+    if (!p) {
+      missing.push(id);
+      continue;
+    }
+    const box = normalizeBox(p.box);
+    if (now >= p.nextReview) {
+      due.push({ id, box, nextReview: p.nextReview });
+    } else {
+      notDueByBox[box].push(id);
+    }
+  }
+
+  due.sort((a, b) => {
+    if (a.box !== b.box) return a.box - b.box;
+    return a.nextReview - b.nextReview;
+  });
+
+  const result: string[] = [];
+  for (const item of due) {
+    if (result.length >= limit) return result;
+    result.push(item.id);
+  }
+
+  for (const box of [1, 2, 3, 4, 5] as const) {
+    const bucket = notDueByBox[box];
+    if (bucket.length === 0) continue;
+    const shuffled = shuffleWithRng(bucket, rng);
+    for (const id of shuffled) {
+      if (result.length >= limit) return result;
+      result.push(id);
+    }
+  }
+
+  for (const id of missing) {
+    if (result.length >= limit) return result;
+    result.push(id);
+  }
+
+  return result;
+}

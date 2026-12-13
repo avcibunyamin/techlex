@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Term, UserProgress, Language, Pack, PackProgress, LeitnerBox, getTermLanguage } from '@/types';
-import { createProgress, markKnown, markUnknown, isDueForReview, reviewNeededTerms } from './spaced-repetition';
+import { createProgress, markKnown, markUnknown, isDueForReview, reviewNeededTerms, pickQuizTermIds } from './spaced-repetition';
 import { pushPreferences, pullProgress, pushBatchSwipes } from './sync';
 import { getSupabase, isSupabaseConfigured } from './supabase';
 import { ThemeMode } from './useTheme';
@@ -1026,8 +1026,8 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     const unseenFirst = knownIds.filter(id => !quizSeenIds.has(id));
     const pool = unseenFirst.length >= QUIZ_SIZE ? unseenFirst : knownIds;
-    const shuffled = [...pool].sort(() => Math.random() - 0.5);
-    const selectedTerms = shuffled.slice(0, QUIZ_SIZE)
+    const pickedIds = pickQuizTermIds(pool, progress, QUIZ_SIZE, Date.now(), Math.random);
+    const selectedTerms = pickedIds
       .map(id => findLoadedTerm(id))
       .filter((t): t is Term => Boolean(t));
 

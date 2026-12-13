@@ -2,7 +2,7 @@
 // Dependency-free checks for lib/spaced-repetition.ts; exits with a thrown error on the first failure.
 
 import type { UserProgress } from '@/types';
-import { createProgress, getStats, markKnown, markUnknown, reviewNeededTerms } from './spaced-repetition';
+import { createProgress, getStats, markKnown, markUnknown, pickQuizTermIds, reviewNeededTerms } from './spaced-repetition';
 
 function expectEqual(actual: unknown, expected: unknown, name: string): void {
   if (actual !== expected) {
@@ -163,6 +163,142 @@ check('reviewNeededTerms handles empty inputs and excludes unseen box 1 and boxe
     0,
     'excludes unseen box 1 and boxes 2..5'
   );
+});
+
+check('pickQuizTermIds prioritizes due terms (lowest box, then oldest nextReview) before not-due terms and fills remaining slots from lowest boxes', () => {
+  const now = 1_000_000;
+  const makeProgress = (termId: string, box: UserProgress['box'], nextReview: number): UserProgress => ({
+    termId,
+    box,
+    lastSeen: now - 20_000,
+    nextReview,
+    timesCorrect: box - 1,
+    timesSeen: box,
+  });
+
+  const progress: Record<string, UserProgress> = {
+    'due-b4': makeProgress('due-b4', 4, now - 10_000),
+    'due-b2-mid': makeProgress('due-b2-mid', 2, now - 1_000),
+    'due-b2-now': makeProgress('due-b2-now', 2, now),
+    'due-b2-old': makeProgress('due-b2-old', 2, now - 5_000),
+    'due-b1': makeProgress('due-b1', 1, now - 100),
+    'notdue-b5': makeProgress('notdue-b5', 5, now + 5_000),
+    'notdue-b3': makeProgress('notdue-b3', 3, now + 3_000),
+    'notdue-b2': makeProgress('notdue-b2', 2, now + 2_000),
+    'notdue-b1': makeProgress('notdue-b1', 1, now + 1_000),
+  };
+
+  const ids = [
+    'notdue-b5',
+    'due-b4',
+    'notdue-b3',
+    'due-b2-mid',
+    'notdue-b2',
+    'due-b2-now',
+    'notdue-b1',
+    'due-b2-old',
+    'due-b1',
+  ];
+
+  const picked7 = pickQuizTermIds(ids, progress, 7, now, () => 0.5);
+  expectEqual(
+    picked7.join(','),
+    'due-b1,due-b2-old,due-b2-mid,due-b2-now,due-b4,notdue-b1,notdue-b2',
+    'due priority then lowest not-due boxes'
+  );
+
+  const picked3 = pickQuizTermIds(ids, progress, 3, now, () => 0.5);
+  expectEqual(picked3.join(','), 'due-b1,due-b2-old,due-b2-mid', 'size cap truncates due list');
+});
+
+check('pickQuizTermIds places ids without progress last, deduplicates ids, and handles empty list and size bounds', () => {
+  const now = 1_000_000;
+  const progress: Record<string, UserProgress> = {
+    'notdue-1': {
+      termId: 'notdue-1',
+      box: 2,
+      lastSeen: now - 1_000,
+      nextReview: now + 10_000,
+      timesCorrect: 1,
+      timesSeen: 1,
+    },
+    'due-1': {
+      termId: 'due-1',
+      box: 3,
+      lastSeen: now - 5_000,
+      nextReview: now - 1,
+      timesCorrect: 2,
+      timesSeen: 2,
+    },
+  };
+
+  expectEqual(pickQuizTermIds([], progress, 10, now, () => 0.5).length, 0, 'empty ids');
+  expectEqual(pickQuizTermIds(['due-1'], progress, 0, now, () => 0.5).length, 0, 'zero size');
+  expectEqual(pickQuizTermIds(['due-1'], progress, -2, now, () => 0.5).length, 0, 'negative size');
+
+  const dupIds = ['missing-1', 'notdue-1', 'due-1', 'due-1', 'notdue-1', 'missing-1', 'missing-2'];
+  const picked10 = pickQuizTermIds(dupIds, progress, 10, now, () => 0.5);
+  expectEqual(picked10.join(','), 'due-1,notdue-1,missing-1,missing-2', 'deduplicated with missing last');
+
+  const picked3 = pickQuizTermIds(dupIds, progress, 3, now, () => 0.5);
+  expectEqual(picked3.join(','), 'due-1,notdue-1,missing-1', 'duplicates do not consume size slots');
+});
+
+check('pickQuizTermIds is deterministic for a fixed rng, shuffles within same not-due box, and does not mutate inputs', () => {
+  const now = 1_000_000;
+  const makeProgress = (termId: string, box: UserProgress['box'], nextReview: number): UserProgress => ({
+    termId,
+    box,
+    lastSeen: now - 1_000,
+    nextReview,
+    timesCorrect: box - 1,
+    timesSeen: box,
+  });
+
+  const createRng = (seed: number) => {
+    let state = seed >>> 0;
+    return () => {
+      state = (state * 1664525 + 1013904223) >>> 0;
+      return state / 0x100000000;
+    };
+  };
+
+  const progress: Record<string, UserProgress> = {
+    'due-b4': makeProgress('due-b4', 4, now - 500),
+    'b2-a': makeProgress('b2-a', 2, now + 5_000),
+    'b2-b': makeProgress('b2-b', 2, now + 4_000),
+    'b2-c': makeProgress('b2-c', 2, now + 3_000),
+    'b2-d': makeProgress('b2-d', 2, now + 2_000),
+    'b3-a': makeProgress('b3-a', 3, now + 1_000),
+    'b3-b': makeProgress('b3-b', 3, now + 6_000),
+    'b3-c': makeProgress('b3-c', 3, now + 7_000),
+  };
+
+  const ids = ['b3-c', 'b2-d', 'b2-b', 'b3-a', 'due-b4', 'b2-a', 'b3-b', 'b2-c'];
+  const idsBefore = JSON.stringify(ids);
+  const progressBefore = JSON.stringify(progress);
+
+  const run1 = pickQuizTermIds(ids, progress, 8, now, createRng(42));
+  const run2 = pickQuizTermIds(ids, progress, 8, now, createRng(42));
+  expectEqual(run1.join(','), run2.join(','), 'deterministic output for fixed rng');
+
+  const zeroOrder = pickQuizTermIds(ids, progress, 8, now, () => 0);
+  const highOrder = pickQuizTermIds(ids, progress, 8, now, () => 0.99);
+  expectEqual(zeroOrder[0], 'due-b4', 'zero rng keeps due first');
+  expectEqual(highOrder[0], 'due-b4', 'high rng keeps due first');
+
+  const zeroBox2 = zeroOrder.slice(1, 5);
+  const highBox2 = highOrder.slice(1, 5);
+  if (zeroBox2.join(',') === highBox2.join(',')) {
+    throw new Error('expected different rngs to shuffle within box 2');
+  }
+  expectEqual([...zeroBox2].sort().join(','), 'b2-a,b2-b,b2-c,b2-d', 'zero rng preserves box 2 set');
+  expectEqual([...highBox2].sort().join(','), 'b2-a,b2-b,b2-c,b2-d', 'high rng preserves box 2 set');
+  expectEqual([...zeroOrder.slice(5, 8)].sort().join(','), 'b3-a,b3-b,b3-c', 'box 3 follows box 2');
+  expectEqual([...highOrder.slice(5, 8)].sort().join(','), 'b3-a,b3-b,b3-c', 'box 3 follows box 2');
+
+  expectEqual(JSON.stringify(ids), idsBefore, 'ids input unmutated');
+  expectEqual(JSON.stringify(progress), progressBefore, 'progress input unmutated');
 });
 
 console.log(`spaced-repetition: ${passed} checks passed`);
