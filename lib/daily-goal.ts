@@ -55,3 +55,19 @@ export function dailyGoalProgress(
     complete: done >= goal,
   };
 }
+
+/**
+ * Returns today's effective count, resetting to 0 when `lastActiveDate` is missing or not `today`.
+ */
+export function effectiveTodayCount(
+  todayCount: number,
+  lastActiveDate: string | null | undefined,
+  today: string
+): number {
+  if (!lastActiveDate || lastActiveDate !== today) {
+    return 0;
+  }
+  return typeof todayCount === 'number' && Number.isFinite(todayCount) && todayCount > 0
+    ? Math.floor(todayCount)
+    : 0;
+}

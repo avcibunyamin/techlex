@@ -12,7 +12,8 @@ import { QUOTES, getDailyQuote } from '@/constants/quotes';
 import WeeklyChart, { ChartPeriod } from '@/components/WeeklyChart';
 import { buildHomeShortcut } from '@/lib/home-shortcut';
 import { getTodayActivity, resolveLongestStreak } from '@/lib/daily-activity';
-import { dailyGoalProgress } from '@/lib/daily-goal';
+import { dailyGoalProgress, effectiveTodayCount } from '@/lib/daily-goal';
+import { getLocalDateString } from '@/lib/date-utils';
 import { getTermLanguage } from '@/types';
 import type { Language } from '@/types';
 
@@ -22,7 +23,7 @@ export default function HomeScreen() {
   const { colors: t, isDark, accent } = useTheme();
   const router = useRouter();
   const { t: tr, i18n } = useTranslation();
-  const { isLoaded, loadData, streak, longestStreak, dailyGoal, todayCount, dailyStats, progress, terms, selectedTags, language, energyLevel, hasActivePremium, displayName, getReviewNeededTerms, packs, packsLoaded, activePackId, getDailyReviewQueue, getPackProgress, refillEnergy } = useAppStore();
+  const { isLoaded, loadData, streak, longestStreak, dailyGoal, todayCount, lastActiveDate, dailyStats, progress, terms, selectedTags, language, energyLevel, hasActivePremium, displayName, getReviewNeededTerms, packs, packsLoaded, activePackId, getDailyReviewQueue, getPackProgress, refillEnergy } = useAppStore();
   const isPremium = hasActivePremium();
   const [focusTick, setFocusTick] = useState(0);
 
@@ -85,7 +86,13 @@ export default function HomeScreen() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const todayActivity = useMemo(() => getTodayActivity(dailyStats), [dailyStats, focusTick]);
   const bestStreak = resolveLongestStreak(streak, longestStreak);
-  const { ratio: goalProgress, complete: goalComplete } = dailyGoalProgress(todayCount, dailyGoal);
+  // Recomputed on focus too so midnight day rollover resets today's goal count.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const displayTodayCount = useMemo(
+    () => effectiveTodayCount(todayCount, lastActiveDate, getLocalDateString()),
+    [todayCount, lastActiveDate, focusTick]
+  );
+  const { ratio: goalProgress, complete: goalComplete } = dailyGoalProgress(displayTodayCount, dailyGoal);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: t.bg }]} edges={['top']}>
@@ -173,7 +180,7 @@ export default function HomeScreen() {
               />
             </View>
             <Text style={[typography.subhead, { color: goalComplete ? colors.success : t.text, fontWeight: '600' }, shortcutText]}>
-              {todayCount}/{dailyGoal}
+              {displayTodayCount}/{dailyGoal}
             </Text>
           </View>
           <View style={[styles.todayActivityRow, shortcutRow, { borderTopColor: t.border }]}>

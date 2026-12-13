@@ -1,5 +1,5 @@
 // Run: npx tsx lib/daily-activity.check.ts
-import { getTodayActivity, resolveLongestStreak, type DailyStatEntry } from './daily-activity';
+import { decrementDailyStat, getTodayActivity, resolveLongestStreak, type DailyStatEntry } from './daily-activity';
 
 let passed = 0;
 function check(name: string, actual: unknown, expected: unknown) {
@@ -114,5 +114,54 @@ check('resolveLongestStreak picks max and clamps invalid inputs', [
   resolveLongestStreak(3, 12),
   resolveLongestStreak(-2, Number.NaN),
 ], [0, 7, 12, 0]);
+
+const decInput: DailyStatEntry[] = [
+  { date: '2026-05-09', swipes: 9, newTerms: 3, quizCorrect: 2 },
+  { date: '2026-05-10', swipes: 5, newTerms: 2, quizCorrect: 4 },
+];
+const decSnapshot = JSON.stringify(decInput);
+const afterSwipeDec = decrementDailyStat(decInput, '2026-05-10', 'swipes', 1);
+const afterBothDec = decrementDailyStat(afterSwipeDec, '2026-05-10', 'newTerms', 1);
+check(
+  'decrementDailyStat reduces today fields without mutating input or other days',
+  [afterBothDec, JSON.stringify(decInput)],
+  [
+    [
+      { date: '2026-05-09', swipes: 9, newTerms: 3, quizCorrect: 2 },
+      { date: '2026-05-10', swipes: 4, newTerms: 1, quizCorrect: 4 },
+    ],
+    decSnapshot,
+  ],
+);
+
+check(
+  'decrementDailyStat clamps at 0 and ignores non-positive amounts',
+  [
+    decrementDailyStat([{ date: '2026-05-10', swipes: 0, newTerms: 1, quizCorrect: 0 }], '2026-05-10', 'swipes', 1),
+    decrementDailyStat([{ date: '2026-05-10', swipes: 2, newTerms: 1, quizCorrect: 0 }], '2026-05-10', 'swipes', 5),
+    decrementDailyStat([{ date: '2026-05-10', swipes: 2, newTerms: 1, quizCorrect: 0 }], '2026-05-10', 'swipes', 0),
+    decrementDailyStat([{ date: '2026-05-10', swipes: 2, newTerms: 1, quizCorrect: 0 }], '2026-05-10', 'swipes', -2),
+    decrementDailyStat([{ date: '2026-05-10', swipes: 2, newTerms: 1, quizCorrect: 0 }], '2026-05-10', 'swipes', Number.NaN),
+  ],
+  [
+    [{ date: '2026-05-10', swipes: 0, newTerms: 1, quizCorrect: 0 }],
+    [{ date: '2026-05-10', swipes: 0, newTerms: 1, quizCorrect: 0 }],
+    [{ date: '2026-05-10', swipes: 2, newTerms: 1, quizCorrect: 0 }],
+    [{ date: '2026-05-10', swipes: 2, newTerms: 1, quizCorrect: 0 }],
+    [{ date: '2026-05-10', swipes: 2, newTerms: 1, quizCorrect: 0 }],
+  ],
+);
+
+check(
+  'decrementDailyStat leaves empty list and other-day records untouched',
+  [
+    decrementDailyStat([], '2026-05-10', 'swipes', 1),
+    decrementDailyStat([{ date: '2026-05-09', swipes: 8, newTerms: 3, quizCorrect: 1 }], '2026-05-10', 'swipes', 1),
+  ],
+  [
+    [],
+    [{ date: '2026-05-09', swipes: 8, newTerms: 3, quizCorrect: 1 }],
+  ],
+);
 
 console.log(`daily-activity: ${passed} checks passed`);

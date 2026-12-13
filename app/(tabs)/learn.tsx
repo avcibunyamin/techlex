@@ -5,7 +5,8 @@ import { X, RotateCcw, BookOpen, Zap, Infinity, Flame, ChevronRight } from 'luci
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/lib/store';
-import { dailyGoalProgress } from '@/lib/daily-goal';
+import { dailyGoalProgress, effectiveTodayCount } from '@/lib/daily-goal';
+import { getLocalDateString } from '@/lib/date-utils';
 import { useTheme } from '@/lib/useTheme';
 import { colors, spacing, radius, typography } from '@/constants/theme';
 import { getTermLanguage, Term } from '@/types';
@@ -18,7 +19,7 @@ export default function LearnScreen() {
   const { colors: t, accent } = useTheme();
   const router = useRouter();
   const { t: tr, i18n } = useTranslation();
-  const { language, getTermsForReview, getReviewNeededTerms, selectedTags, setSelectedTags, todayCount, dailyGoal, energyLevel, hasActivePremium, streak, reviewMode, setReviewMode, studyDeck, setStudyDeck, progress, packs, activePackId, getPackProgress, packsLoaded, getDailyReviewQueue } = useAppStore();
+  const { language, getTermsForReview, getReviewNeededTerms, selectedTags, setSelectedTags, todayCount, lastActiveDate, dailyGoal, energyLevel, hasActivePremium, streak, reviewMode, setReviewMode, studyDeck, setStudyDeck, progress, packs, activePackId, getPackProgress, packsLoaded, getDailyReviewQueue } = useAppStore();
 
   const [phase, setPhase] = useState<LearnPhase>(() => (studyDeck ? 'deck' : 'choose'));
   const [dailyTerms, setDailyTerms] = useState<Term[]>([]);
@@ -34,18 +35,19 @@ export default function LearnScreen() {
     ? ({ writingDirection: 'rtl' as const, textAlign: (shouldMirror ? 'right' : 'left') as 'right' | 'left' })
     : undefined;
 
-  const { ratio: goalRatio, complete: goalComplete } = dailyGoalProgress(todayCount, dailyGoal);
+  // Recomputed on focus too so midnight day rollover resets today's goal count.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const displayTodayCount = useMemo(
+    () => effectiveTodayCount(todayCount, lastActiveDate, getLocalDateString()),
+    [todayCount, lastActiveDate, focusTick]
+  );
+  const { ratio: goalRatio, complete: goalComplete } = dailyGoalProgress(displayTodayCount, dailyGoal);
   const safeGoalMax =
     typeof dailyGoal === 'number' && Number.isFinite(dailyGoal) && dailyGoal > 0
       ? Math.floor(dailyGoal)
       : 0;
-  const safeGoalNow = Math.min(
-    typeof todayCount === 'number' && Number.isFinite(todayCount) && todayCount > 0
-      ? Math.floor(todayCount)
-      : 0,
-    safeGoalMax
-  );
-  const goalA11yBase = tr('home.today', { done: todayCount, goal: dailyGoal });
+  const safeGoalNow = Math.min(displayTodayCount, safeGoalMax);
+  const goalA11yBase = tr('home.today', { done: displayTodayCount, goal: dailyGoal });
   const goalA11yLabel = goalComplete
     ? `${goalA11yBase}, ${tr('home.dailyGoalComplete')}`
     : goalA11yBase;

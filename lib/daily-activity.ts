@@ -7,6 +7,8 @@ export interface DailyStatEntry {
   newTerms: number;
 }
 
+export type DailyStatField = 'swipes' | 'quizCorrect' | 'newTerms';
+
 export interface TodayActivitySummary {
   date: string;
   swipes: number;
@@ -43,4 +45,30 @@ export function getTodayActivity(
 /** Return the highest valid streak between the current streak and recorded longestStreak. */
 export function resolveLongestStreak(streak: number, longestStreak: number): number {
   return Math.max(clampCount(streak), clampCount(longestStreak));
+}
+
+/**
+ * Decrement a stat field on `today`'s entry without dropping below 0 or mutating inputs.
+ * Leaves the list unchanged when `today` has no entry or `amount <= 0` / non-finite.
+ */
+export function decrementDailyStat(
+  dailyStats: readonly DailyStatEntry[],
+  today: string,
+  field: DailyStatField,
+  amount = 1,
+): DailyStatEntry[] {
+  const delta = clampCount(amount);
+  if (delta <= 0) return [...dailyStats];
+
+  const index = dailyStats.findIndex((stat) => stat.date === today);
+  if (index === -1) return [...dailyStats];
+
+  const entry = dailyStats[index];
+  const current = clampCount(entry[field]);
+  const nextValue = Math.max(0, current - delta);
+  if (nextValue === entry[field]) return [...dailyStats];
+
+  return dailyStats.map((stat, i) =>
+    i === index ? { ...stat, [field]: nextValue } : stat,
+  );
 }

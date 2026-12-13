@@ -12,7 +12,8 @@ import { buildReviewQueue, DEFAULT_REVIEW_LIMIT, ReviewQueueResult } from './rev
 import { buildClozeQuestion, buildChoiceOptions, ClozeQuestion, ChoiceOptions } from './cloze-quiz';
 import { normalizeSpeechRate, DEFAULT_SPEECH_RATE, SpeechRate } from './speech-logic';
 import { DEFAULT_QUIZ_MODE, DEFAULT_QUIZ_SIZE, normalizeQuizMode, normalizeQuizSize, QuizMode, QuizSize } from './quiz-mode';
-import { DEFAULT_DAILY_GOAL, resolvePersistedDailyGoal } from './daily-goal';
+import { DEFAULT_DAILY_GOAL, effectiveTodayCount, resolvePersistedDailyGoal } from './daily-goal';
+import { decrementDailyStat } from './daily-activity';
 import { normalizeBookmarkIds, toggleBookmarkIds } from './bookmarks';
 import type { ShareSummaryInput } from './share-summary';
 
@@ -312,11 +313,10 @@ export const useAppStore = create<AppState>((set, get) => ({
         const data = JSON.parse(raw);
         const today = getTodayString();
         let streak = data.streak || 0;
-        let todayCount = data.todayCount || 0;
+        const todayCount = effectiveTodayCount(data.todayCount, data.lastActiveDate, today);
 
         if (data.lastActiveDate) {
           streak = streakAfterLoad(streak, data.lastActiveDate, today);
-          if (data.lastActiveDate !== today) todayCount = 0;
         }
 
         let energy = data.energyLevel ?? MAX_ENERGY;
@@ -504,6 +504,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const updated = markKnown(existing);
     const today = getTodayString();
     const state = get();
+    const baseTodayCount = effectiveTodayCount(state.todayCount, state.lastActiveDate, today);
     const newStreak = streakAfterStudy(state.streak, state.lastActiveDate, today);
     const newLongest = Math.max(state.longestStreak, newStreak);
 
@@ -511,7 +512,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     set({
       progress: { ...progress, [termId]: updated },
-      todayCount: state.todayCount + 1,
+      todayCount: baseTodayCount + 1,
       totalSwipes: state.totalSwipes + 1,
       xp: state.xp + XP_PER_SWIPE,
       streak: newStreak,
@@ -536,6 +537,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const updated = markUnknown(existing);
     const today = getTodayString();
     const state = get();
+    const baseTodayCount = effectiveTodayCount(state.todayCount, state.lastActiveDate, today);
     const newStreak = streakAfterStudy(state.streak, state.lastActiveDate, today);
     const newLongest = Math.max(state.longestStreak, newStreak);
 
@@ -543,7 +545,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     set({
       progress: { ...progress, [termId]: updated },
-      todayCount: state.todayCount + 1,
+      todayCount: baseTodayCount + 1,
       totalSwipes: state.totalSwipes + 1,
       xp: state.xp + XP_PER_SWIPE,
       streak: newStreak,
@@ -950,17 +952,24 @@ export const useAppStore = create<AppState>((set, get) => ({
       delete newProgress[termId];
     }
 
+    const today = getTodayString();
     let newEnergy = s.energyLevel;
     if (!wasReview && !get().hasActivePremium()) {
       newEnergy = Math.min(s.energyLevel + 1, MAX_ENERGY);
     }
 
+    let nextDailyStats = decrementDailyStat(s.dailyStats, today, 'swipes', 1);
+    if (!previousProgress) {
+      nextDailyStats = decrementDailyStat(nextDailyStats, today, 'newTerms', 1);
+    }
+
     set({
       progress: newProgress,
-      todayCount: Math.max(0, s.todayCount - 1),
+      todayCount: Math.max(0, effectiveTodayCount(s.todayCount, s.lastActiveDate, today) - 1),
       totalSwipes: Math.max(0, s.totalSwipes - 1),
       xp: Math.max(0, s.xp - XP_PER_SWIPE),
       energyLevel: newEnergy,
+      dailyStats: nextDailyStats,
       swipeQueue: s.swipeQueue.length > 0 && s.swipeQueue[s.swipeQueue.length - 1].termId === termId
         ? s.swipeQueue.slice(0, -1)
         : s.swipeQueue,
@@ -1102,12 +1111,13 @@ export const useAppStore = create<AppState>((set, get) => ({
   submitQuizResults: (correctCount, totalCount) => {
     const today = getTodayString();
     const s = get();
+    const baseTodayCount = effectiveTodayCount(s.todayCount, s.lastActiveDate, today);
     const newStreak = streakAfterStudy(s.streak, s.lastActiveDate, today);
     const newLongest = Math.max(s.longestStreak, newStreak);
 
     set({
       xp: s.xp + correctCount * XP_PER_QUIZ,
-      todayCount: s.todayCount + correctCount,
+      todayCount: baseTodayCount + correctCount,
       totalSwipes: s.totalSwipes + totalCount,
       streak: newStreak,
       longestStreak: newLongest,

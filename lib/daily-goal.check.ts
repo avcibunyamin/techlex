@@ -5,6 +5,7 @@ import {
   DAILY_GOAL_OPTIONS,
   DEFAULT_DAILY_GOAL,
   dailyGoalProgress,
+  effectiveTodayCount,
   resolvePersistedDailyGoal,
 } from './daily-goal';
 
@@ -121,6 +122,23 @@ check('dailyGoalProgress handles negative and fractional inputs safely', () => {
   const nanDone = dailyGoalProgress(Number.NaN, 30);
   expectEqual(nanDone.ratio, 0, 'NaN/30 ratio');
   expectEqual(nanDone.complete, false, 'NaN/30 complete');
+});
+
+check('effectiveTodayCount preserves valid counts on the same day', () => {
+  expectEqual(effectiveTodayCount(12, '2026-05-10', '2026-05-10'), 12, 'same day positive');
+  expectEqual(effectiveTodayCount(0, '2026-05-10', '2026-05-10'), 0, 'same day zero');
+  expectEqual(effectiveTodayCount(7.9, '2026-05-10', '2026-05-10'), 7, 'same day fractional');
+  expectEqual(effectiveTodayCount(-4, '2026-05-10', '2026-05-10'), 0, 'same day negative');
+  expectEqual(effectiveTodayCount(Number.NaN, '2026-05-10', '2026-05-10'), 0, 'same day NaN');
+  expectEqual(effectiveTodayCount(Number.POSITIVE_INFINITY, '2026-05-10', '2026-05-10'), 0, 'same day Infinity');
+});
+
+check('effectiveTodayCount resets to 0 on day change or missing lastActiveDate', () => {
+  expectEqual(effectiveTodayCount(18, '2026-05-09', '2026-05-10'), 0, 'yesterday -> today');
+  expectEqual(effectiveTodayCount(25, '2026-12-31', '2027-01-01'), 0, 'year rollover');
+  expectEqual(effectiveTodayCount(15, null, '2026-05-10'), 0, 'null lastActiveDate');
+  expectEqual(effectiveTodayCount(15, undefined, '2026-05-10'), 0, 'undefined lastActiveDate');
+  expectEqual(effectiveTodayCount(15, '', '2026-05-10'), 0, 'empty lastActiveDate');
 });
 
 console.log(`daily-goal: ${passed} checks passed`);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   StyleSheet, Text, View, ScrollView, Pressable,
   TextInput, ActivityIndicator, Alert, Platform, I18nManager,
@@ -11,7 +11,7 @@ import {
   Award, RotateCcw, Users, Heart, Sparkles, ChevronDown, Copy, Share2, Volume2,
   Layers, Trophy, Shield, Crosshair, Code, Network,
 } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/lib/store';
 import { useAuth } from '@/lib/useAuth';
@@ -23,7 +23,8 @@ import { changeLanguage } from '@/lib/i18n';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { buildShareSummary } from '@/lib/share-summary';
 import { shareText, ShareTextResult } from '@/lib/share-text';
-import { DAILY_GOAL_OPTIONS } from '@/lib/daily-goal';
+import { DAILY_GOAL_OPTIONS, effectiveTodayCount } from '@/lib/daily-goal';
+import { getLocalDateString } from '@/lib/date-utils';
 import { SPEECH_RATES } from '@/lib/speech-logic';
 import { buildBadgeShowcase } from '@/lib/badge-showcase';
 import { computeCategoryProgress } from '@/lib/category-progress';
@@ -51,7 +52,7 @@ export default function ProfileScreen() {
   const [deleting, setDeleting] = useState(false);
   const {
     streak, longestStreak, language, setLanguage, progress, terms,
-    dailyGoal, setDailyGoal, todayCount,
+    dailyGoal, setDailyGoal, todayCount, lastActiveDate,
     setThemeMode, speechRate, setSpeechRate, subscriptionTier, energyLevel,
     totalSwipes, xp, earnedBadges, getLevel, getLeague, hasActivePremium,
     cancelAtPeriodEnd, currentPeriodEnd, setCancelAtPeriodEnd,
@@ -65,6 +66,18 @@ export default function ProfileScreen() {
 
   const progressValues = Object.values(progress);
   const stats = getStats(progressValues);
+  const [focusTick, setFocusTick] = useState(0);
+  useFocusEffect(
+    useCallback(() => {
+      setFocusTick((n) => n + 1);
+    }, [])
+  );
+  // Recomputed on focus too so midnight day rollover resets today's goal count.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const displayTodayCount = useMemo(
+    () => effectiveTodayCount(todayCount, lastActiveDate, getLocalDateString()),
+    [todayCount, lastActiveDate, focusTick]
+  );
   const isPremium = hasActivePremium();
   const levelInfo = getLevel();
   const league = getLeague();
@@ -352,7 +365,7 @@ export default function ProfileScreen() {
           </View>
           <View style={[styles.statCard, { backgroundColor: t.bgElevated, borderColor: t.border }]}>
             <Target size={18} color={colors.warning} strokeWidth={1.8} />
-            <Text style={[typography.title, { color: t.text, marginTop: spacing.sm }]}>{todayCount}/{dailyGoal}</Text>
+            <Text style={[typography.title, { color: t.text, marginTop: spacing.sm }]}>{displayTodayCount}/{dailyGoal}</Text>
             <Text style={[typography.footnote, { color: t.textTertiary }]}>{tr('profile.today')}</Text>
           </View>
         </View>
