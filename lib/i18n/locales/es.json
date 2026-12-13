@@ -418,7 +418,15 @@
     "scopeClear": "Mejor hacer el quiz con todas mis palabras",
     "missedTitle": "Palabras falladas y omitidas",
     "retryMissed": "Repasar mis errores",
-    "studyMissed": "Estudiar errores con tarjetas"
+    "studyMissed": "Estudiar errores con tarjetas",
+    "scopePickerLabel": "Alcance del quiz",
+    "scopeAll": "Todas",
+    "scopeDue": "Por repasar",
+    "scopePack": "Paquete activo",
+    "scopeBookmarks": "Guardadas",
+    "scopeOptionA11y": "{{label}}, {{count}} palabras listas",
+    "scopeDisabledNotEnough": "Se necesitan al menos {{min}} palabras listas.",
+    "scopeDisabledNoPack": "Primero elige un paquete de palabras."
   },
   "premiumModal": {
     "title": "Función Premium",

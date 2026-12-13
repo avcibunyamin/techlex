@@ -418,7 +418,15 @@
     "scopeClear": "Faire plutôt le quiz sur tous mes mots",
     "missedTitle": "Mots manqués et passés",
     "retryMissed": "Revoir mes erreurs",
-    "studyMissed": "Réviser les erreurs par cartes"
+    "studyMissed": "Réviser les erreurs par cartes",
+    "scopePickerLabel": "Portée du quiz",
+    "scopeAll": "Tous",
+    "scopeDue": "À réviser",
+    "scopePack": "Pack actif",
+    "scopeBookmarks": "Enregistrés",
+    "scopeOptionA11y": "{{label}}, {{count}} mots prêts",
+    "scopeDisabledNotEnough": "Au moins {{min}} mots prêts requis.",
+    "scopeDisabledNoPack": "Choisis d'abord un pack de mots."
   },
   "premiumModal": {
     "title": "Fonctionnalité Premium",

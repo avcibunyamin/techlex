@@ -418,7 +418,15 @@
     "scopeClear": "대신 내 모든 단어로 퀴즈 풀기",
     "missedTitle": "틀리거나 건너뛴 단어",
     "retryMissed": "틀린 단어만 다시 풀기",
-    "studyMissed": "틀린 단어 카드로 학습"
+    "studyMissed": "틀린 단어 카드로 학습",
+    "scopePickerLabel": "퀴즈 범위",
+    "scopeAll": "전체",
+    "scopeDue": "복습 필요",
+    "scopePack": "활성 팩",
+    "scopeBookmarks": "저장한 단어",
+    "scopeOptionA11y": "{{label}}, {{count}}개 단어 준비됨",
+    "scopeDisabledNotEnough": "준비된 단어가 최소 {{min}}개 필요합니다.",
+    "scopeDisabledNoPack": "먼저 단어 팩을 선택하세요."
   },
   "premiumModal": {
     "title": "Premium 기능",

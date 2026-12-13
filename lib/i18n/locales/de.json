@@ -418,7 +418,15 @@
     "scopeClear": "Stattdessen alle meine Wörter abfragen",
     "missedTitle": "Falsche und übersprungene Wörter",
     "retryMissed": "Meine Fehler nochmal üben",
-    "studyMissed": "Fehler mit Karten lernen"
+    "studyMissed": "Fehler mit Karten lernen",
+    "scopePickerLabel": "Quiz-Umfang",
+    "scopeAll": "Alle",
+    "scopeDue": "Fällig zur Wiederholung",
+    "scopePack": "Aktives Paket",
+    "scopeBookmarks": "Gespeichert",
+    "scopeOptionA11y": "{{label}}, {{count}} Wörter bereit",
+    "scopeDisabledNotEnough": "Mindestens {{min}} bereite Wörter erforderlich.",
+    "scopeDisabledNoPack": "Wähle zuerst ein Wortpaket aus."
   },
   "premiumModal": {
     "title": "Premium-Funktion",

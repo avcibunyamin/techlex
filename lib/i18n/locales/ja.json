@@ -418,7 +418,15 @@
     "scopeClear": "代わりにすべての単語でクイズ",
     "missedTitle": "間違えた・スキップした単語",
     "retryMissed": "間違えた単語だけもう一度解く",
-    "studyMissed": "間違えた単語をカードで学習"
+    "studyMissed": "間違えた単語をカードで学習",
+    "scopePickerLabel": "クイズの範囲",
+    "scopeAll": "すべて",
+    "scopeDue": "復習が必要",
+    "scopePack": "選択中のパック",
+    "scopeBookmarks": "保存済み",
+    "scopeOptionA11y": "{{label}}、{{count}}語が準備完了",
+    "scopeDisabledNotEnough": "準備完了の単語が{{min}}語以上必要です。",
+    "scopeDisabledNoPack": "先に単語パックを選んでください。"
   },
   "premiumModal": {
     "title": "Premium機能",

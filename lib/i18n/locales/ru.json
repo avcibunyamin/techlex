@@ -418,7 +418,15 @@
     "scopeClear": "Лучше тест по всем моим словам",
     "missedTitle": "Ошибки и пропущенные слова",
     "retryMissed": "Повторить мои ошибки",
-    "studyMissed": "Учить ошибки по карточкам"
+    "studyMissed": "Учить ошибки по карточкам",
+    "scopePickerLabel": "Охват теста",
+    "scopeAll": "Все",
+    "scopeDue": "На повторение",
+    "scopePack": "Активный пакет",
+    "scopeBookmarks": "Сохранённые",
+    "scopeOptionA11y": "{{label}}, готово слов: {{count}}",
+    "scopeDisabledNotEnough": "Нужно минимум {{min}} готовых слов.",
+    "scopeDisabledNoPack": "Сначала выберите пакет слов."
   },
   "premiumModal": {
     "title": "Премиум-функция",

@@ -418,7 +418,15 @@
     "scopeClear": "Bunun yerine tüm kelimelerimle test et",
     "missedTitle": "Yanlış ve boş bırakılanlar",
     "retryMissed": "Yanlışlarımı tekrar çöz",
-    "studyMissed": "Yanlışları kartlarla çalış"
+    "studyMissed": "Yanlışları kartlarla çalış",
+    "scopePickerLabel": "Test kapsamı",
+    "scopeAll": "Tümü",
+    "scopeDue": "Tekrar gerekenler",
+    "scopePack": "Aktif paket",
+    "scopeBookmarks": "Kaydettiklerim",
+    "scopeOptionA11y": "{{label}}, {{count}} kelime hazır",
+    "scopeDisabledNotEnough": "En az {{min}} hazır kelime gerekir.",
+    "scopeDisabledNoPack": "Önce bir kelime paketi seç."
   },
   "premiumModal": {
     "title": "Premium Özellik",

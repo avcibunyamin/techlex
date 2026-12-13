@@ -418,7 +418,15 @@
     "scopeClear": "Quiz all my words instead",
     "missedTitle": "Missed and skipped words",
     "retryMissed": "Retry missed words",
-    "studyMissed": "Study missed with flashcards"
+    "studyMissed": "Study missed with flashcards",
+    "scopePickerLabel": "Quiz scope",
+    "scopeAll": "All",
+    "scopeDue": "Due for review",
+    "scopePack": "Active pack",
+    "scopeBookmarks": "Saved",
+    "scopeOptionA11y": "{{label}}, {{count}} words ready",
+    "scopeDisabledNotEnough": "Needs at least {{min}} ready words.",
+    "scopeDisabledNoPack": "Choose a word pack first."
   },
   "premiumModal": {
     "title": "Premium Feature",

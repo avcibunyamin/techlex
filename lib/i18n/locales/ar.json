@@ -418,7 +418,15 @@
     "scopeClear": "اختبرني في كل كلماتي بدلًا من ذلك",
     "missedTitle": "الكلمات الخاطئة والمتروكة",
     "retryMissed": "أعد حل أخطائي",
-    "studyMissed": "ادرس الأخطاء بالبطاقات"
+    "studyMissed": "ادرس الأخطاء بالبطاقات",
+    "scopePickerLabel": "نطاق الاختبار",
+    "scopeAll": "الكل",
+    "scopeDue": "تحتاج للمراجعة",
+    "scopePack": "الحزمة النشطة",
+    "scopeBookmarks": "المحفوظة",
+    "scopeOptionA11y": "{{label}}، {{count}} كلمة جاهزة",
+    "scopeDisabledNotEnough": "يتطلب {{min}} كلمات جاهزة على الأقل.",
+    "scopeDisabledNoPack": "اختر حزمة كلمات أولًا."
   },
   "premiumModal": {
     "title": "ميزة بريميوم",

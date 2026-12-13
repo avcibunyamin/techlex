@@ -18,6 +18,12 @@ import { useTranslation } from 'react-i18next';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useAppStore, QuizQuestion, QuizMode, MIN_SCOPED_QUIZ_SIZE } from '@/lib/store';
 import { buildQuizReview, getQuizResultMessageKey, getQuizScopeKey } from '@/lib/quiz-review';
+import {
+  QuickQuizScopeId,
+  buildQuickQuizScopeOptions,
+  resolveSelectedQuickScope,
+  buildQuickQuizScope,
+} from '@/lib/quiz-scope-picker';
 import { packIdOfTerm } from '@/data/packs';
 import { buildStudyDeckPlan } from '@/lib/bookmarks';
 import { useTheme } from '@/lib/useTheme';
@@ -39,6 +45,13 @@ const MODE_LABEL_KEYS: Record<QuizMode, string> = {
   listen: 'quiz.modeListen',
 };
 const MIN_KNOWN_FOR_QUIZ = 10;
+const QUICK_SCOPE_REVIEW_LIMIT = 1000;
+const QUICK_SCOPE_LABEL_KEYS: Record<QuickQuizScopeId, string> = {
+  all: 'quiz.scopeAll',
+  due: 'quiz.scopeDue',
+  pack: 'quiz.scopePack',
+  bookmarks: 'quiz.scopeBookmarks',
+};
 
 type QuizState = 'idle' | 'active' | 'results';
 
@@ -55,6 +68,8 @@ export default function QuizScreen() {
   const {
     terms,
     packsLoaded,
+    activePackId,
+    progress,
     generateQuiz,
     submitQuizResults,
     downgradeQuizTerm,
@@ -63,6 +78,8 @@ export default function QuizScreen() {
     ensurePacks,
     getTermById,
     getPackTerms,
+    getDailyReviewQueue,
+    countScopedQuizReady,
     setReviewMode,
     setStudyDeck,
     bookmarkedIds,
@@ -70,7 +87,9 @@ export default function QuizScreen() {
     lastQuizMode,
     setLastQuizMode,
   } = useAppStore();
-  const rowDir = language === 'ar' && !I18nManager.isRTL ? 'row-reverse' : 'row';
+  const isArabic = language === 'ar';
+  const shouldMirror = isArabic && !I18nManager.isRTL;
+  const rowDir = shouldMirror ? ('row-reverse' as const) : ('row' as const);
 
   const [quizState, setQuizState] = useState<QuizState>('idle');
   const [mode, setMode] = useState<QuizMode>(lastQuizMode);
@@ -87,14 +106,15 @@ export default function QuizScreen() {
   // Set when speech fails during this quiz; remaining listen questions are shown written.
   const [speechFailed, setSpeechFailed] = useState(false);
   const [isStartingMissedStudy, setIsStartingMissedStudy] = useState(false);
+  const [selectedQuickScope, setSelectedQuickScope] = useState<QuickQuizScopeId>('all');
+  const [focusTick, setFocusTick] = useState(0);
   const speechAvailable = useSpeechAvailability();
   const listenAvailability = quizModeAvailability('listen', speechAvailable);
-  const isArabic = language === 'ar';
   const textDirStyle = isArabic
-    ? ({ writingDirection: 'rtl' as const, textAlign: 'right' as const })
+    ? ({ writingDirection: 'rtl' as const, textAlign: (shouldMirror ? 'right' : 'left') as 'right' | 'left' })
     : undefined;
   const wordDirStyle = isArabic
-    ? ({ writingDirection: 'ltr' as const, textAlign: 'right' as const })
+    ? ({ writingDirection: 'ltr' as const, textAlign: (shouldMirror ? 'right' : 'left') as 'right' | 'left' })
     : ({ writingDirection: 'ltr' as const });
   const bookmarkedSet = useMemo(() => new Set(bookmarkedIds), [bookmarkedIds]);
 
@@ -284,9 +304,69 @@ export default function QuizScreen() {
     return true;
   }, [generateQuiz, mode, listenAvailability.enabled, listenAvailability.reason, quizScope, setQuizScope, borderGlow, shakeX, cardKey]);
 
+  useEffect(() => {
+    if (!activePackId) return;
+    if (getPackTerms(activePackId).length > 0) return;
+    void ensurePacks([activePackId]);
+  }, [activePackId, ensurePacks, getPackTerms]);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const quickScopeOptions = useMemo(
+    () =>
+      buildQuickQuizScopeOptions({
+        knownCount,
+        dueIds: getDailyReviewQueue(QUICK_SCOPE_REVIEW_LIMIT).items.map((item) => item.id),
+        packIds: activePackId ? getPackTerms(activePackId).map((item) => item.id) : [],
+        bookmarkIds: bookmarkedIds,
+        hasActivePack: activePackId !== null,
+        countReady: countScopedQuizReady,
+        minAll: MIN_KNOWN_FOR_QUIZ,
+        minScoped: MIN_SCOPED_QUIZ_SIZE,
+      }),
+    [
+      knownCount,
+      progress,
+      terms,
+      packsLoaded,
+      activePackId,
+      bookmarkedIds,
+      focusTick,
+      getDailyReviewQueue,
+      getPackTerms,
+      countScopedQuizReady,
+    ]
+  );
+
+  const activeQuickScopeId = useMemo(
+    () => resolveSelectedQuickScope(quickScopeOptions, selectedQuickScope),
+    [quickScopeOptions, selectedQuickScope]
+  );
+  const activeQuickScopeOption = useMemo(
+    () => quickScopeOptions.find((o) => o.id === activeQuickScopeId) ?? quickScopeOptions[0],
+    [quickScopeOptions, activeQuickScopeId]
+  );
+  const hasAnyEnabledScope = useMemo(
+    () => quickScopeOptions.some((o) => !o.disabled),
+    [quickScopeOptions]
+  );
+
   const startQuiz = useCallback(() => {
-    startQuizWithScope();
-  }, [startQuizWithScope]);
+    if (quizScope) {
+      startQuizWithScope();
+      return;
+    }
+    if (!activeQuickScopeOption || activeQuickScopeOption.disabled) return;
+    const nextScope = buildQuickQuizScope(
+      activeQuickScopeOption,
+      tr(QUICK_SCOPE_LABEL_KEYS[activeQuickScopeOption.id])
+    );
+    if (nextScope === null) {
+      setQuizScope(null);
+      startQuizWithScope();
+      return;
+    }
+    startQuizWithScope(nextScope);
+  }, [quizScope, activeQuickScopeOption, tr, setQuizScope, startQuizWithScope]);
 
   const handleRetryMissed = useCallback(() => {
     if (!canRetryMissed) return;
@@ -440,7 +520,10 @@ export default function QuizScreen() {
   }, [quizState, currentQ, questions, listenKind, playListenTerm]);
 
   useFocusEffect(
-    useCallback(() => () => stopSpeech(), [])
+    useCallback(() => {
+      setFocusTick((n) => n + 1);
+      return () => stopSpeech();
+    }, [])
   );
 
   // Keep local mode synced to the stored preference while idle:
@@ -519,7 +602,11 @@ export default function QuizScreen() {
     const startControls = (
       <>
         <View
-          style={[styles.modePicker, { flexDirection: rowDir, backgroundColor: t.bgSubtle }]}
+          style={[
+            styles.modePicker,
+            !quizScope && { marginTop: spacing.md },
+            { flexDirection: rowDir, backgroundColor: t.bgSubtle },
+          ]}
           accessibilityRole="radiogroup"
         >
           {QUIZ_MODES.map(m => {
@@ -574,12 +661,18 @@ export default function QuizScreen() {
       </>
     );
 
+    const scopeRows = [quickScopeOptions.slice(0, 2), quickScopeOptions.slice(2, 4)];
+
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: t.bg }]} edges={['top']}>
-        <View style={styles.header}>
-          <Text style={[typography.largeTitle, { color: t.text }]}>{tr('quiz.title')}</Text>
+        <View style={[styles.header, { flexDirection: rowDir }]}>
+          <Text style={[typography.largeTitle, { color: t.text }, textDirStyle]}>{tr('quiz.title')}</Text>
         </View>
-        <View style={styles.centerContent}>
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={styles.idleScrollContent}
+          showsVerticalScrollIndicator={false}
+        >
           {quizScope ? (
             <Animated.View entering={FadeIn.duration(300)} style={styles.emptyInner}>
               <Target size={32} color={scopedReady >= MIN_SCOPED_QUIZ_SIZE ? accent : t.textMuted} strokeWidth={1.5} />
@@ -596,13 +689,20 @@ export default function QuizScreen() {
                   {tr('quiz.scopeNotEnough', { min: MIN_SCOPED_QUIZ_SIZE })}
                 </Text>
               )}
-              <Pressable onPress={() => setQuizScope(null)} hitSlop={8} style={{ marginTop: spacing.lg }}>
+              <Pressable
+                onPress={() => {
+                  setSelectedQuickScope('all');
+                  setQuizScope(null);
+                }}
+                hitSlop={8}
+                style={{ marginTop: spacing.lg }}
+              >
                 <Text style={[typography.subhead, { color: accent, fontWeight: '600' }]}>
                   {tr('quiz.scopeClear')}
                 </Text>
               </Pressable>
             </Animated.View>
-          ) : knownCount === 0 ? (
+          ) : !hasAnyEnabledScope && knownCount === 0 ? (
             <Animated.View entering={FadeIn.duration(300)} style={styles.emptyInner}>
               <Target size={32} color={t.textMuted} strokeWidth={1} />
               <Text style={[typography.headline, { color: t.text, marginTop: spacing.xl }]}>
@@ -612,7 +712,7 @@ export default function QuizScreen() {
                 {tr('quiz.emptySub')}
               </Text>
             </Animated.View>
-          ) : knownCount < MIN_KNOWN_FOR_QUIZ ? (
+          ) : !hasAnyEnabledScope ? (
             <Animated.View entering={FadeIn.duration(300)} style={styles.emptyInner}>
               <Target size={32} color={t.textMuted} strokeWidth={1} />
               <Text style={[typography.headline, { color: t.text, marginTop: spacing.xl }]}>
@@ -628,16 +728,84 @@ export default function QuizScreen() {
           ) : (
             <Animated.View entering={FadeIn.duration(300)} style={styles.emptyInner}>
               <Target size={32} color={accent} strokeWidth={1.5} />
-              <Text style={[typography.headline, { color: t.text, marginTop: spacing.xl }]}>
+              <Text style={[typography.headline, { color: t.text, marginTop: spacing.xl }, textDirStyle]}>
                 {tr('quiz.title')}
               </Text>
-              <Text style={[typography.callout, { color: t.textTertiary, textAlign: 'center', marginTop: spacing.sm }]}>
-                {knownCount} {tr('quiz.termsReady')}
+              <Text style={[typography.callout, { color: t.textTertiary, textAlign: 'center', marginTop: spacing.sm }, isArabic && { writingDirection: 'rtl' }]}>
+                {activeQuickScopeOption.readyCount} {tr('quiz.termsReady')}
               </Text>
+              <View
+                style={[styles.scopePicker, { backgroundColor: t.bgSubtle }]}
+                accessibilityRole="radiogroup"
+                accessibilityLabel={tr('quiz.scopePickerLabel')}
+              >
+                {scopeRows.map((row, rowIndex) => (
+                  <View key={rowIndex} style={[styles.scopeRow, { flexDirection: rowDir }]}>
+                    {row.map((option) => {
+                      const active = activeQuickScopeId === option.id;
+                      const optionLabel = tr(QUICK_SCOPE_LABEL_KEYS[option.id]);
+                      const disabledHint =
+                        option.disabledReason === 'noActivePack'
+                          ? tr('quiz.scopeDisabledNoPack')
+                          : option.disabledReason === 'notEnough'
+                            ? tr('quiz.scopeDisabledNotEnough', { min: option.minRequired })
+                            : undefined;
+                      return (
+                        <Pressable
+                          key={option.id}
+                          style={[
+                            styles.scopeOption,
+                            { flexDirection: rowDir },
+                            active && { backgroundColor: t.bgElevated, borderColor: accent },
+                            option.disabled && styles.modeOptionDisabled,
+                          ]}
+                          onPress={() => setSelectedQuickScope(option.id)}
+                          disabled={option.disabled}
+                          accessibilityRole="radio"
+                          accessibilityState={{ selected: active, disabled: option.disabled }}
+                          accessibilityLabel={tr('quiz.scopeOptionA11y', {
+                            label: optionLabel,
+                            count: option.readyCount,
+                          })}
+                          accessibilityHint={disabledHint}
+                        >
+                          <Text
+                            numberOfLines={2}
+                            style={[
+                              typography.footnote,
+                              styles.scopeOptionLabel,
+                              { color: active ? accent : t.textSecondary },
+                              textDirStyle,
+                            ]}
+                          >
+                            {optionLabel}
+                          </Text>
+                          <View
+                            style={[
+                              styles.scopeCountBadge,
+                              { backgroundColor: active ? accent + '18' : t.bgElevated },
+                            ]}
+                          >
+                            <Text
+                              style={[
+                                typography.footnote,
+                                styles.scopeCountText,
+                                { color: active ? accent : t.textTertiary },
+                              ]}
+                            >
+                              {option.readyCount}
+                            </Text>
+                          </View>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                ))}
+              </View>
               {startControls}
             </Animated.View>
           )}
-        </View>
+        </ScrollView>
         <PaywallModal visible={showPaywall} onDismiss={() => setShowPaywall(false)} variant="premium" source="quizHint" />
       </SafeAreaView>
     );
@@ -1249,9 +1417,54 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  idleScrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: spacing.xl,
+  },
   emptyInner: {
+    width: '100%',
     alignItems: 'center',
     paddingHorizontal: spacing['4xl'],
+  },
+  scopePicker: {
+    width: '100%',
+    marginTop: spacing['2xl'],
+    padding: spacing.xs,
+    borderRadius: radius.lg,
+    gap: spacing.xs,
+  },
+  scopeRow: {
+    width: '100%',
+    gap: spacing.xs,
+  },
+  scopeOption: {
+    flex: 1,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  scopeOptionLabel: {
+    flex: 1,
+    fontWeight: '600',
+  },
+  scopeCountBadge: {
+    minWidth: 28,
+    paddingHorizontal: spacing.xs,
+    paddingVertical: 2,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scopeCountText: {
+    fontWeight: '600',
   },
   startBtnWrap: {
     marginTop: spacing['3xl'],

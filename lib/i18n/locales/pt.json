@@ -418,7 +418,15 @@
     "scopeClear": "Fazer o quiz com todas as minhas palavras",
     "missedTitle": "Palavras erradas e puladas",
     "retryMissed": "Refazer meus erros",
-    "studyMissed": "Estudar erros com cartões"
+    "studyMissed": "Estudar erros com cartões",
+    "scopePickerLabel": "Escopo do quiz",
+    "scopeAll": "Todas",
+    "scopeDue": "Para revisar",
+    "scopePack": "Pacote ativo",
+    "scopeBookmarks": "Salvas",
+    "scopeOptionA11y": "{{label}}, {{count}} palavras prontas",
+    "scopeDisabledNotEnough": "Precisa de pelo menos {{min}} palavras prontas.",
+    "scopeDisabledNoPack": "Escolha um pacote de palavras primeiro."
   },
   "premiumModal": {
     "title": "Recurso Premium",
