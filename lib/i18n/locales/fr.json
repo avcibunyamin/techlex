@@ -433,7 +433,9 @@
     "scopeBookmarks": "Enregistrés",
     "scopeOptionA11y": "{{label}}, {{count}} mots prêts",
     "scopeDisabledNotEnough": "Au moins {{min}} mots prêts requis.",
-    "scopeDisabledNoPack": "Choisis d'abord un pack de mots."
+    "scopeDisabledNoPack": "Choisis d'abord un pack de mots.",
+    "sizePickerLabel": "Nombre de questions",
+    "sizeOptionA11y": "{{count}} questions"
   },
   "premiumModal": {
     "title": "Fonctionnalité Premium",

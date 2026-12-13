@@ -1,7 +1,14 @@
 // Run: npx tsx lib/quiz-mode.check.ts
 // Dependency-free checks for lib/quiz-mode.ts; exits with a thrown error on the first failure.
 
-import { DEFAULT_QUIZ_MODE, normalizeQuizMode, QUIZ_MODES } from './quiz-mode';
+import {
+  DEFAULT_QUIZ_MODE,
+  DEFAULT_QUIZ_SIZE,
+  normalizeQuizMode,
+  normalizeQuizSize,
+  QUIZ_MODES,
+  QUIZ_SIZES,
+} from './quiz-mode';
 
 function expectEqual(actual: unknown, expected: unknown, name: string): void {
   if (actual !== expected) {
@@ -47,6 +54,27 @@ check('empty, whitespace, wrong-case, and unknown strings fall back to definitio
   expectEqual(normalizeQuizMode('Definition'), 'definition', 'wrong-case Definition');
   expectEqual(normalizeQuizMode('LISTEN'), 'definition', 'wrong-case LISTEN');
   expectEqual(normalizeQuizMode(' cloze '), 'definition', 'padded cloze');
+});
+
+check('valid quiz sizes are preserved in order and default is 10', () => {
+  expectEqual(DEFAULT_QUIZ_SIZE, 10, 'default quiz size');
+  expectEqual(QUIZ_SIZES.join(','), '5,10,20', 'quiz sizes');
+  expectEqual(normalizeQuizSize(5), 5, 'size 5');
+  expectEqual(normalizeQuizSize(10), 10, 'size 10');
+  expectEqual(normalizeQuizSize(20), 20, 'size 20');
+});
+
+check('invalid and non-number quiz sizes fall back to 10', () => {
+  expectEqual(normalizeQuizSize(7), 10, '7');
+  expectEqual(normalizeQuizSize('10'), 10, 'string 10');
+  expectEqual(normalizeQuizSize(null), 10, 'null');
+  expectEqual(normalizeQuizSize(undefined), 10, 'undefined');
+  expectEqual(normalizeQuizSize(Number.NaN), 10, 'NaN');
+  expectEqual(normalizeQuizSize(Number.POSITIVE_INFINITY), 10, 'Infinity');
+  expectEqual(normalizeQuizSize(0), 10, '0');
+  expectEqual(normalizeQuizSize(-5), 10, '-5');
+  expectEqual(normalizeQuizSize(true), 10, 'true');
+  expectEqual(normalizeQuizSize({}), 10, 'object');
 });
 
 console.log(`quiz-mode: ${passed} checks passed`);

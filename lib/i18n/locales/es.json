@@ -433,7 +433,9 @@
     "scopeBookmarks": "Guardadas",
     "scopeOptionA11y": "{{label}}, {{count}} palabras listas",
     "scopeDisabledNotEnough": "Se necesitan al menos {{min}} palabras listas.",
-    "scopeDisabledNoPack": "Primero elige un paquete de palabras."
+    "scopeDisabledNoPack": "Primero elige un paquete de palabras.",
+    "sizePickerLabel": "Número de preguntas",
+    "sizeOptionA11y": "{{count}} preguntas"
   },
   "premiumModal": {
     "title": "Función Premium",

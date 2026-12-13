@@ -433,7 +433,9 @@
     "scopeBookmarks": "Gespeichert",
     "scopeOptionA11y": "{{label}}, {{count}} Wörter bereit",
     "scopeDisabledNotEnough": "Mindestens {{min}} bereite Wörter erforderlich.",
-    "scopeDisabledNoPack": "Wähle zuerst ein Wortpaket aus."
+    "scopeDisabledNoPack": "Wähle zuerst ein Wortpaket aus.",
+    "sizePickerLabel": "Anzahl der Fragen",
+    "sizeOptionA11y": "{{count}} Fragen"
   },
   "premiumModal": {
     "title": "Premium-Funktion",

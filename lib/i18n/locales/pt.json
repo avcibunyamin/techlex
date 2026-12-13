@@ -433,7 +433,9 @@
     "scopeBookmarks": "Salvas",
     "scopeOptionA11y": "{{label}}, {{count}} palavras prontas",
     "scopeDisabledNotEnough": "Precisa de pelo menos {{min}} palavras prontas.",
-    "scopeDisabledNoPack": "Escolha um pacote de palavras primeiro."
+    "scopeDisabledNoPack": "Escolha um pacote de palavras primeiro.",
+    "sizePickerLabel": "Número de perguntas",
+    "sizeOptionA11y": "{{count}} perguntas"
   },
   "premiumModal": {
     "title": "Recurso Premium",

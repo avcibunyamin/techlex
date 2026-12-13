@@ -433,7 +433,9 @@
     "scopeBookmarks": "Сохранённые",
     "scopeOptionA11y": "{{label}}, готово слов: {{count}}",
     "scopeDisabledNotEnough": "Нужно минимум {{min}} готовых слов.",
-    "scopeDisabledNoPack": "Сначала выберите пакет слов."
+    "scopeDisabledNoPack": "Сначала выберите пакет слов.",
+    "sizePickerLabel": "Количество вопросов",
+    "sizeOptionA11y": "{{count}} вопросов"
   },
   "premiumModal": {
     "title": "Премиум-функция",

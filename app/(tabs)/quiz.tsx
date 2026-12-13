@@ -17,6 +17,7 @@ import { Target, X, Check, HelpCircle, RefreshCw, Zap, Lock, Volume2, BookOpen, 
 import { useTranslation } from 'react-i18next';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useAppStore, QuizQuestion, QuizMode, MIN_SCOPED_QUIZ_SIZE } from '@/lib/store';
+import { QUIZ_SIZES } from '@/lib/quiz-mode';
 import { buildQuizReview, getQuizResultMessageKey, getQuizScopeKey } from '@/lib/quiz-review';
 import {
   QuickQuizScopeId,
@@ -86,6 +87,8 @@ export default function QuizScreen() {
     toggleBookmark,
     lastQuizMode,
     setLastQuizMode,
+    quizSize,
+    setQuizSize,
   } = useAppStore();
   const isArabic = language === 'ar';
   const shouldMirror = isArabic && !I18nManager.isRTL;
@@ -263,13 +266,16 @@ export default function QuizScreen() {
     }
   }, [quizScope, scopeKey, quizState, resetToIdle]);
 
-  const startQuizWithScope = useCallback((overrideScope?: { ids: string[]; label: string }): boolean => {
+  const startQuizWithScope = useCallback((
+    overrideScope?: { ids: string[]; label: string },
+    overrideSize?: number,
+  ): boolean => {
     const effectiveMode =
       mode === 'listen' && !listenAvailability.enabled && listenAvailability.reason === 'noVoice'
         ? 'definition'
         : mode;
     const scopeIds = overrideScope ? [...overrideScope.ids] : quizScope?.ids;
-    const qs = generateQuiz(effectiveMode, scopeIds);
+    const qs = generateQuiz(effectiveMode, scopeIds, overrideSize);
     if (qs.length === 0) return false;
 
     studyMissedRunIdRef.current += 1;
@@ -370,10 +376,13 @@ export default function QuizScreen() {
 
   const handleRetryMissed = useCallback(() => {
     if (!canRetryMissed) return;
-    startQuizWithScope({
-      ids: review.missedIds,
-      label: tr('quiz.missedTitle'),
-    });
+    startQuizWithScope(
+      {
+        ids: review.missedIds,
+        label: tr('quiz.missedTitle'),
+      },
+      review.missedIds.length,
+    );
   }, [canRetryMissed, review.missedIds, tr, startQuizWithScope]);
 
   const handleStudyMissed = useCallback(async () => {
@@ -648,6 +657,52 @@ export default function QuizScreen() {
             <SpeechRateToggle isArabic={isArabic} />
           </View>
         )}
+        <View style={styles.sizeSection}>
+          <Text
+            style={[
+              typography.footnote,
+              styles.sizeLabel,
+              { color: t.textSecondary },
+              isArabic && { writingDirection: 'rtl' },
+            ]}
+          >
+            {tr('quiz.sizePickerLabel')}
+          </Text>
+          <View
+            style={[
+              styles.sizePicker,
+              { flexDirection: rowDir, backgroundColor: t.bgSubtle },
+            ]}
+            accessibilityRole="radiogroup"
+            accessibilityLabel={tr('quiz.sizePickerLabel')}
+          >
+            {QUIZ_SIZES.map((count) => {
+              const active = quizSize === count;
+              return (
+                <Pressable
+                  key={count}
+                  style={[
+                    styles.sizeOption,
+                    active && { backgroundColor: t.bgElevated, borderColor: accent },
+                  ]}
+                  onPress={() => setQuizSize(count)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={tr('quiz.sizeOptionA11y', { count })}
+                >
+                  <Text
+                    style={[
+                      typography.subhead,
+                      { color: active ? accent : t.textSecondary, fontWeight: '600', textAlign: 'center' },
+                    ]}
+                  >
+                    {count}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
         <Animated.View style={[styles.startBtnWrap, startBtnStyle]}>
           <Pressable
             style={[styles.startBtn, { backgroundColor: accent }]}
@@ -1505,6 +1560,33 @@ const styles = StyleSheet.create({
   rateToggleWrap: {
     marginTop: spacing.lg,
     alignItems: 'center',
+  },
+  sizeSection: {
+    width: '100%',
+    marginTop: spacing.lg,
+  },
+  sizeLabel: {
+    fontWeight: '600',
+    marginBottom: spacing.xs,
+    textAlign: 'center',
+  },
+  sizePicker: {
+    width: '100%',
+    padding: spacing.xs,
+    borderRadius: radius.lg,
+    gap: spacing.xs,
+  },
+  sizeOption: {
+    flex: 1,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   listenPlay: {
     alignSelf: 'center',

@@ -433,7 +433,9 @@
     "scopeBookmarks": "Saved",
     "scopeOptionA11y": "{{label}}, {{count}} words ready",
     "scopeDisabledNotEnough": "Needs at least {{min}} ready words.",
-    "scopeDisabledNoPack": "Choose a word pack first."
+    "scopeDisabledNoPack": "Choose a word pack first.",
+    "sizePickerLabel": "Question count",
+    "sizeOptionA11y": "{{count}} questions"
   },
   "premiumModal": {
     "title": "Premium Feature",

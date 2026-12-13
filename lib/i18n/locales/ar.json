@@ -433,7 +433,9 @@
     "scopeBookmarks": "المحفوظة",
     "scopeOptionA11y": "{{label}}، {{count}} كلمة جاهزة",
     "scopeDisabledNotEnough": "يتطلب {{min}} كلمات جاهزة على الأقل.",
-    "scopeDisabledNoPack": "اختر حزمة كلمات أولًا."
+    "scopeDisabledNoPack": "اختر حزمة كلمات أولًا.",
+    "sizePickerLabel": "عدد الأسئلة",
+    "sizeOptionA11y": "{{count}} سؤال"
   },
   "premiumModal": {
     "title": "ميزة بريميوم",

@@ -433,7 +433,9 @@
     "scopeBookmarks": "Kaydettiklerim",
     "scopeOptionA11y": "{{label}}, {{count}} kelime hazır",
     "scopeDisabledNotEnough": "En az {{min}} hazır kelime gerekir.",
-    "scopeDisabledNoPack": "Önce bir kelime paketi seç."
+    "scopeDisabledNoPack": "Önce bir kelime paketi seç.",
+    "sizePickerLabel": "Soru sayısı",
+    "sizeOptionA11y": "{{count}} soru"
   },
   "premiumModal": {
     "title": "Premium Özellik",

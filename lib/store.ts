@@ -11,7 +11,7 @@ import { PACKS, findPackById, packIdOfTerm } from '@/data/packs';
 import { buildReviewQueue, DEFAULT_REVIEW_LIMIT, ReviewQueueResult } from './review-queue';
 import { buildClozeQuestion, buildChoiceOptions, ClozeQuestion, ChoiceOptions } from './cloze-quiz';
 import { normalizeSpeechRate, DEFAULT_SPEECH_RATE, SpeechRate } from './speech-logic';
-import { DEFAULT_QUIZ_MODE, normalizeQuizMode, QuizMode } from './quiz-mode';
+import { DEFAULT_QUIZ_MODE, DEFAULT_QUIZ_SIZE, normalizeQuizMode, normalizeQuizSize, QuizMode, QuizSize } from './quiz-mode';
 import { DEFAULT_DAILY_GOAL, resolvePersistedDailyGoal } from './daily-goal';
 import { normalizeBookmarkIds, toggleBookmarkIds } from './bookmarks';
 import type { ShareSummaryInput } from './share-summary';
@@ -66,7 +66,7 @@ function findLoadedTerm(termId: string): Term | undefined {
   return packId ? PACK_TERMS_MAP[packId]?.find(t => t.id === termId) : undefined;
 }
 
-export type { QuizMode };
+export type { QuizMode, QuizSize };
 
 /** Words picked on another screen (e.g. a filtered pack list) to quiz on. Not persisted. */
 export interface QuizScope {
@@ -156,6 +156,8 @@ interface AppState {
   speechRate: SpeechRate;
   /** Local-only last selected quiz mode; persisted in AsyncStorage, never synced. */
   lastQuizMode: QuizMode;
+  /** Local-only preferred quiz question count; persisted in AsyncStorage, never synced. */
+  quizSize: QuizSize;
   /** Local-only saved term IDs (newest first); persisted in AsyncStorage, never synced. */
   bookmarkedIds: string[];
   subscriptionTier: SubscriptionTier;
@@ -188,6 +190,7 @@ interface AppState {
   setThemeMode: (mode: ThemeMode) => void;
   setSpeechRate: (rate: SpeechRate) => void;
   setLastQuizMode: (mode: QuizMode) => void;
+  setQuizSize: (size: QuizSize) => void;
   toggleBookmark: (termId: string) => void;
   swipeRight: (termId: string) => void;
   swipeLeft: (termId: string) => void;
@@ -218,7 +221,7 @@ interface AppState {
   getShareSummaryInput: () => ShareSummaryInput;
   downgradeQuizTerm: (termId: string) => void;
   promoteQuizTerm: (termId: string) => void;
-  generateQuiz: (mode?: QuizMode, scopeIds?: string[]) => QuizQuestion[];
+  generateQuiz: (mode?: QuizMode, scopeIds?: string[], size?: number) => QuizQuestion[];
   setQuizScope: (scope: QuizScope | null) => void;
   setStudyDeck: (deck: StudyDeck | null) => void;
   countScopedQuizReady: (ids: string[]) => number;
@@ -273,6 +276,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   themeMode: 'system',
   speechRate: DEFAULT_SPEECH_RATE,
   lastQuizMode: DEFAULT_QUIZ_MODE,
+  quizSize: DEFAULT_QUIZ_SIZE,
   bookmarkedIds: [],
   subscriptionTier: 'free',
   cancelAtPeriodEnd: false,
@@ -365,6 +369,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           themeMode: data.themeMode || 'system',
           speechRate: normalizeSpeechRate(data.speechRate),
           lastQuizMode: normalizeQuizMode(data.lastQuizMode),
+          quizSize: normalizeQuizSize(data.quizSize),
           bookmarkedIds: normalizeBookmarkIds(data.bookmarkedIds),
           subscriptionTier: tier,
           cancelAtPeriodEnd: data.cancelAtPeriodEnd || false,
@@ -417,6 +422,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           themeMode: s.themeMode,
           speechRate: s.speechRate,
           lastQuizMode: s.lastQuizMode,
+          quizSize: s.quizSize,
           bookmarkedIds: s.bookmarkedIds,
           subscriptionTier: s.subscriptionTier,
           cancelAtPeriodEnd: s.cancelAtPeriodEnd,
@@ -477,6 +483,11 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setLastQuizMode: (mode) => {
     set({ lastQuizMode: normalizeQuizMode(mode) });
+    get().saveData();
+  },
+
+  setQuizSize: (size) => {
+    set({ quizSize: normalizeQuizSize(size) });
     get().saveData();
   },
 
@@ -1012,8 +1023,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     return scopedQuizIds(ids, get().progress).length;
   },
 
-  generateQuiz: (mode = 'definition', scopeIds) => {
-    const { progress, terms, language, quizSeenIds } = get();
+  generateQuiz: (mode = 'definition', scopeIds, size) => {
+    const { progress, terms, language, quizSeenIds, quizSize } = get();
     const tl = language === 'tr' ? 'tr' : 'en';
 
     // Unscoped: IT terms plus terms of packs already loaded into memory, box 2+.
@@ -1024,9 +1035,13 @@ export const useAppStore = create<AppState>((set, get) => ({
         );
     if (knownIds.length < (scopeIds ? MIN_SCOPED_QUIZ_SIZE : QUIZ_SIZE)) return [];
 
+    const requestedSize = size === undefined ? quizSize : Math.floor(size);
+    if (!Number.isFinite(requestedSize) || requestedSize <= 0) return [];
+    const targetSize = Math.min(requestedSize, knownIds.length);
+
     const unseenFirst = knownIds.filter(id => !quizSeenIds.has(id));
-    const pool = unseenFirst.length >= QUIZ_SIZE ? unseenFirst : knownIds;
-    const pickedIds = pickQuizTermIds(pool, progress, QUIZ_SIZE, Date.now(), Math.random);
+    const pool = unseenFirst.length >= targetSize ? unseenFirst : knownIds;
+    const pickedIds = pickQuizTermIds(pool, progress, targetSize, Date.now(), Math.random);
     const selectedTerms = pickedIds
       .map(id => findLoadedTerm(id))
       .filter((t): t is Term => Boolean(t));
