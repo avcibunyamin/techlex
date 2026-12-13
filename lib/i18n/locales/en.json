@@ -437,7 +437,8 @@
     "scopeDisabledNotEnough": "Needs at least {{min}} ready words.",
     "scopeDisabledNoPack": "Choose a word pack first.",
     "sizePickerLabel": "Question count",
-    "sizeOptionA11y": "{{count}} questions"
+    "sizeOptionA11y": "{{count}} questions",
+    "startFailed": "Couldn't start the quiz right now. Please try again."
   },
   "premiumModal": {
     "title": "Premium Feature",

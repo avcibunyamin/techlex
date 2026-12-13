@@ -437,7 +437,8 @@
     "scopeDisabledNotEnough": "En az {{min}} hazır kelime gerekir.",
     "scopeDisabledNoPack": "Önce bir kelime paketi seç.",
     "sizePickerLabel": "Soru sayısı",
-    "sizeOptionA11y": "{{count}} soru"
+    "sizeOptionA11y": "{{count}} soru",
+    "startFailed": "Test şu anda başlatılamadı. Lütfen tekrar dene."
   },
   "premiumModal": {
     "title": "Premium Özellik",

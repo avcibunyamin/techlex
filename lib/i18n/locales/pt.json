@@ -437,7 +437,8 @@
     "scopeDisabledNotEnough": "Precisa de pelo menos {{min}} palavras prontas.",
     "scopeDisabledNoPack": "Escolha um pacote de palavras primeiro.",
     "sizePickerLabel": "Número de perguntas",
-    "sizeOptionA11y": "{{count}} perguntas"
+    "sizeOptionA11y": "{{count}} perguntas",
+    "startFailed": "Não foi possível iniciar o quiz agora. Tente novamente."
   },
   "premiumModal": {
     "title": "Recurso Premium",

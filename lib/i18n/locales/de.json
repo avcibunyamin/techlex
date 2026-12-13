@@ -437,7 +437,8 @@
     "scopeDisabledNotEnough": "Mindestens {{min}} bereite Wörter erforderlich.",
     "scopeDisabledNoPack": "Wähle zuerst ein Wortpaket aus.",
     "sizePickerLabel": "Anzahl der Fragen",
-    "sizeOptionA11y": "{{count}} Fragen"
+    "sizeOptionA11y": "{{count}} Fragen",
+    "startFailed": "Das Quiz konnte gerade nicht gestartet werden. Bitte versuche es erneut."
   },
   "premiumModal": {
     "title": "Premium-Funktion",

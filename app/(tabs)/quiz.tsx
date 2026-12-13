@@ -19,6 +19,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useAppStore, QuizQuestion, QuizMode, MIN_SCOPED_QUIZ_SIZE } from '@/lib/store';
 import { QUIZ_SIZES } from '@/lib/quiz-mode';
 import { buildQuizReview, getQuizResultMessageKey, getQuizScopeKey } from '@/lib/quiz-review';
+import { quizPackIdsToLoad } from '@/lib/quiz-ready';
 import {
   QuickQuizScopeId,
   buildQuickQuizScopeOptions,
@@ -108,6 +109,8 @@ export default function QuizScreen() {
   const [showSkipFeedback, setShowSkipFeedback] = useState(false);
   // Set when speech fails during this quiz; remaining listen questions are shown written.
   const [speechFailed, setSpeechFailed] = useState(false);
+  const [isStartingQuiz, setIsStartingQuiz] = useState(false);
+  const [startError, setStartError] = useState(false);
   const [isStartingMissedStudy, setIsStartingMissedStudy] = useState(false);
   const [selectedQuickScope, setSelectedQuickScope] = useState<QuickQuizScopeId>('all');
   const [focusTick, setFocusTick] = useState(0);
@@ -167,8 +170,11 @@ export default function QuizScreen() {
   const advancingRef = useRef(false);
   const answeredRef = useRef(false);
   const submittedRef = useRef(false);
+  const startingQuizRef = useRef(false);
   const startingMissedStudyRef = useRef(false);
   const mountedRef = useRef(true);
+  const focusedRef = useRef(true);
+  const startQuizRunIdRef = useRef(0);
   const studyMissedRunIdRef = useRef(0);
   const advanceTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -224,11 +230,13 @@ export default function QuizScreen() {
       advanceTimer.current = undefined;
     }
     studyMissedRunIdRef.current += 1;
+    startQuizRunIdRef.current += 1;
     stopSpeech();
     advancingRef.current = false;
     answeredRef.current = false;
     submittedRef.current = false;
     setQuizState('idle');
+    setStartError(false);
     setAnswered(false);
     setLastCorrect(null);
     setSelectedOption(null);
@@ -261,6 +269,8 @@ export default function QuizScreen() {
     }
     lastScopeRef.current = quizScope;
     lastScopeKeyRef.current = scopeKey;
+    startQuizRunIdRef.current += 1;
+    setStartError(false);
     if (quizState === 'results') {
       resetToIdle();
     }
@@ -303,6 +313,7 @@ export default function QuizScreen() {
     setShowSkipFeedback(false);
     setSpeechFailed(false);
     setResults(new Array(qs.length).fill(null));
+    setStartError(false);
     setQuizState('active');
     borderGlow.value = 0;
     shakeX.value = 0;
@@ -347,6 +358,9 @@ export default function QuizScreen() {
     () => resolveSelectedQuickScope(quickScopeOptions, selectedQuickScope),
     [quickScopeOptions, selectedQuickScope]
   );
+  useEffect(() => {
+    setStartError(false);
+  }, [activeQuickScopeId, scopeKey]);
   const activeQuickScopeOption = useMemo(
     () => quickScopeOptions.find((o) => o.id === activeQuickScopeId) ?? quickScopeOptions[0],
     [quickScopeOptions, activeQuickScopeId]
@@ -356,9 +370,60 @@ export default function QuizScreen() {
     [quickScopeOptions]
   );
 
-  const startQuiz = useCallback(() => {
+  const launchQuiz = useCallback(async (
+    candidateIds: readonly string[],
+    overrideScope?: { ids: string[]; label: string },
+    overrideSize?: number,
+  ) => {
+    if (startingQuizRef.current) return;
+    setStartError(false);
+
+    const packIdsToLoad = quizPackIdsToLoad(
+      candidateIds,
+      useAppStore.getState().progress,
+      {
+        packIdOfTerm,
+        isPackLoaded: (packId) => getPackTerms(packId).length > 0,
+      },
+    );
+
+    if (packIdsToLoad.length === 0) {
+      const started = startQuizWithScope(overrideScope, overrideSize);
+      if (!started) {
+        setStartError(true);
+      }
+      return;
+    }
+
+    const runId = startQuizRunIdRef.current + 1;
+    startQuizRunIdRef.current = runId;
+    startingQuizRef.current = true;
+    setIsStartingQuiz(true);
+    try {
+      await ensurePacks(packIdsToLoad);
+      if (!mountedRef.current || !focusedRef.current || startQuizRunIdRef.current !== runId) {
+        return;
+      }
+      const started = startQuizWithScope(overrideScope, overrideSize);
+      if (!started) {
+        setStartError(true);
+      }
+    } catch {
+      if (mountedRef.current && focusedRef.current && startQuizRunIdRef.current === runId) {
+        setStartError(true);
+      }
+    } finally {
+      startingQuizRef.current = false;
+      if (mountedRef.current) {
+        setIsStartingQuiz(false);
+      }
+    }
+  }, [ensurePacks, getPackTerms, startQuizWithScope]);
+
+  const startQuiz = useCallback(async () => {
+    if (startingQuizRef.current) return;
     if (quizScope) {
-      startQuizWithScope();
+      await launchQuiz(quizScope.ids);
       return;
     }
     if (!activeQuickScopeOption || activeQuickScopeOption.disabled) return;
@@ -368,22 +433,23 @@ export default function QuizScreen() {
     );
     if (nextScope === null) {
       setQuizScope(null);
-      startQuizWithScope();
+      await launchQuiz(Object.keys(useAppStore.getState().progress));
       return;
     }
-    startQuizWithScope(nextScope);
-  }, [quizScope, activeQuickScopeOption, tr, setQuizScope, startQuizWithScope]);
+    await launchQuiz(nextScope.ids, nextScope);
+  }, [quizScope, activeQuickScopeOption, tr, setQuizScope, launchQuiz]);
 
-  const handleRetryMissed = useCallback(() => {
-    if (!canRetryMissed) return;
-    startQuizWithScope(
+  const handleRetryMissed = useCallback(async () => {
+    if (!canRetryMissed || startingQuizRef.current) return;
+    await launchQuiz(
+      review.missedIds,
       {
         ids: review.missedIds,
         label: tr('quiz.missedTitle'),
       },
       review.missedIds.length,
     );
-  }, [canRetryMissed, review.missedIds, tr, startQuizWithScope]);
+  }, [canRetryMissed, review.missedIds, tr, launchQuiz]);
 
   const handleStudyMissed = useCallback(async () => {
     if (startingMissedStudyRef.current) return;
@@ -530,8 +596,13 @@ export default function QuizScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      focusedRef.current = true;
       setFocusTick((n) => n + 1);
-      return () => stopSpeech();
+      return () => {
+        focusedRef.current = false;
+        startQuizRunIdRef.current += 1;
+        stopSpeech();
+      };
     }, [])
   );
 
@@ -705,14 +776,35 @@ export default function QuizScreen() {
         </View>
         <Animated.View style={[styles.startBtnWrap, startBtnStyle]}>
           <Pressable
-            style={[styles.startBtn, { backgroundColor: accent }]}
-            onPressIn={() => { startBtnScale.value = withSpring(0.95, PRESS_SPRING); }}
+            disabled={isStartingQuiz}
+            style={[
+              styles.startBtn,
+              { backgroundColor: accent, flexDirection: rowDir },
+              isStartingQuiz && styles.modeOptionDisabled,
+            ]}
+            onPressIn={() => { if (!isStartingQuiz) startBtnScale.value = withSpring(0.95, PRESS_SPRING); }}
             onPressOut={() => { startBtnScale.value = withSpring(1, PRESS_SPRING); }}
-            onPress={startQuiz}
+            onPress={() => void startQuiz()}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: isStartingQuiz, busy: isStartingQuiz }}
           >
+            {isStartingQuiz && <ActivityIndicator size="small" color="#fff" />}
             <Text style={[typography.headline, { color: '#fff' }]}>{tr('quiz.start')}</Text>
           </Pressable>
         </Animated.View>
+        {startError && (
+          <Text
+            style={[
+              typography.footnote,
+              styles.startErrorText,
+              { color: colors.danger },
+              isArabic && { writingDirection: 'rtl' },
+            ]}
+            accessibilityLiveRegion="polite"
+          >
+            {tr('quiz.startFailed')}
+          </Text>
+        )}
       </>
     );
 
@@ -1007,16 +1099,39 @@ export default function QuizScreen() {
               {canRetryMissed && (
                 <Animated.View style={[styles.retryBtnWrap, retryMissedBtnStyle]}>
                   <Pressable
-                    style={[styles.startBtn, { backgroundColor: accent, flexDirection: rowDir }]}
-                    onPressIn={() => { retryMissedBtnScale.value = withSpring(0.95, PRESS_SPRING); }}
+                    disabled={isStartingQuiz}
+                    style={[
+                      styles.startBtn,
+                      { backgroundColor: accent, flexDirection: rowDir },
+                      isStartingQuiz && styles.modeOptionDisabled,
+                    ]}
+                    onPressIn={() => { if (!isStartingQuiz) retryMissedBtnScale.value = withSpring(0.95, PRESS_SPRING); }}
                     onPressOut={() => { retryMissedBtnScale.value = withSpring(1, PRESS_SPRING); }}
-                    onPress={handleRetryMissed}
+                    onPress={() => void handleRetryMissed()}
                     accessibilityRole="button"
+                    accessibilityState={{ disabled: isStartingQuiz, busy: isStartingQuiz }}
                   >
-                    <RefreshCw size={16} color="#fff" strokeWidth={2} />
+                    {isStartingQuiz ? (
+                      <ActivityIndicator size="small" color="#fff" />
+                    ) : (
+                      <RefreshCw size={16} color="#fff" strokeWidth={2} />
+                    )}
                     <Text style={[typography.headline, { color: '#fff' }, textDirStyle]}>{tr('quiz.retryMissed')}</Text>
                   </Pressable>
                 </Animated.View>
+              )}
+              {startError && (
+                <Text
+                  style={[
+                    typography.footnote,
+                    styles.startErrorText,
+                    { color: colors.danger },
+                    isArabic && { writingDirection: 'rtl' },
+                  ]}
+                  accessibilityLiveRegion="polite"
+                >
+                  {tr('quiz.startFailed')}
+                </Text>
               )}
 
               <Animated.View style={[canRetryMissed ? styles.secondaryRetryBtnWrap : styles.retryBtnWrap, studyMissedBtnStyle]}>
@@ -1532,6 +1647,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.lg,
     borderRadius: radius.lg,
+  },
+  startErrorText: {
+    textAlign: 'center',
+    marginTop: spacing.sm,
   },
   modePicker: {
     width: '100%',

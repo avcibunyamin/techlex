@@ -437,7 +437,8 @@
     "scopeDisabledNotEnough": "Нужно минимум {{min}} готовых слов.",
     "scopeDisabledNoPack": "Сначала выберите пакет слов.",
     "sizePickerLabel": "Количество вопросов",
-    "sizeOptionA11y": "{{count}} вопросов"
+    "sizeOptionA11y": "{{count}} вопросов",
+    "startFailed": "Не удалось запустить тест прямо сейчас. Попробуйте ещё раз."
   },
   "premiumModal": {
     "title": "Премиум-функция",

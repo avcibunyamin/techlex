@@ -437,7 +437,8 @@
     "scopeDisabledNotEnough": "準備完了の単語が{{min}}語以上必要です。",
     "scopeDisabledNoPack": "先に単語パックを選んでください。",
     "sizePickerLabel": "問題数",
-    "sizeOptionA11y": "{{count}}問"
+    "sizeOptionA11y": "{{count}}問",
+    "startFailed": "現在クイズを開始できませんでした。もう一度お試しください。"
   },
   "premiumModal": {
     "title": "Premium機能",

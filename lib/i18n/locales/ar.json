@@ -437,7 +437,8 @@
     "scopeDisabledNotEnough": "يتطلب {{min}} كلمات جاهزة على الأقل.",
     "scopeDisabledNoPack": "اختر حزمة كلمات أولًا.",
     "sizePickerLabel": "عدد الأسئلة",
-    "sizeOptionA11y": "{{count}} سؤال"
+    "sizeOptionA11y": "{{count}} سؤال",
+    "startFailed": "تعذّر بدء الاختبار الآن. يُرجى المحاولة مجددًا."
   },
   "premiumModal": {
     "title": "ميزة بريميوم",
