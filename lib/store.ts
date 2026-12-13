@@ -12,6 +12,7 @@ import { buildReviewQueue, DEFAULT_REVIEW_LIMIT, ReviewQueueResult } from './rev
 import { buildClozeQuestion, buildChoiceOptions, ClozeQuestion, ChoiceOptions } from './cloze-quiz';
 import { normalizeSpeechRate, DEFAULT_SPEECH_RATE, SpeechRate } from './speech-logic';
 import { DEFAULT_QUIZ_MODE, DEFAULT_QUIZ_SIZE, normalizeQuizMode, normalizeQuizSize, QuizMode, QuizSize } from './quiz-mode';
+import { balancedTruthFlags, fisherYatesShuffle, pickDefinitionDonor } from './quiz-balance';
 import { DEFAULT_DAILY_GOAL, effectiveTodayCount, resolvePersistedDailyGoal } from './daily-goal';
 import { decrementDailyStat } from './daily-activity';
 import { normalizeBookmarkIds, toggleBookmarkIds } from './bookmarks';
@@ -1059,7 +1060,10 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     const allTermsPool = [...terms, ...Object.values(PACK_TERMS_MAP).flat()];
     const baseSeed = Math.floor(Math.random() * 0x7fffffff);
-    const questions: QuizQuestion[] = selectedTerms.map((term, index) => {
+    const questions: QuizQuestion[] = [];
+    const definitionTerms: Term[] = [];
+
+    selectedTerms.forEach((term, index) => {
       const correctDef = term.translations[tl].definition;
 
       if (mode === 'cloze' || mode === 'listen') {
@@ -1070,42 +1074,56 @@ export const useAppStore = create<AppState>((set, get) => ({
         // No match in the example (or too few distractors): fall back to the definition question below.
         if (mode === 'cloze') {
           const cloze = buildClozeQuestion(term, packTerms, baseSeed + index);
-          if (cloze) return { ...base, cloze };
+          if (cloze) {
+            questions.push({ ...base, cloze });
+            return;
+          }
         } else {
           const listen = buildChoiceOptions(term, packTerms, baseSeed + index);
-          if (listen) return { ...base, listen };
+          if (listen) {
+            questions.push({ ...base, listen });
+            return;
+          }
         }
       }
 
-      const showCorrect = Math.random() < 0.5;
+      definitionTerms.push(term);
+    });
 
-      if (showCorrect) {
-        return {
+    const truthFlags = balancedTruthFlags(definitionTerms.length, Math.random);
+    definitionTerms.forEach((term, index) => {
+      const correctDef = term.translations[tl].definition;
+      if (truthFlags[index]) {
+        questions.push({
           term,
           displayedDefinition: correctDef,
           isCorrect: true,
           correctDefinition: correctDef,
-        };
+        });
+        return;
       }
 
-      let candidates = allTermsPool.filter(t =>
-        t.id !== term.id && t.tags.some(tag => term.tags.includes(tag))
-      );
-      if (candidates.length === 0) {
-        candidates = allTermsPool.filter(t => t.id !== term.id);
+      const donor = pickDefinitionDonor(term, allTermsPool, tl, Math.random);
+      if (!donor) {
+        questions.push({
+          term,
+          displayedDefinition: correctDef,
+          isCorrect: true,
+          correctDefinition: correctDef,
+        });
+        return;
       }
-      const donor = candidates[Math.floor(Math.random() * candidates.length)];
 
-      return {
+      questions.push({
         term,
         displayedDefinition: donor.translations[tl].definition,
         isCorrect: false,
         sourceTerm: donor,
         correctDefinition: correctDef,
-      };
+      });
     });
 
-    return questions.sort(() => Math.random() - 0.5);
+    return fisherYatesShuffle(questions, Math.random);
   },
 
   submitQuizResults: (correctCount, totalCount) => {
