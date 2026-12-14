@@ -71,8 +71,9 @@ export default function LearnScreen() {
     [activePack, progress, packsLoaded]
   );
 
+  // Recomputed on focus too so newly due cards enter counters and the next dealt deck.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const normalTerms = useMemo(() => getTermsForReview(), [selectedTags, progress]);
+  const normalTerms = useMemo(() => getTermsForReview(), [selectedTags, progress, focusTick]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const reviewOnlyTerms = useMemo(() => getReviewNeededTerms(), [reviewMode, progress, packsLoaded, focusTick]);
   const isPremium = hasActivePremium();

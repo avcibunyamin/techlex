@@ -17,6 +17,7 @@ import { DEFAULT_DAILY_GOAL, effectiveTodayCount, resolvePersistedDailyGoal } fr
 import { decrementDailyStat } from './daily-activity';
 import { normalizeBookmarkIds, toggleBookmarkIds } from './bookmarks';
 import { resolveEnergyAfterRefund } from './swipe-energy';
+import { compareReviewTerms } from './review-order';
 import type { ShareSummaryInput } from './share-summary';
 
 import cybersecurityTerms from '@/data/terms/cybersecurity.json';
@@ -709,14 +710,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       if (!p) return true;
       return now >= p.nextReview;
     });
-    due.sort((a, b) => {
-      const pa = progress[a.id];
-      const pb = progress[b.id];
-      if (!pa) return -1;
-      if (!pb) return 1;
-      if (pa.box !== pb.box) return pa.box - pb.box;
-      return pa.nextReview - pb.nextReview;
-    });
+    due.sort((a, b) => compareReviewTerms(progress[a.id], progress[b.id]));
     return due;
   },
 
