@@ -16,6 +16,7 @@ import { balancedTruthFlags, fisherYatesShuffle, pickDefinitionDonor } from './q
 import { DEFAULT_DAILY_GOAL, effectiveTodayCount, resolvePersistedDailyGoal } from './daily-goal';
 import { decrementDailyStat } from './daily-activity';
 import { normalizeBookmarkIds, toggleBookmarkIds } from './bookmarks';
+import { resolveEnergyAfterRefund } from './swipe-energy';
 import type { ShareSummaryInput } from './share-summary';
 
 import cybersecurityTerms from '@/data/terms/cybersecurity.json';
@@ -197,6 +198,7 @@ interface AppState {
   swipeRight: (termId: string) => void;
   swipeLeft: (termId: string) => void;
   consumeEnergy: () => boolean;
+  refundEnergy: () => void;
   refillEnergy: () => void;
   flushSwipeQueue: () => Promise<void>;
   syncToCloud: (userId: string) => Promise<void>;
@@ -217,7 +219,7 @@ interface AppState {
   hasActivePremium: () => boolean;
   setCancelAtPeriodEnd: (cancel: boolean, periodEnd?: number) => void;
   checkAndAwardBadges: () => string[];
-  undoSwipe: (termId: string, direction: 'right' | 'left', previousProgress: UserProgress | null, wasReview: boolean) => void;
+  undoSwipe: (termId: string, direction: 'right' | 'left', previousProgress: UserProgress | null, energySpent: boolean) => void;
   getReviewNeededTerms: () => Term[];
   getKnownTermCount: () => number;
   getShareSummaryInput: () => ShareSummaryInput;
@@ -571,6 +573,17 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ energyLevel: s.energyLevel - 1 });
     get().scheduleSave();
     return true;
+  },
+
+  refundEnergy: () => {
+    const s = get();
+    const nextEnergy = resolveEnergyAfterRefund(s.energyLevel, MAX_ENERGY, {
+      energySpent: true,
+      isPremium: get().hasActivePremium(),
+    });
+    if (nextEnergy === s.energyLevel) return;
+    set({ energyLevel: nextEnergy });
+    get().scheduleSave();
   },
 
   refillEnergy: () => {
@@ -944,7 +957,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     get().saveData();
   },
 
-  undoSwipe: (termId, direction, previousProgress, wasReview) => {
+  undoSwipe: (termId, direction, previousProgress, energySpent) => {
     const s = get();
     const newProgress = { ...s.progress };
     if (previousProgress) {
@@ -954,10 +967,10 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
 
     const today = getTodayString();
-    let newEnergy = s.energyLevel;
-    if (!wasReview && !get().hasActivePremium()) {
-      newEnergy = Math.min(s.energyLevel + 1, MAX_ENERGY);
-    }
+    const newEnergy = resolveEnergyAfterRefund(s.energyLevel, MAX_ENERGY, {
+      energySpent,
+      isPremium: get().hasActivePremium(),
+    });
 
     let nextDailyStats = decrementDailyStat(s.dailyStats, today, 'swipes', 1);
     if (!previousProgress) {

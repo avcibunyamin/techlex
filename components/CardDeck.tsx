@@ -23,6 +23,7 @@ import { mapDeckKey } from '@/lib/shortcuts';
 import { useWebKeyboard } from '@/lib/useWebKeyboard';
 import { stop as stopSpeech } from '@/lib/speech';
 import { SessionSwipe, summarizeSession } from '@/lib/session-summary';
+import { shouldSpendSwipeEnergy, shouldRefundCancelledSwipe } from '@/lib/swipe-energy';
 import { XP_PER_SWIPE } from '@/constants/badges';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { colors, spacing, radius, typography } from '@/constants/theme';
@@ -37,6 +38,7 @@ interface SwipeHistoryEntry {
   direction: 'right' | 'left';
   previousProgress: UserProgress | null;
   wasReview: boolean;
+  energySpent: boolean;
 }
 
 interface CardDeckProps {
@@ -57,14 +59,14 @@ export default function CardDeck({
   const { colors: t, accent } = useTheme();
   const { t: tr } = useTranslation();
   const [currentIndex, setCurrentIndex] = useState(0);
-  const { swipeRight, swipeLeft, consumeEnergy, energyLevel, hasActivePremium, flushSwipeQueue, progress, undoSwipe, setQuizScope } = useAppStore();
+  const { swipeRight, swipeLeft, consumeEnergy, refundEnergy, energyLevel, hasActivePremium, flushSwipeQueue, progress, undoSwipe, setQuizScope } = useAppStore();
   const router = useRouter();
 
   const [showPaywall, setShowPaywall] = useState(false);
   const [paywallVariant, setPaywallVariant] = useState<'energy' | 'premium'>('energy');
   const [paywallSource, setPaywallSource] = useState<'energy' | 'relatedTerms' | 'quizHint'>('energy');
   const [toast, setToast] = useState<string | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const cardRef = useRef<SwipeCardRef>(null);
 
   const [reviewQueue, setReviewQueue] = useState<Term[]>([]);
@@ -102,14 +104,28 @@ export default function CardDeck({
 
   const animatingRef = useRef(false);
   const swipeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingEnergySpentRef = useRef(false);
 
   const cancelPendingSwipe = useCallback(() => {
+    const hadPendingTimer = swipeTimerRef.current !== null;
     if (swipeTimerRef.current !== null) {
       clearTimeout(swipeTimerRef.current);
       swipeTimerRef.current = null;
     }
+    const pendingEnergySpent = pendingEnergySpentRef.current;
+    pendingEnergySpentRef.current = false;
     animatingRef.current = false;
-  }, []);
+
+    if (
+      shouldRefundCancelledSwipe({
+        hadPendingTimer,
+        pendingEnergySpent,
+        isPremium: hasActivePremium(),
+      })
+    ) {
+      refundEnergy();
+    }
+  }, [hasActivePremium, refundEnergy]);
 
   // Reset when parent terms change
   useEffect(() => {
@@ -139,10 +155,14 @@ export default function CardDeck({
   useEffect(() => {
     return () => {
       cancelPendingSwipe();
+      if (toastTimer.current !== undefined) {
+        clearTimeout(toastTimer.current);
+        toastTimer.current = undefined;
+      }
       flushSwipeQueue();
       stopSpeech();
     };
-  }, [cancelPendingSwipe]);
+  }, [cancelPendingSwipe, flushSwipeQueue]);
 
   // Pronunciation belongs to one card: stop it when the card changes or the screen loses focus.
   useEffect(() => {
@@ -163,14 +183,20 @@ export default function CardDeck({
     if (currentIndex >= deckTerms.length) return;
     const term = deckTerms[currentIndex];
     const isReview = isReviewCard(term.id);
+    const energySpent = shouldSpendSwipeEnergy({
+      isSeenInSession: isReview,
+      isReviewMode,
+      isPracticeMode,
+      isPremium: hasActivePremium(),
+    });
 
-    if (!isReview && !isReviewMode && !isPracticeMode) {
+    if (energySpent) {
       const ok = consumeEnergy();
       if (!ok) { setShowPaywall(true); return; }
     }
 
     const prev = progress[term.id] ? { ...progress[term.id] } : null;
-    setSwipeHistory({ termId: term.id, direction: 'right', previousProgress: prev, wasReview: isReview });
+    setSwipeHistory({ termId: term.id, direction: 'right', previousProgress: prev, wasReview: isReview, energySpent });
 
     if (!isPracticeMode) {
       swipeRight(term.id);
@@ -178,20 +204,26 @@ export default function CardDeck({
     setSeenTermIds(prev => new Set(prev).add(term.id));
     setSessionLog(prev => [...prev, { termId: term.id, direction: 'right' }]);
     setCurrentIndex((i) => i + 1);
-  }, [currentIndex, deckTerms, swipeRight, consumeEnergy, isReviewCard, isReviewMode, isPracticeMode, progress]);
+  }, [currentIndex, deckTerms, swipeRight, consumeEnergy, hasActivePremium, isReviewCard, isReviewMode, isPracticeMode, progress]);
 
   const handleSwipeLeft = useCallback(() => {
     if (currentIndex >= deckTerms.length) return;
     const term = deckTerms[currentIndex];
     const isReview = isReviewCard(term.id);
+    const energySpent = shouldSpendSwipeEnergy({
+      isSeenInSession: isReview,
+      isReviewMode,
+      isPracticeMode,
+      isPremium: hasActivePremium(),
+    });
 
-    if (!isReview && !isReviewMode && !isPracticeMode) {
+    if (energySpent) {
       const ok = consumeEnergy();
       if (!ok) { setShowPaywall(true); return; }
     }
 
     const prev = progress[term.id] ? { ...progress[term.id] } : null;
-    setSwipeHistory({ termId: term.id, direction: 'left', previousProgress: prev, wasReview: isReview });
+    setSwipeHistory({ termId: term.id, direction: 'left', previousProgress: prev, wasReview: isReview, energySpent });
 
     if (!isPracticeMode) {
       swipeLeft(term.id);
@@ -200,7 +232,7 @@ export default function CardDeck({
     setSessionLog(prev => [...prev, { termId: term.id, direction: 'left' }]);
     setReviewQueue((prev) => [...prev, term]);
     setCurrentIndex((i) => i + 1);
-  }, [currentIndex, deckTerms, swipeLeft, consumeEnergy, isReviewCard, isReviewMode, isPracticeMode, progress]);
+  }, [currentIndex, deckTerms, swipeLeft, consumeEnergy, hasActivePremium, isReviewCard, isReviewMode, isPracticeMode, progress]);
 
   const handleSwipeBlocked = useCallback(() => {
     setShowPaywall(true);
@@ -210,18 +242,23 @@ export default function CardDeck({
     if (currentIndex >= deckTerms.length || animatingRef.current) return;
     const term = deckTerms[currentIndex];
     const isReview = isReviewCard(term.id);
+    const energySpent = shouldSpendSwipeEnergy({
+      isSeenInSession: isReview,
+      isReviewMode,
+      isPracticeMode,
+      isPremium: hasActivePremium(),
+    });
 
-    if (!isReview && !isReviewMode && !isPracticeMode) {
+    if (energySpent) {
       const ok = consumeEnergy();
       if (!ok) { setShowPaywall(true); return; }
     }
 
     animatingRef.current = true;
+    pendingEnergySpentRef.current = energySpent;
     cardRef.current?.triggerSwipe(direction);
 
     const prev = progress[term.id] ? { ...progress[term.id] } : null;
-    setSwipeHistory({ termId: term.id, direction, previousProgress: prev, wasReview: isReview });
-
     const delay = direction === 'right' ? 250 : 340;
 
     if (swipeTimerRef.current !== null) {
@@ -231,6 +268,8 @@ export default function CardDeck({
 
     swipeTimerRef.current = setTimeout(() => {
       swipeTimerRef.current = null;
+      pendingEnergySpentRef.current = false;
+      setSwipeHistory({ termId: term.id, direction, previousProgress: prev, wasReview: isReview, energySpent });
       if (direction === 'right') {
         haptic.success();
         if (!isPracticeMode) {
@@ -248,7 +287,7 @@ export default function CardDeck({
       setCurrentIndex((i) => i + 1);
       animatingRef.current = false;
     }, delay);
-  }, [currentIndex, deckTerms, consumeEnergy, swipeRight, swipeLeft, isReviewCard, isReviewMode, isPracticeMode, progress]);
+  }, [currentIndex, deckTerms, consumeEnergy, hasActivePremium, swipeRight, swipeLeft, isReviewCard, isReviewMode, isPracticeMode, progress]);
 
   const handleUndo = useCallback(() => {
     if (!swipeHistory || currentIndex <= 0 || animatingRef.current) return;
@@ -256,7 +295,7 @@ export default function CardDeck({
 
     const entry = swipeHistory;
     if (!isPracticeMode) {
-      undoSwipe(entry.termId, entry.direction, entry.previousProgress, entry.wasReview);
+      undoSwipe(entry.termId, entry.direction, entry.previousProgress, entry.energySpent);
     }
 
     setCurrentIndex((i) => i - 1);
@@ -490,7 +529,7 @@ export default function CardDeck({
               onSwipeRight={i === 0 ? handleSwipeRight : () => {}}
               onSwipeLeft={i === 0 ? handleSwipeLeft : () => {}}
               onSwipeBlocked={i === 0 ? handleSwipeBlocked : undefined}
-              canSwipe={i === 0 ? (hasEnergy || isReviewCard(term.id) || isReviewMode || isPracticeMode) : false}
+              canSwipe={i === 0 ? (hasEnergy || !shouldSpendSwipeEnergy({ isSeenInSession: isReviewCard(term.id), isReviewMode, isPracticeMode, isPremium })) : false}
               stackIndex={i}
               dragX={i === 0 ? dragX : undefined}
               dragY={i === 0 ? dragY : undefined}
