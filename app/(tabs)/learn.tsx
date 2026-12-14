@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect, useState, useCallback } from 'react';
+import React, { useMemo, useEffect, useState, useCallback, useRef } from 'react';
 import { StyleSheet, View, Text, Pressable, TouchableOpacity, I18nManager } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { X, RotateCcw, BookOpen, Zap, Infinity, Flame, ChevronRight } from 'lucide-react-native';
@@ -6,6 +6,13 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/lib/store';
 import { LearnPhase, resolveLearnFocusPhase } from '@/lib/learn-phase';
+import {
+  LearnDeckMode,
+  buildLearnDeckKey,
+  getStudyDeckId,
+  resolveLearnDeckMode,
+  shouldRefreshLearnDeck,
+} from '@/lib/learn-deck';
 import { dailyGoalProgress, effectiveTodayCount } from '@/lib/daily-goal';
 import { getLocalDateString } from '@/lib/date-utils';
 import { useTheme } from '@/lib/useTheme';
@@ -26,6 +33,8 @@ export default function LearnScreen() {
   const [dailyTerms, setDailyTerms] = useState<Term[]>([]);
   const [dailyTotal, setDailyTotal] = useState(0);
   const [focusTick, setFocusTick] = useState(0);
+  const [restartCount, setRestartCount] = useState(0);
+  const hasFocusedOnceRef = useRef(false);
 
   const isArabic = language === 'ar';
   const shouldMirror = isArabic && !I18nManager.isRTL;
@@ -66,9 +75,48 @@ export default function LearnScreen() {
   const normalTerms = useMemo(() => getTermsForReview(), [selectedTags, progress]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const reviewOnlyTerms = useMemo(() => getReviewNeededTerms(), [reviewMode, progress, packsLoaded, focusTick]);
-  const terms = studyDeck ? studyDeck.terms : (reviewMode ? reviewOnlyTerms : normalTerms);
   const isPremium = hasActivePremium();
   const reviewCount = reviewOnlyTerms.length;
+
+  const deckMode = resolveLearnDeckMode({
+    hasStudyDeck: Boolean(studyDeck),
+    reviewMode,
+  });
+  const studyDeckId = useMemo(() => getStudyDeckId(studyDeck), [studyDeck]);
+  const deckKey = useMemo(
+    () =>
+      buildLearnDeckKey({
+        mode: deckMode,
+        selectedTags,
+        studyDeckId,
+        restartCount,
+      }),
+    [deckMode, selectedTags, studyDeckId, restartCount]
+  );
+
+  const snapshotLearnDeck = (mode: LearnDeckMode): Term[] => {
+    const state = useAppStore.getState();
+    if (mode === 'study') {
+      return state.studyDeck ? [...state.studyDeck.terms] : [];
+    }
+    return mode === 'review'
+      ? [...state.getReviewNeededTerms()]
+      : [...state.getTermsForReview()];
+  };
+
+  const [deckSnapshot, setDeckSnapshot] = useState<{ key: string; terms: Term[] }>(() => ({
+    key: deckKey,
+    terms: snapshotLearnDeck(deckMode),
+  }));
+
+  if (shouldRefreshLearnDeck(deckSnapshot.key, deckKey)) {
+    setDeckSnapshot({
+      key: deckKey,
+      terms: snapshotLearnDeck(deckMode),
+    });
+  }
+
+  const deckTerms = deckSnapshot.terms;
 
   const selectedCategoryText = useMemo(() => {
     if (selectedTags.length === 0) return '';
@@ -97,12 +145,15 @@ export default function LearnScreen() {
     useCallback(() => {
       setFocusTick((n) => n + 1);
       const { studyDeck: activeStudyDeck, reviewMode: activeReviewMode } = useAppStore.getState();
-      setPhase(
-        resolveLearnFocusPhase({
-          hasStudyDeck: Boolean(activeStudyDeck),
-          reviewMode: activeReviewMode,
-        })
-      );
+      const nextPhase = resolveLearnFocusPhase({
+        hasStudyDeck: Boolean(activeStudyDeck),
+        reviewMode: activeReviewMode,
+      });
+      setPhase(nextPhase);
+      if (nextPhase === 'deck' && hasFocusedOnceRef.current) {
+        setRestartCount((n) => n + 1);
+      }
+      hasFocusedOnceRef.current = true;
       return () => {
         setReviewMode(false);
         setStudyDeck(null);
@@ -129,6 +180,10 @@ export default function LearnScreen() {
     }
   };
 
+  const handleRestartDeck = useCallback(() => {
+    setRestartCount((n) => n + 1);
+  }, []);
+
   if (phase === 'daily') {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: t.bg }]} edges={['top']}>
@@ -149,12 +204,14 @@ export default function LearnScreen() {
   const handleChooseReview = () => {
     setStudyDeck(null);
     setReviewMode(true);
+    setRestartCount((n) => n + 1);
     setPhase('deck');
   };
 
   const handleChooseNew = () => {
     setStudyDeck(null);
     setReviewMode(false);
+    setRestartCount((n) => n + 1);
     setPhase('deck');
   };
 
@@ -380,7 +437,7 @@ export default function LearnScreen() {
             <Pressable
               onPress={() => {
                 if (reviewMode) {
-                  setReviewMode(false);
+                  handleChooseNew();
                 } else {
                   handleChooseReview();
                 }
@@ -425,7 +482,13 @@ export default function LearnScreen() {
         />
       </View>
 
-      <CardDeck terms={terms} language={language} isReviewMode={!studyDeck && reviewMode} />
+      <CardDeck
+        key={deckKey}
+        terms={deckTerms}
+        language={language}
+        isReviewMode={deckMode === 'review'}
+        onRestart={handleRestartDeck}
+      />
     </SafeAreaView>
   );
 }
