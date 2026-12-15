@@ -177,4 +177,172 @@ assertArrayEqual(
   'mutating returned array does not affect subsequent calls'
 );
 
+// 7. minBox option: default skips box 1 while minBox: 1 includes box 1 and still excludes unseen/invalid
+assertArrayEqual(
+  quizPackIdsToLoad(
+    ['ngsl-0001', 'ngsl-1001'],
+    {
+      'ngsl-0001': { box: 1 },
+      'ngsl-1001': { box: 2 },
+    },
+    makeDeps([])
+  ),
+  ['ngsl-2'],
+  'default minBox skips box 1 and keeps box 2'
+);
+
+assertArrayEqual(
+  quizPackIdsToLoad(
+    ['ngsl-0001', 'ngsl-1001'],
+    {
+      'ngsl-0001': { box: 1 },
+      'ngsl-1001': { box: 2 },
+    },
+    makeDeps([]),
+    { minBox: 1 }
+  ),
+  ['ngsl-1', 'ngsl-2'],
+  'minBox 1 includes box 1 pack alongside box 2'
+);
+
+assertArrayEqual(
+  quizPackIdsToLoad(
+    ['ngsl-0001', 'missing-progress'],
+    {
+      'ngsl-0001': { box: 2 },
+    },
+    makeDeps([])
+  ),
+  ['ngsl-1'],
+  'unseen term is excluded under default minBox'
+);
+
+assertArrayEqual(
+  quizPackIdsToLoad(
+    ['ngsl-0001', 'ngsl-1001', 'missing-progress'],
+    {
+      'ngsl-0001': { box: 1 },
+    },
+    makeDeps([]),
+    { minBox: 1 }
+  ),
+  ['ngsl-1'],
+  'unseen term is excluded even with minBox 1'
+);
+
+assertArrayEqual(
+  quizPackIdsToLoad(
+    ['ngsl-0001', 'nawl-0001'],
+    {
+      'ngsl-0001': { box: 1 },
+      'nawl-0001': { box: 1 },
+    },
+    makeDeps(['ngsl-1']),
+    { minBox: 1 }
+  ),
+  ['nawl-1'],
+  'already loaded pack is skipped even with minBox 1'
+);
+
+assertArrayEqual(
+  quizPackIdsToLoad(
+    ['ngsl-0001', 'ngsl-1001', 'nawl-0001', 'bsl-0001', 'tsl-0001', 'ngsl-0002'],
+    {
+      'ngsl-0001': { box: Number.NaN },
+      'ngsl-1001': { box: 0 },
+      'nawl-0001': { box: -1 },
+      'bsl-0001': { box: Number.POSITIVE_INFINITY },
+      'tsl-0001': { box: Number.NEGATIVE_INFINITY },
+      'ngsl-0002': { box: '1' as unknown as number },
+    },
+    makeDeps([]),
+    { minBox: 1 }
+  ),
+  [],
+  'invalid entry boxes are skipped even with minBox 1'
+);
+
+// 8. Invalid minBox options fall back safely to default 2
+assertArrayEqual(
+  quizPackIdsToLoad(
+    ['ngsl-0001', 'ngsl-1001', 'nawl-0001', 'bsl-0001'],
+    {
+      'ngsl-0001': { box: 0 },
+      'ngsl-1001': { box: -1 },
+      'nawl-0001': { box: 1 },
+      'bsl-0001': { box: 2 },
+    },
+    makeDeps([]),
+    { minBox: Number.NaN }
+  ),
+  ['bsl-1'],
+  'NaN minBox falls back to default 2'
+);
+
+assertArrayEqual(
+  quizPackIdsToLoad(
+    ['ngsl-0001', 'ngsl-1001', 'nawl-0001', 'bsl-0001'],
+    {
+      'ngsl-0001': { box: 0 },
+      'ngsl-1001': { box: -1 },
+      'nawl-0001': { box: 1 },
+      'bsl-0001': { box: 2 },
+    },
+    makeDeps([]),
+    { minBox: 0 }
+  ),
+  ['bsl-1'],
+  'zero minBox falls back to default 2'
+);
+
+assertArrayEqual(
+  quizPackIdsToLoad(
+    ['ngsl-0001', 'ngsl-1001', 'nawl-0001', 'bsl-0001'],
+    {
+      'ngsl-0001': { box: 0 },
+      'ngsl-1001': { box: -1 },
+      'nawl-0001': { box: 1 },
+      'bsl-0001': { box: 2 },
+    },
+    makeDeps([]),
+    { minBox: -1 }
+  ),
+  ['bsl-1'],
+  'negative minBox falls back to default 2'
+);
+
+// 9. Sorted and deduplicated output with minBox: 1 and frozen options
+assertArrayEqual(
+  quizPackIdsToLoad(
+    ['tsl-0001', 'ngsl-0002', 'ngsl-0001', 'nawl-0001', 'tsl-0001', 'bsl-0001'],
+    {
+      'tsl-0001': { box: 1 },
+      'ngsl-0002': { box: 1 },
+      'ngsl-0001': { box: 3 },
+      'nawl-0001': { box: 1 },
+      'bsl-0001': { box: 5 },
+    },
+    makeDeps([]),
+    { minBox: 1 }
+  ),
+  ['bsl-1', 'nawl-1', 'ngsl-1', 'tsl-1'],
+  'duplicate and multi-term pack ids with minBox 1 are sorted and deduplicated'
+);
+
+const frozenOptions = Object.freeze({ minBox: 1 });
+assertArrayEqual(
+  quizPackIdsToLoad(
+    frozenIds,
+    Object.freeze({
+      'tsl-0001': Object.freeze({ box: 1 }),
+      'ngsl-0001': Object.freeze({ box: 1 }),
+      'nawl-0001': Object.freeze({ box: 2 }),
+    }),
+    makeDeps([]),
+    frozenOptions
+  ),
+  ['nawl-1', 'ngsl-1', 'tsl-1'],
+  'frozen options with frozen inputs succeed'
+);
+
 console.log(`quiz-ready: ${passed} checks passed`);

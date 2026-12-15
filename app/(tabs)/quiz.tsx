@@ -327,6 +327,21 @@ export default function QuizScreen() {
     void ensurePacks([activePackId]);
   }, [activePackId, ensurePacks, getPackTerms]);
 
+  useEffect(() => {
+    if (!focusedRef.current || bookmarkedIds.length === 0) return;
+    const packIdsToLoad = quizPackIdsToLoad(
+      bookmarkedIds,
+      useAppStore.getState().progress,
+      {
+        packIdOfTerm,
+        isPackLoaded: (packId) => getPackTerms(packId).length > 0,
+      },
+      { minBox: 1 },
+    );
+    if (packIdsToLoad.length === 0) return;
+    void ensurePacks(packIdsToLoad).catch(() => {});
+  }, [focusTick, bookmarkedIds, ensurePacks, getPackTerms]);
+
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const quickScopeOptions = useMemo(
     () =>
@@ -372,8 +387,11 @@ export default function QuizScreen() {
 
   const launchQuiz = useCallback(async (
     candidateIds: readonly string[],
-    overrideScope?: { ids: string[]; label: string },
-    overrideSize?: number,
+    options?: {
+      overrideScope?: { ids: string[]; label: string };
+      overrideSize?: number;
+      minBox?: number;
+    },
   ) => {
     if (startingQuizRef.current) return;
     setStartError(false);
@@ -385,10 +403,11 @@ export default function QuizScreen() {
         packIdOfTerm,
         isPackLoaded: (packId) => getPackTerms(packId).length > 0,
       },
+      options?.minBox === undefined ? undefined : { minBox: options.minBox },
     );
 
     if (packIdsToLoad.length === 0) {
-      const started = startQuizWithScope(overrideScope, overrideSize);
+      const started = startQuizWithScope(options?.overrideScope, options?.overrideSize);
       if (!started) {
         setStartError(true);
       }
@@ -404,7 +423,7 @@ export default function QuizScreen() {
       if (!mountedRef.current || !focusedRef.current || startQuizRunIdRef.current !== runId) {
         return;
       }
-      const started = startQuizWithScope(overrideScope, overrideSize);
+      const started = startQuizWithScope(options?.overrideScope, options?.overrideSize);
       if (!started) {
         setStartError(true);
       }
@@ -423,7 +442,7 @@ export default function QuizScreen() {
   const startQuiz = useCallback(async () => {
     if (startingQuizRef.current) return;
     if (quizScope) {
-      await launchQuiz(quizScope.ids);
+      await launchQuiz(quizScope.ids, { minBox: 1 });
       return;
     }
     if (!activeQuickScopeOption || activeQuickScopeOption.disabled) return;
@@ -436,19 +455,19 @@ export default function QuizScreen() {
       await launchQuiz(Object.keys(useAppStore.getState().progress));
       return;
     }
-    await launchQuiz(nextScope.ids, nextScope);
+    await launchQuiz(nextScope.ids, { overrideScope: nextScope, minBox: 1 });
   }, [quizScope, activeQuickScopeOption, tr, setQuizScope, launchQuiz]);
 
   const handleRetryMissed = useCallback(async () => {
     if (!canRetryMissed || startingQuizRef.current) return;
-    await launchQuiz(
-      review.missedIds,
-      {
+    await launchQuiz(review.missedIds, {
+      overrideScope: {
         ids: review.missedIds,
         label: tr('quiz.missedTitle'),
       },
-      review.missedIds.length,
-    );
+      overrideSize: review.missedIds.length,
+      minBox: 1,
+    });
   }, [canRetryMissed, review.missedIds, tr, launchQuiz]);
 
   const handleStudyMissed = useCallback(async () => {
