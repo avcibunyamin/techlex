@@ -44,3 +44,13 @@ export function streakAfterLoad(
   if (!lastStudyDate) return currentStreak;
   return getDayDifference(lastStudyDate, today) > 1 ? 0 : currentStreak;
 }
+
+export function resolveStreakRefresh(
+  currentStreak: number,
+  lastActiveDate: string | null,
+  today: string,
+): number | null {
+  if (!Number.isFinite(currentStreak) || currentStreak <= 0) return null;
+  const nextStreak = streakAfterLoad(currentStreak, lastActiveDate, today);
+  return nextStreak === currentStreak ? null : nextStreak;
+}

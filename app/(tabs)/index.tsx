@@ -23,7 +23,7 @@ export default function HomeScreen() {
   const { colors: t, isDark, accent } = useTheme();
   const router = useRouter();
   const { t: tr, i18n } = useTranslation();
-  const { isLoaded, loadData, streak, longestStreak, dailyGoal, todayCount, lastActiveDate, dailyStats, progress, terms, selectedTags, language, energyLevel, hasActivePremium, displayName, getReviewNeededTerms, packs, packsLoaded, activePackId, getDailyReviewQueue, getPackProgress, refillEnergy } = useAppStore();
+  const { isLoaded, loadData, streak, longestStreak, dailyGoal, todayCount, lastActiveDate, dailyStats, progress, terms, selectedTags, language, energyLevel, hasActivePremium, displayName, getReviewNeededTerms, packs, packsLoaded, activePackId, getDailyReviewQueue, getPackProgress, refillEnergy, refreshStreak } = useAppStore();
   const isPremium = hasActivePremium();
   const [focusTick, setFocusTick] = useState(0);
 
@@ -34,8 +34,9 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       refillEnergy();
+      refreshStreak();
       setFocusTick((n) => n + 1);
-    }, [refillEnergy])
+    }, [refillEnergy, refreshStreak])
   );
 
   const progressValues = Object.values(progress);

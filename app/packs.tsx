@@ -29,7 +29,7 @@ import {
   X,
   Zap,
 } from 'lucide-react-native';
-import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
+import { Stack, useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAppStore, MAX_ENERGY, MIN_SCOPED_QUIZ_SIZE } from '@/lib/store';
 import { packIdOfTerm } from '@/data/packs';
@@ -85,6 +85,7 @@ export default function PacksScreen() {
     streak,
     energyLevel,
     hasActivePremium,
+    refillEnergy,
   } = useAppStore();
 
   const [selectedGroup, setSelectedGroup] = useState<GroupFilter>('all');
@@ -115,6 +116,12 @@ export default function PacksScreen() {
       void loadData();
     }
   }, [isLoaded, loadData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      refillEnergy();
+    }, [refillEnergy])
+  );
 
   useEffect(() => {
     return () => {

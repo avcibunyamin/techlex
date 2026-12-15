@@ -6,7 +6,7 @@ import { pushPreferences, pullProgress, pushBatchSwipes } from './sync';
 import { getSupabase, isSupabaseConfigured } from './supabase';
 import { ThemeMode } from './useTheme';
 import { BADGES, BadgeCheckStats, XP_PER_SWIPE, XP_PER_QUIZ, getLeague, getLevel } from '@/constants/badges';
-import { getLocalDateString, streakAfterLoad, streakAfterStudy } from './date-utils';
+import { getLocalDateString, resolveStreakRefresh, streakAfterLoad, streakAfterStudy } from './date-utils';
 import { PACKS, findPackById, packIdOfTerm } from '@/data/packs';
 import { buildReviewQueue, DEFAULT_REVIEW_LIMIT, ReviewQueueResult } from './review-queue';
 import { buildClozeQuestion, buildChoiceOptions, ClozeQuestion, ChoiceOptions } from './cloze-quiz';
@@ -201,6 +201,7 @@ interface AppState {
   consumeEnergy: () => boolean;
   refundEnergy: () => void;
   refillEnergy: () => void;
+  refreshStreak: () => void;
   flushSwipeQueue: () => Promise<void>;
   syncToCloud: (userId: string) => Promise<void>;
   loadFromCloud: (userId: string) => Promise<boolean>;
@@ -604,6 +605,14 @@ export const useAppStore = create<AppState>((set, get) => ({
       });
       get().saveData();
     }
+  },
+
+  refreshStreak: () => {
+    const s = get();
+    const nextStreak = resolveStreakRefresh(s.streak, s.lastActiveDate, getTodayString());
+    if (nextStreak === null) return;
+    set({ streak: nextStreak });
+    get().scheduleSave();
   },
 
   flushSwipeQueue: async () => {

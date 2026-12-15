@@ -180,6 +180,7 @@ function RootLayoutNav() {
       }
       if (state === 'active') {
         store.refillEnergy();
+        store.refreshStreak();
         store.fetchServerTime();
         if (user) {
           store.syncToCloud(user.id).then(() => {
