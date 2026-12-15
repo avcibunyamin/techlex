@@ -16,7 +16,7 @@ import { balancedTruthFlags, fisherYatesShuffle, pickDefinitionDonor } from './q
 import { DEFAULT_DAILY_GOAL, effectiveTodayCount, resolvePersistedDailyGoal } from './daily-goal';
 import { decrementDailyStat } from './daily-activity';
 import { normalizeBookmarkIds, toggleBookmarkIds } from './bookmarks';
-import { resolveEnergyAfterRefund } from './swipe-energy';
+import { resolveEnergyAfterConsume, resolveEnergyAfterRefund, resolveEnergyRefill } from './swipe-energy';
 import { compareReviewTerms } from './review-order';
 import type { ShareSummaryInput } from './share-summary';
 
@@ -324,16 +324,16 @@ export const useAppStore = create<AppState>((set, get) => ({
           streak = streakAfterLoad(streak, data.lastActiveDate, today);
         }
 
+        const now = Date.now();
         let energy = data.energyLevel ?? MAX_ENERGY;
-        const lastRefill = data.lastEnergyRefill ?? Date.now();
+        const lastRefill = data.lastEnergyRefill ?? now;
         const tier = data.subscriptionTier ?? 'free';
         let newLastRefill = lastRefill;
         if (tier === 'free') {
-          const elapsed = Date.now() - lastRefill;
-          const refills = Math.floor(elapsed / ENERGY_REFILL_MS);
-          if (refills > 0) {
-            energy = Math.min(energy + refills, MAX_ENERGY);
-            newLastRefill = Date.now();
+          const refilled = resolveEnergyRefill(energy, lastRefill, now, MAX_ENERGY, ENERGY_REFILL_MS);
+          if (refilled) {
+            energy = refilled.energy;
+            newLastRefill = refilled.lastRefill;
           }
         } else {
           energy = 999;
@@ -571,8 +571,18 @@ export const useAppStore = create<AppState>((set, get) => ({
   consumeEnergy: () => {
     const s = get();
     if (get().hasActivePremium()) return true;
-    if (s.energyLevel <= 0) return false;
-    set({ energyLevel: s.energyLevel - 1 });
+    const next = resolveEnergyAfterConsume(
+      s.energyLevel,
+      s.lastEnergyRefill,
+      get().getServerNow(),
+      MAX_ENERGY
+    );
+    if (!next) return false;
+    set(
+      next.lastRefill !== s.lastEnergyRefill
+        ? { energyLevel: next.energy, lastEnergyRefill: next.lastRefill }
+        : { energyLevel: next.energy }
+    );
     get().scheduleSave();
     return true;
   },
@@ -591,20 +601,24 @@ export const useAppStore = create<AppState>((set, get) => ({
   refillEnergy: () => {
     const s = get();
     if (get().hasActivePremium()) {
-      set({ energyLevel: 999 });
+      if (s.energyLevel !== 999) {
+        set({ energyLevel: 999 });
+      }
       return;
     }
-    const now = get().getServerNow();
-    const elapsed = now - s.lastEnergyRefill;
-    if (elapsed < 0) return;
-    const refills = Math.floor(elapsed / ENERGY_REFILL_MS);
-    if (refills > 0 && s.energyLevel < MAX_ENERGY) {
-      set({
-        energyLevel: Math.min(s.energyLevel + refills, MAX_ENERGY),
-        lastEnergyRefill: now,
-      });
-      get().saveData();
-    }
+    const refilled = resolveEnergyRefill(
+      s.energyLevel,
+      s.lastEnergyRefill,
+      get().getServerNow(),
+      MAX_ENERGY,
+      ENERGY_REFILL_MS
+    );
+    if (!refilled) return;
+    set({
+      energyLevel: refilled.energy,
+      lastEnergyRefill: refilled.lastRefill,
+    });
+    get().saveData();
   },
 
   refreshStreak: () => {

@@ -3,6 +3,8 @@ import {
   shouldRefundSwipeEnergy,
   shouldRefundCancelledSwipe,
   resolveEnergyAfterRefund,
+  resolveEnergyRefill,
+  resolveEnergyAfterConsume,
 } from './swipe-energy';
 
 let passed = 0;
@@ -227,5 +229,128 @@ if (
   throw new Error('frozen input immutability check failed');
 }
 passed += 1;
+
+// 9. Energy refill clock: waiting hours at full energy then single spend
+const MIN_MS = 60 * 1000;
+const REFILL_MS = 5 * MIN_MS;
+const T0 = 1_700_000_000_000;
+const T1 = T0 + 3 * 60 * MIN_MS; // 3 hours idle at 30/30
+
+assertEqual(
+  resolveEnergyRefill(MAX_ENERGY, T0, T1, MAX_ENERGY, REFILL_MS),
+  null,
+  'idle at full energy produces no refill'
+);
+
+const afterFirstSpend = resolveEnergyAfterConsume(MAX_ENERGY, T0, T1, MAX_ENERGY);
+assertEqual(afterFirstSpend?.energy, 29, 'first spend at full drops energy to 29');
+assertEqual(afterFirstSpend?.lastRefill, T1, 'first spend at full starts refill clock at now');
+
+assertEqual(
+  resolveEnergyRefill(afterFirstSpend!.energy, afterFirstSpend!.lastRefill, T1, MAX_ENERGY, REFILL_MS),
+  null,
+  'immediately after first spend does not refill'
+);
+assertEqual(
+  resolveEnergyRefill(
+    afterFirstSpend!.energy,
+    afterFirstSpend!.lastRefill,
+    T1 + 4 * MIN_MS,
+    MAX_ENERGY,
+    REFILL_MS
+  ),
+  null,
+  '4 minutes after first spend does not refill'
+);
+
+const afterSecondSpend = resolveEnergyAfterConsume(
+  afterFirstSpend!.energy,
+  afterFirstSpend!.lastRefill,
+  T1 + 2 * MIN_MS,
+  MAX_ENERGY
+);
+assertEqual(afterSecondSpend?.energy, 28, 'second spend drops energy to 28');
+assertEqual(afterSecondSpend?.lastRefill, T1, 'second spend below max preserves refill anchor');
+
+const refillAfterFive = resolveEnergyRefill(
+  afterSecondSpend!.energy,
+  afterSecondSpend!.lastRefill,
+  T1 + 5 * MIN_MS,
+  MAX_ENERGY,
+  REFILL_MS
+);
+assertEqual(refillAfterFive?.energy, 29, '5 minutes after first spend refills 28 to 29');
+assertEqual(refillAfterFive?.lastRefill, T1 + 5 * MIN_MS, 'refill advances anchor by 5 minutes');
+
+assertEqual(
+  resolveEnergyAfterConsume(0, T1, T1 + MIN_MS, MAX_ENERGY),
+  null,
+  'consuming at zero energy returns null'
+);
+
+// 10. Partial refill preserves remainder (9 minutes -> +1 energy, 4 minutes kept)
+const partialNine = resolveEnergyRefill(25, T0, T0 + 9 * MIN_MS, MAX_ENERGY, REFILL_MS);
+assertEqual(partialNine?.energy, 26, '9 minutes elapsed refills 1 energy (25 -> 26)');
+assertEqual(partialNine?.lastRefill, T0 + 5 * MIN_MS, '9 minutes elapsed preserves 4 remaining minutes');
+
+const partialOneMinLater = resolveEnergyRefill(
+  partialNine!.energy,
+  partialNine!.lastRefill,
+  T0 + 10 * MIN_MS,
+  MAX_ENERGY,
+  REFILL_MS
+);
+assertEqual(partialOneMinLater?.energy, 27, '1 minute later (10m total) refills second energy (26 -> 27)');
+assertEqual(partialOneMinLater?.lastRefill, T0 + 10 * MIN_MS, 'second refill advances anchor to 10m');
+
+const partialFourteen = resolveEnergyRefill(20, T0, T0 + 14 * MIN_MS, MAX_ENERGY, REFILL_MS);
+assertEqual(partialFourteen?.energy, 22, '14 minutes elapsed refills 2 energy (20 -> 22)');
+assertEqual(partialFourteen?.lastRefill, T0 + 10 * MIN_MS, '14 minutes elapsed preserves 4 remaining minutes');
+
+// 11. Reaching max resets lastRefill to now
+const reachMaxNine = resolveEnergyRefill(29, T0, T0 + 9 * MIN_MS, MAX_ENERGY, REFILL_MS);
+assertEqual(reachMaxNine?.energy, 30, '29 -> 30 reaches max after 9 minutes');
+assertEqual(reachMaxNine?.lastRefill, T0 + 9 * MIN_MS, 'reaching max sets lastRefill to now');
+
+const reachMaxOvershoot = resolveEnergyRefill(25, T0, T0 + 60 * MIN_MS, MAX_ENERGY, REFILL_MS);
+assertEqual(reachMaxOvershoot?.energy, 30, 'overshoot clamps energy at max 30');
+assertEqual(reachMaxOvershoot?.lastRefill, T0 + 60 * MIN_MS, 'overshoot reaching max sets lastRefill to now');
+
+// 12. Backward clock, already max, sub-interval, and invalid inputs
+assertEqual(
+  resolveEnergyRefill(20, T0, T0 - MIN_MS, MAX_ENERGY, REFILL_MS),
+  null,
+  'backward clock (now < lastRefill) returns null'
+);
+assertEqual(
+  resolveEnergyRefill(MAX_ENERGY, T0, T0 + 10 * MIN_MS, MAX_ENERGY, REFILL_MS),
+  null,
+  'already at max returns null'
+);
+assertEqual(
+  resolveEnergyRefill(999, T0, T0 + 10 * MIN_MS, MAX_ENERGY, REFILL_MS),
+  null,
+  'above max (premium 999) returns null'
+);
+assertEqual(
+  resolveEnergyRefill(20, T0, T0 + REFILL_MS - 1, MAX_ENERGY, REFILL_MS),
+  null,
+  'sub-interval (4m59.999s) returns null'
+);
+assertEqual(
+  resolveEnergyRefill(20, T0, T0 + REFILL_MS, MAX_ENERGY, 0),
+  null,
+  'zero refillMs returns null'
+);
+assertEqual(
+  resolveEnergyRefill(20, T0, T0 + REFILL_MS, 0, REFILL_MS),
+  null,
+  'zero max returns null'
+);
+assertEqual(
+  resolveEnergyRefill(Number.NaN, T0, T0 + REFILL_MS, MAX_ENERGY, REFILL_MS),
+  null,
+  'NaN energy returns null'
+);
 
 console.log(`swipe-energy: ${passed} checks passed`);
