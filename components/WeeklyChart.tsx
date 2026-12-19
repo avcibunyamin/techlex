@@ -3,45 +3,23 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/lib/useTheme';
-import { useAppStore, DailyStat } from '@/lib/store';
+import { useAppStore } from '@/lib/store';
 import { colors, spacing, typography } from '@/constants/theme';
+import {
+  buildChartStatsMap,
+  ChartPeriod,
+  getChartDateRange,
+  parseLocalDate,
+} from '@/lib/weekly-chart';
+
+export type { ChartPeriod } from '@/lib/weekly-chart';
 
 const BAR_GAP = 8;
 const CHART_HEIGHT = 100;
 
-export type ChartPeriod = 'daily' | 'weekly' | 'monthly';
-
-function getDateRange(period: ChartPeriod): string[] {
-  const days: string[] = [];
-  const now = new Date();
-  const count = period === 'daily' ? 7 : period === 'weekly' ? 4 : 6;
-  if (period === 'daily') {
-    for (let i = count - 1; i >= 0; i--) {
-      const d = new Date(now);
-      d.setDate(d.getDate() - i);
-      days.push(d.toISOString().split('T')[0]);
-    }
-  } else if (period === 'weekly') {
-    const sunday = new Date(now);
-    sunday.setDate(sunday.getDate() - sunday.getDay());
-    for (let i = count - 1; i >= 0; i--) {
-      const d = new Date(sunday);
-      d.setDate(d.getDate() - i * 7);
-      days.push(d.toISOString().split('T')[0]);
-    }
-  } else {
-    for (let i = count - 1; i >= 0; i--) {
-      const d = new Date(now);
-      d.setMonth(d.getMonth() - i);
-      days.push(d.toISOString().split('T')[0].slice(0, 7));
-    }
-  }
-  return days;
-}
-
 function getDayLabel(dateStr: string, lang: string): string {
-  const d = new Date(dateStr + 'T12:00:00');
-  const dayIndex = d.getDay();
+  const d = parseLocalDate(dateStr);
+  const dayIndex = d ? d.getDay() : 0;
   const labels: Record<string, string[]> = {
     tr: ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'],
     en: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
@@ -58,8 +36,8 @@ function getDayLabel(dateStr: string, lang: string): string {
 }
 
 function getWeekLabel(dateStr: string): string {
-  const d = new Date(dateStr + 'T12:00:00');
-  return `${d.getDate()}/${d.getMonth() + 1}`;
+  const d = parseLocalDate(dateStr);
+  return d ? `${d.getDate()}/${d.getMonth() + 1}` : dateStr;
 }
 
 function getMonthLabel(yearMonth: string, lang: string): string {
@@ -81,38 +59,24 @@ function getMonthLabel(yearMonth: string, lang: string): string {
 
 interface Props {
   period?: ChartPeriod;
+  today?: string;
 }
 
-export default function WeeklyChart({ period = 'daily' }: Props) {
+export default function WeeklyChart({ period = 'daily', today }: Props) {
   const { colors: t, accent } = useTheme();
   const { t: tr } = useTranslation();
   const dailyStats = useAppStore(s => s.dailyStats);
   const language = useAppStore(s => s.language);
 
-  const dateRange = useMemo(() => getDateRange(period), [period]);
+  const dateRange = useMemo(
+    () => getChartDateRange(period, today ? parseLocalDate(today) ?? new Date() : new Date()),
+    [period, today]
+  );
 
-  const statsMap = useMemo(() => {
-    const map: Record<string, { swipes: number; quizCorrect: number }> = {};
-    for (const s of dailyStats) {
-      if (period === 'monthly') {
-        const key = s.date.slice(0, 7);
-        if (!map[key]) map[key] = { swipes: 0, quizCorrect: 0 };
-        map[key].swipes += s.swipes;
-        map[key].quizCorrect += s.quizCorrect;
-      } else if (period === 'weekly') {
-        const d = new Date(s.date + 'T12:00:00');
-        const weekStart = new Date(d);
-        weekStart.setDate(d.getDate() - d.getDay());
-        const key = weekStart.toISOString().split('T')[0];
-        if (!map[key]) map[key] = { swipes: 0, quizCorrect: 0 };
-        map[key].swipes += s.swipes;
-        map[key].quizCorrect += s.quizCorrect;
-      } else {
-        map[s.date] = { swipes: s.swipes, quizCorrect: s.quizCorrect };
-      }
-    }
-    return map;
-  }, [dailyStats, period]);
+  const statsMap = useMemo(
+    () => buildChartStatsMap(dailyStats, period),
+    [dailyStats, period]
+  );
 
   const chartData = useMemo(() => {
     return dateRange.map(date => {

@@ -83,6 +83,8 @@ export default function HomeScreen() {
     : getGreeting();
 
   const [chartPeriod, setChartPeriod] = useState<ChartPeriod>('daily');
+  // Evaluated on each render (including focusTick updates on focus) so midnight day rollover refreshes the chart.
+  const today = getLocalDateString();
   // Recomputed on focus too so midnight day rollover updates today's summary.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const todayActivity = useMemo(() => getTodayActivity(dailyStats), [dailyStats, focusTick]);
@@ -343,7 +345,7 @@ export default function HomeScreen() {
             ))}
           </View>
           <View style={[styles.chartCard, { backgroundColor: t.bgElevated, borderColor: t.border }]}>
-            <WeeklyChart period={chartPeriod} />
+            <WeeklyChart period={chartPeriod} today={today} />
           </View>
         </View>
       </ScrollView>
