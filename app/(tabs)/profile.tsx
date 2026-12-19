@@ -55,7 +55,7 @@ export default function ProfileScreen() {
   const {
     streak, longestStreak, language, setLanguage, progress, terms,
     dailyGoal, setDailyGoal, todayCount, lastActiveDate,
-    setThemeMode, speechRate, setSpeechRate, subscriptionTier, energyLevel, refillEnergy,
+    setThemeMode, speechRate, setSpeechRate, subscriptionTier, energyLevel, refillEnergy, refreshStreak,
     totalSwipes, xp, earnedBadges, getLevel, getLeague, hasActivePremium,
     cancelAtPeriodEnd, currentPeriodEnd, setCancelAtPeriodEnd,
     packs, packsLoaded, ensurePacks, getTermById, getPackTerms,
@@ -73,8 +73,9 @@ export default function ProfileScreen() {
   useFocusEffect(
     useCallback(() => {
       refillEnergy();
+      refreshStreak();
       setFocusTick((n) => n + 1);
-    }, [refillEnergy])
+    }, [refillEnergy, refreshStreak])
   );
   // Recomputed on focus too so midnight day rollover resets today's goal count.
   // eslint-disable-next-line react-hooks/exhaustive-deps

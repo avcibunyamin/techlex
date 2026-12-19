@@ -86,8 +86,10 @@ export default function PacksScreen() {
     energyLevel,
     hasActivePremium,
     refillEnergy,
+    refreshStreak,
   } = useAppStore();
 
+  const [focusTick, setFocusTick] = useState(0);
   const [selectedGroup, setSelectedGroup] = useState<GroupFilter>('all');
   const [studyingPackId, setStudyingPackId] = useState<string | null>(null);
   const [studyTerms, setStudyTerms] = useState<Term[]>([]);
@@ -120,7 +122,9 @@ export default function PacksScreen() {
   useFocusEffect(
     useCallback(() => {
       refillEnergy();
-    }, [refillEnergy])
+      refreshStreak();
+      setFocusTick((n) => n + 1);
+    }, [refillEnergy, refreshStreak])
   );
 
   useEffect(() => {
@@ -155,10 +159,11 @@ export default function PacksScreen() {
     () => Object.values(progress).some((p) => Boolean(p && (p.timesSeen ?? 1) > 0)),
     [progress]
   );
+  // Recomputed on focus too, because cards become due as time passes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const allProgress = useMemo(() => getAllPacksProgress(), [packs, progress, packsLoaded]);
+  const allProgress = useMemo(() => getAllPacksProgress(), [packs, progress, packsLoaded, focusTick]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const dailyDue = useMemo(() => getDailyReviewQueue().totalDue, [progress, packsLoaded]);
+  const dailyDue = useMemo(() => getDailyReviewQueue().totalDue, [progress, packsLoaded, focusTick]);
   const lastPack = useMemo(
     () => (hasProgress && activePackId ? packs.find((p) => p.id === activePackId) ?? null : null),
     [hasProgress, packs, activePackId]
@@ -609,7 +614,7 @@ export default function PacksScreen() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const studyingReviewTerms = useMemo(
     () => (studyingPackId ? getPackReviewNeededTerms(studyingPackId) : []),
-    [studyingPackId, progress, packsLoaded]
+    [studyingPackId, progress, packsLoaded, focusTick]
   );
 
   if (dailySession) {

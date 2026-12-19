@@ -25,7 +25,7 @@ export default function LearnScreen() {
   const { colors: t, accent } = useTheme();
   const router = useRouter();
   const { t: tr, i18n } = useTranslation();
-  const { language, getTermsForReview, getReviewNeededTerms, selectedTags, setSelectedTags, todayCount, lastActiveDate, dailyGoal, energyLevel, hasActivePremium, streak, reviewMode, setReviewMode, studyDeck, setStudyDeck, progress, packs, activePackId, getPackProgress, packsLoaded, getDailyReviewQueue, refillEnergy } = useAppStore();
+  const { language, getTermsForReview, getReviewNeededTerms, selectedTags, setSelectedTags, todayCount, lastActiveDate, dailyGoal, energyLevel, hasActivePremium, streak, reviewMode, setReviewMode, studyDeck, setStudyDeck, progress, packs, activePackId, getPackProgress, packsLoaded, getDailyReviewQueue, refillEnergy, refreshStreak } = useAppStore();
 
   const [phase, setPhase] = useState<LearnPhase>(() =>
     resolveLearnFocusPhase({ hasStudyDeck: Boolean(studyDeck), reviewMode })
@@ -145,6 +145,7 @@ export default function LearnScreen() {
   useFocusEffect(
     useCallback(() => {
       refillEnergy();
+      refreshStreak();
       setFocusTick((n) => n + 1);
       const { studyDeck: activeStudyDeck, reviewMode: activeReviewMode } = useAppStore.getState();
       const nextPhase = resolveLearnFocusPhase({
@@ -160,7 +161,7 @@ export default function LearnScreen() {
         setReviewMode(false);
         setStudyDeck(null);
       };
-    }, [refillEnergy, setReviewMode, setStudyDeck])
+    }, [refillEnergy, refreshStreak, setReviewMode, setStudyDeck])
   );
 
   // Snapshot the queue so the deck does not reset after every swipe.
