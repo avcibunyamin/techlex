@@ -18,6 +18,7 @@ import { colors, spacing, radius, typography } from '@/constants/theme';
 import { Term, getTermLanguage } from '@/types';
 import { toLocaleUpper } from '@/lib/text-utils';
 import { findPackById, packIdOfTerm } from '@/data/packs';
+import { resolveTermScreenState, TermLoadOutcome } from '@/lib/term-screen-state';
 import SpeakButton from '@/components/SpeakButton';
 
 const INITIAL_RELATED = 3;
@@ -39,7 +40,8 @@ export default function TermDetail() {
   } = useAppStore();
 
   const [showAllRelated, setShowAllRelated] = useState(false);
-  const [settledTermId, setSettledTermId] = useState<string | null>(null);
+  const [loadOutcome, setLoadOutcome] = useState<TermLoadOutcome | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   const isArabic = language === 'ar';
   const shouldMirror = isArabic && !I18nManager.isRTL;
@@ -54,6 +56,7 @@ export default function TermDetail() {
 
   useEffect(() => {
     setShowAllRelated(false);
+    setLoadOutcome(null);
   }, [termId]);
 
   const targetPackId = useMemo(() => (termId ? packIdOfTerm(termId) : undefined), [termId]);
@@ -65,35 +68,39 @@ export default function TermDetail() {
   );
 
   useEffect(() => {
-    if (!termId) return;
-    const current = getTermById(termId);
-    if (current) {
-      const missingRelatedPacks = Array.from(
-        new Set(
-          current.relatedTerms
-            .filter((rid) => !getTermById(rid))
-            .map((rid) => packIdOfTerm(rid))
-            .filter((pid): pid is string => Boolean(pid))
-        )
-      );
-      if (missingRelatedPacks.length > 0) {
-        void ensurePacks(missingRelatedPacks);
-      }
-      return;
-    }
-    if (!targetPackId) return;
+    if (!termId || !targetPackId) return;
+    if (getTermById(termId)) return;
     let alive = true;
     void ensurePacks([targetPackId])
-      .catch(() => {})
-      .finally(() => {
+      .then((ok) => {
         if (alive) {
-          setSettledTermId(termId);
+          setLoadOutcome({ termId, status: ok ? 'loaded' : 'error' });
+        }
+      })
+      .catch(() => {
+        if (alive) {
+          setLoadOutcome({ termId, status: 'error' });
         }
       });
     return () => {
       alive = false;
     };
-  }, [termId, targetPackId, packsLoaded, getTermById, ensurePacks]);
+  }, [termId, targetPackId, retryCount, getTermById, ensurePacks]);
+
+  useEffect(() => {
+    if (!term) return;
+    const missingRelatedPacks = Array.from(
+      new Set(
+        term.relatedTerms
+          .filter((rid) => !getTermById(rid))
+          .map((rid) => packIdOfTerm(rid))
+          .filter((pid): pid is string => Boolean(pid))
+      )
+    );
+    if (missingRelatedPacks.length > 0) {
+      void ensurePacks(missingRelatedPacks);
+    }
+  }, [term, getTermById, ensurePacks]);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const allRelated = useMemo(
@@ -112,9 +119,19 @@ export default function TermDetail() {
     }
   }, [router]);
 
-  const isLoading = !term && Boolean(targetPackId) && settledTermId !== termId;
+  const handleRetry = useCallback(() => {
+    setLoadOutcome(null);
+    setRetryCount((c) => c + 1);
+  }, []);
 
-  if (isLoading) {
+  const screenState = resolveTermScreenState({
+    termId,
+    hasTerm: Boolean(term),
+    targetPackId,
+    loadOutcome,
+  });
+
+  if (screenState === 'loading') {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: t.bg }]}>
         <View style={[styles.header, rowStyle]}>
@@ -137,7 +154,55 @@ export default function TermDetail() {
     );
   }
 
-  if (!term) {
+  if (screenState === 'error') {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: t.bg }]}>
+        <View style={[styles.header, rowStyle]}>
+          <Pressable
+            onPress={handleClose}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={tr('common.close')}
+          >
+            <X size={20} color={t.textSecondary} strokeWidth={1.5} />
+          </Pressable>
+        </View>
+        <View style={styles.loadingWrap}>
+          <Text
+            style={[
+              typography.headline,
+              { color: t.text, textAlign: 'center' },
+              isArabic && { writingDirection: 'rtl' },
+            ]}
+          >
+            {tr('packs.loadError')}
+          </Text>
+          <Pressable
+            onPress={handleRetry}
+            style={({ pressed }) => [
+              styles.retryBtn,
+              { backgroundColor: t.bgElevated, borderColor: t.border },
+              pressed && { opacity: 0.7 },
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel={tr('quiz.retry')}
+          >
+            <Text
+              style={[
+                typography.subhead,
+                { color: accent, fontWeight: '600' },
+                isArabic && { writingDirection: 'rtl' },
+              ]}
+            >
+              {tr('quiz.retry')}
+            </Text>
+          </Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (screenState === 'notFound' || !term) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: t.bg }]}>
         <View style={[styles.header, rowStyle]}>
@@ -428,6 +493,17 @@ const styles = StyleSheet.create({
   },
   notFoundBtn: {
     marginTop: spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.md,
+    borderWidth: 1,
+  },
+  retryBtn: {
+    marginTop: spacing.md,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.sm,
     borderRadius: radius.md,
