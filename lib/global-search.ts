@@ -87,6 +87,7 @@ export interface LoadSearchPacksResult {
   loadedIds: string[];
   retriedIds: string[];
   failedIds: string[];
+  cancelled: boolean;
 }
 
 export async function loadSearchPacksInBatches(
@@ -107,9 +108,17 @@ export async function loadSearchPacksInBatches(
   const attemptedIds: string[] = [];
   const retriedIds: string[] = [];
   const failedIds: string[] = [];
+  let cancelled = false;
+
+  if (batches.length === 0) {
+    cancelled = Boolean(shouldCancel?.());
+  }
 
   for (const batch of batches) {
-    if (shouldCancel?.()) break;
+    if (shouldCancel?.()) {
+      cancelled = true;
+      break;
+    }
     const pendingBatch = batch.filter(
       (id) => !isPackLoaded(id) && !exhaustedPackIds?.has(id)
     );
@@ -122,9 +131,15 @@ export async function loadSearchPacksInBatches(
     } catch {
       batchOk = false;
     }
+    if (shouldCancel?.()) {
+      cancelled = true;
+      break;
+    }
     onBatchSettled?.();
-
-    if (shouldCancel?.()) break;
+    if (shouldCancel?.()) {
+      cancelled = true;
+      break;
+    }
 
     let failedInBatch = pendingBatch.filter((id) => !isPackLoaded(id));
     if (!batchOk && failedInBatch.length === 0) {
@@ -132,7 +147,6 @@ export async function loadSearchPacksInBatches(
     }
 
     if (failedInBatch.length > 0) {
-      if (shouldCancel?.()) break;
       retriedIds.push(...failedInBatch);
       let retryOk = false;
       try {
@@ -140,7 +154,15 @@ export async function loadSearchPacksInBatches(
       } catch {
         retryOk = false;
       }
+      if (shouldCancel?.()) {
+        cancelled = true;
+        break;
+      }
       onBatchSettled?.();
+      if (shouldCancel?.()) {
+        cancelled = true;
+        break;
+      }
 
       let stillFailed = failedInBatch.filter((id) => !isPackLoaded(id));
       if (!retryOk && stillFailed.length === 0) {
@@ -163,6 +185,7 @@ export async function loadSearchPacksInBatches(
     loadedIds,
     retriedIds,
     failedIds,
+    cancelled,
   };
 }
 

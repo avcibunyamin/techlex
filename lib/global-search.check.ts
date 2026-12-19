@@ -320,6 +320,7 @@ async function runAsyncChecks(): Promise<void> {
     );
     assert(result.loadedIds.join(',') === 'ngsl-2,nawl-1,bsl-1', 'all 3 unloaded packs should load');
     assert(result.retriedIds.length === 0 && result.failedIds.length === 0, 'no retries or failures expected');
+    assert(result.cancelled === false, 'non-cancelled run must return cancelled=false');
     passed += 1;
   }
 
@@ -360,6 +361,7 @@ async function runAsyncChecks(): Promise<void> {
     assert(firstRun.retriedIds.join(',') === 'ngsl-2,bsl-1', `unexpected retriedIds: ${firstRun.retriedIds.join(',')}`);
     assert(firstRun.loadedIds.join(',') === 'ngsl-2,tsl-1', `unexpected loadedIds: ${firstRun.loadedIds.join(',')}`);
     assert(firstRun.failedIds.join(',') === 'bsl-1', `unexpected failedIds: ${firstRun.failedIds.join(',')}`);
+    assert(firstRun.cancelled === false, 'non-cancelled firstRun must return cancelled=false');
     assert(exhausted.has('bsl-1'), 'permanently failed pack must be added to exhaustedPackIds');
 
     // Second run must not retry exhausted 'bsl-1' or already loaded packs
@@ -373,6 +375,195 @@ async function runAsyncChecks(): Promise<void> {
       },
     });
     assert(secondRun.attemptedIds.length === 0, 'second run should attempt 0 packs');
+    assert(secondRun.cancelled === false, 'non-cancelled secondRun must return cancelled=false');
+    passed += 1;
+  }
+
+  // 10. Initial batch fails + cancelled during retry -> exhausted and failedIds stay empty, cancelled=true, follow-up loads them
+  {
+    const loadedPacks = new Set<string>();
+    const exhausted = new Set<string>();
+    const calls: string[][] = [];
+    let cancel = false;
+    let settledCount = 0;
+
+    const result = await loadSearchPacksInBatches({
+      packIds: ['ngsl-1', 'ngsl-2', 'bsl-1'],
+      isPackLoaded: (id) => loadedPacks.has(id),
+      batchSize: 2,
+      exhaustedPackIds: exhausted,
+      shouldCancel: () => cancel,
+      onBatchSettled: () => {
+        settledCount += 1;
+      },
+      ensurePacks: async (ids) => {
+        calls.push([...ids]);
+        if (calls.length === 2) {
+          cancel = true;
+        }
+        return false;
+      },
+    });
+
+    assert(calls.length === 2, `expected 2 calls (initial + retry), got ${calls.length}`);
+    assert(result.cancelled === true, 'expected cancelled=true when cancelled during retry');
+    assert(result.failedIds.length === 0, `expected empty failedIds, got ${result.failedIds.join(',')}`);
+    assert(exhausted.size === 0, `expected empty exhaustedPackIds, got ${[...exhausted].join(',')}`);
+    assert(result.loadedIds.length === 0, `expected empty loadedIds, got ${result.loadedIds.join(',')}`);
+    assert(result.attemptedIds.join(',') === 'ngsl-1,ngsl-2', `unexpected attemptedIds: ${result.attemptedIds.join(',')}`);
+    assert(result.retriedIds.join(',') === 'ngsl-1,ngsl-2', `unexpected retriedIds: ${result.retriedIds.join(',')}`);
+    assert(settledCount === 1, `expected settledCount=1 (only after initial non-cancelled batch), got ${settledCount}`);
+
+    const followUp = await loadSearchPacksInBatches({
+      packIds: ['ngsl-1', 'ngsl-2', 'bsl-1'],
+      isPackLoaded: (id) => loadedPacks.has(id),
+      batchSize: 2,
+      exhaustedPackIds: exhausted,
+      ensurePacks: async (ids) => {
+        for (const id of ids) {
+          loadedPacks.add(id);
+        }
+        return true;
+      },
+    });
+    assert(followUp.cancelled === false, 'follow-up non-cancelled run must return cancelled=false');
+    assert(
+      followUp.loadedIds.join(',') === 'ngsl-1,ngsl-2,bsl-1',
+      `expected all 3 packs loaded on follow-up, got ${followUp.loadedIds.join(',')}`
+    );
+    assert(exhausted.size === 0, 'expected exhaustedPackIds to remain empty after follow-up');
+    passed += 1;
+  }
+
+  // 11. Cancelled after initial attempt (both during failing ensurePacks and inside onBatchSettled after success)
+  {
+    // Subcase A: initial fails and cancels during ensurePacks -> no retry, no settled, cancelled=true
+    const loadedA = new Set<string>();
+    const exhaustedA = new Set<string>();
+    const callsA: string[][] = [];
+    let cancelA = false;
+    let settledA = 0;
+
+    const resA = await loadSearchPacksInBatches({
+      packIds: ['ngsl-1', 'ngsl-2', 'bsl-1'],
+      isPackLoaded: (id) => loadedA.has(id),
+      batchSize: 2,
+      exhaustedPackIds: exhaustedA,
+      shouldCancel: () => cancelA,
+      onBatchSettled: () => {
+        settledA += 1;
+      },
+      ensurePacks: async (ids) => {
+        callsA.push([...ids]);
+        cancelA = true;
+        return false;
+      },
+    });
+
+    assert(callsA.length === 1, `subcase A: expected 1 call (no retry), got ${callsA.length}`);
+    assert(resA.cancelled === true, 'subcase A: expected cancelled=true');
+    assert(resA.retriedIds.length === 0, 'subcase A: expected empty retriedIds');
+    assert(resA.failedIds.length === 0, 'subcase A: expected empty failedIds');
+    assert(exhaustedA.size === 0, 'subcase A: expected empty exhaustedPackIds');
+    assert(settledA === 0, `subcase A: expected settledCount=0, got ${settledA}`);
+
+    // Subcase B: batch 1 succeeds and onBatchSettled cancels before batch 2 -> cancelled=true, batch 1 stays in loadedIds
+    const loadedB = new Set<string>();
+    const callsB: string[][] = [];
+    let cancelB = false;
+
+    const resB = await loadSearchPacksInBatches({
+      packIds: ['ngsl-1', 'ngsl-2', 'bsl-1'],
+      isPackLoaded: (id) => loadedB.has(id),
+      batchSize: 2,
+      shouldCancel: () => cancelB,
+      onBatchSettled: () => {
+        cancelB = true;
+      },
+      ensurePacks: async (ids) => {
+        callsB.push([...ids]);
+        for (const id of ids) {
+          loadedB.add(id);
+        }
+        return true;
+      },
+    });
+
+    assert(callsB.length === 1, `subcase B: expected 1 call (batch 2 skipped), got ${callsB.length}`);
+    assert(resB.cancelled === true, 'subcase B: expected cancelled=true');
+    assert(resB.loadedIds.join(',') === 'ngsl-1,ngsl-2', `subcase B: unexpected loadedIds: ${resB.loadedIds.join(',')}`);
+    assert(resB.failedIds.length === 0, 'subcase B: expected empty failedIds');
+    passed += 1;
+  }
+
+  // 12. Pre-cancelled runs and preserving a prior non-cancelled failure while skipping a cancelled retry
+  {
+    // Subcase A: pre-cancelled with unloaded packs and with empty/all-loaded packs
+    let callsPre = 0;
+    const preUnloaded = await loadSearchPacksInBatches({
+      packIds: ['ngsl-1', 'ngsl-2'],
+      isPackLoaded: () => false,
+      shouldCancel: () => true,
+      ensurePacks: async () => {
+        callsPre += 1;
+        return true;
+      },
+    });
+    assert(callsPre === 0, 'pre-cancelled unloaded run must make 0 ensurePacks calls');
+    assert(preUnloaded.cancelled === true, 'pre-cancelled unloaded run must return cancelled=true');
+    assert(
+      preUnloaded.attemptedIds.length === 0 &&
+        preUnloaded.loadedIds.length === 0 &&
+        preUnloaded.retriedIds.length === 0 &&
+        preUnloaded.failedIds.length === 0,
+      'pre-cancelled unloaded run must return empty arrays'
+    );
+
+    const preEmpty = await loadSearchPacksInBatches({
+      packIds: ['ngsl-1'],
+      isPackLoaded: () => true,
+      shouldCancel: () => true,
+      ensurePacks: async () => {
+        callsPre += 1;
+        return true;
+      },
+    });
+    assert(callsPre === 0, 'pre-cancelled all-loaded run must make 0 ensurePacks calls');
+    assert(preEmpty.cancelled === true, 'pre-cancelled all-loaded run must return cancelled=true');
+    assert(
+      preEmpty.attemptedIds.length === 0 &&
+        preEmpty.loadedIds.length === 0 &&
+        preEmpty.retriedIds.length === 0 &&
+        preEmpty.failedIds.length === 0,
+      'pre-cancelled all-loaded run must return empty arrays'
+    );
+
+    // Subcase B: batch 1 fails both attempts normally; batch 2 fails initial then retry cancels and throws
+    const exhaustedB = new Set<string>();
+    const attemptsB: Record<string, number> = {};
+    let cancelB = false;
+
+    const mixedRes = await loadSearchPacksInBatches({
+      packIds: ['ngsl-1', 'bsl-1'],
+      isPackLoaded: () => false,
+      batchSize: 1,
+      exhaustedPackIds: exhaustedB,
+      shouldCancel: () => cancelB,
+      ensurePacks: async (ids) => {
+        const id = ids[0];
+        attemptsB[id] = (attemptsB[id] ?? 0) + 1;
+        if (id === 'bsl-1' && attemptsB[id] === 2) {
+          cancelB = true;
+          throw new Error('aborted');
+        }
+        return false;
+      },
+    });
+
+    assert(mixedRes.cancelled === true, 'subcase B: expected cancelled=true');
+    assert(mixedRes.failedIds.join(',') === 'ngsl-1', `subcase B: expected only ngsl-1 failed, got ${mixedRes.failedIds.join(',')}`);
+    assert(exhaustedB.has('ngsl-1') === true, 'subcase B: expected prior non-cancelled ngsl-1 to be exhausted');
+    assert(exhaustedB.has('bsl-1') === false, 'subcase B: expected cancelled bsl-1 not to be exhausted');
     passed += 1;
   }
 
