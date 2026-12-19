@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, ScrollView, Pressable, TextInput, FlatList, I18
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Search, X, ChevronRight, ArrowUpRight, Shuffle, Check, BookOpen, Bookmark, BookmarkCheck, Target } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAppStore, MIN_SCOPED_QUIZ_SIZE } from '@/lib/store';
 import { useTheme } from '@/lib/useTheme';
@@ -17,6 +17,7 @@ import {
   SAVED_WORDS_PREVIEW_LIMIT,
   buildSavedWordsView,
   buildStudyDeckPlan,
+  getFailedBookmarkPackIds,
   getUnloadedBookmarkPackIds,
 } from '@/lib/bookmarks';
 import {
@@ -198,6 +199,7 @@ export default function ExploreScreen() {
   const [isLoadingPacks, setIsLoadingPacks] = useState(false);
   const [isStartingSavedStudy, setIsStartingSavedStudy] = useState(false);
   const [showAllSaved, setShowAllSaved] = useState(false);
+  const [focusTick, setFocusTick] = useState(0);
   const exhaustedPackIdsRef = useRef<Set<string>>(new Set());
   const requestedBookmarkPacksRef = useRef<Set<string>>(new Set());
   const startingSavedStudyRef = useRef(false);
@@ -208,6 +210,13 @@ export default function ExploreScreen() {
     mountedRef.current = false;
   }, []);
 
+  useFocusEffect(
+    useCallback(() => {
+      setFocusTick((n) => n + 1);
+    }, [])
+  );
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (bookmarkedIds.length === 0) return;
     const packIdsToLoad = getUnloadedBookmarkPackIds(bookmarkedIds, {
@@ -220,8 +229,19 @@ export default function ExploreScreen() {
     for (const packId of packIdsToLoad) {
       requestedBookmarkPacksRef.current.add(packId);
     }
-    void ensurePacks(packIdsToLoad);
-  }, [bookmarkedIds, packsLoaded, getTermById, getPackTerms, ensurePacks]);
+    const clearFailedPacks = (ok: boolean) => {
+      if (!mountedRef.current) return;
+      const failedIds = getFailedBookmarkPackIds(
+        packIdsToLoad,
+        ok,
+        (packId) => getPackTerms(packId).length > 0
+      );
+      for (const packId of failedIds) {
+        requestedBookmarkPacksRef.current.delete(packId);
+      }
+    };
+    void ensurePacks(packIdsToLoad).then(clearFailedPacks, () => clearFailedPacks(false));
+  }, [bookmarkedIds, focusTick, getTermById, getPackTerms, ensurePacks]);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const savedWordsView = useMemo(

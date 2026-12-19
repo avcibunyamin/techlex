@@ -3,6 +3,7 @@ import {
   SAVED_WORDS_PREVIEW_LIMIT,
   buildSavedWordsView,
   buildStudyDeckPlan,
+  getFailedBookmarkPackIds,
   getUnloadedBookmarkPackIds,
   normalizeBookmarkIds,
   selectBookmarkStudyDeck,
@@ -381,4 +382,105 @@ function assert(condition: boolean, message: string): void {
   );
 }
 
-console.log('bookmarks: 14 checks passed');
+// 15. getFailedBookmarkPackIds returns [] when succeeded=true (without calling isPackLoaded) or packIds is empty.
+{
+  let called = false;
+  const okResult = getFailedBookmarkPackIds(['ngsl-1', 'bsl-1'], true, () => {
+    called = true;
+    return false;
+  });
+  assert(okResult.length === 0, 'succeeded=true should always return an empty array');
+  assert(!called, 'succeeded=true should not invoke isPackLoaded');
+
+  const emptyResult = getFailedBookmarkPackIds([], false, () => false);
+  assert(emptyResult.length === 0, 'empty packIds with succeeded=false should return []');
+}
+
+// 16. getFailedBookmarkPackIds returns only unloaded IDs, trims/deduplicates in order, and does not mutate input.
+{
+  const loadedPacks = new Set<string>(['nawl']);
+  const input = [' nawl ', '', '   ', 'ngsl-1', 'bsl-1', 'ngsl-1', '  bsl-1  '];
+  const snapshot = [...input];
+  const failed = getFailedBookmarkPackIds(input, false, (id) => loadedPacks.has(id));
+  assert(
+    failed.join(',') === 'ngsl-1,bsl-1',
+    'failed IDs should exclude loaded/blank entries and keep deduplicated first-seen order'
+  );
+  assert(
+    input.length === snapshot.length && input.every((v, i) => v === snapshot[i]),
+    'getFailedBookmarkPackIds must not mutate the input array'
+  );
+}
+
+// 17. Retry lifecycle: partial failure clears only unloaded packs so next focus/bookmark pass retries only those.
+{
+  const loadedTerms = new Map<string, { id: string }>();
+  const loadedPacks = new Set<string>();
+  const requestedPacks = new Set<string>();
+  const packIdOf = (id: string): string | undefined => {
+    if (id.startsWith('ngsl-')) return 'ngsl-1';
+    if (id.startsWith('bsl-')) return 'bsl-1';
+    return undefined;
+  };
+  const bookmarks = ['ngsl-0001', 'bsl-0010'];
+  const options = {
+    getTermById: (id: string) => loadedTerms.get(id),
+    packIdOfTerm: packIdOf,
+    isPackLoaded: (packId: string) => loadedPacks.has(packId),
+    requestedPackIds: requestedPacks,
+  };
+
+  const first = getUnloadedBookmarkPackIds(bookmarks, options);
+  assert(first.join(',') === 'ngsl-1,bsl-1', 'initial pass should request ngsl-1 and bsl-1');
+  for (const id of first) requestedPacks.add(id);
+
+  assert(
+    getUnloadedBookmarkPackIds(bookmarks, options).length === 0,
+    'in-flight pass must not re-request packs already in requestedPacks'
+  );
+
+  // Partial failure: ngsl-1 loaded, bsl-1 failed to load.
+  loadedPacks.add('ngsl-1');
+  loadedTerms.set('ngsl-0001', { id: 'ngsl-0001' });
+  const failedFirst = getFailedBookmarkPackIds(first, false, (id) => loadedPacks.has(id));
+  assert(failedFirst.join(',') === 'bsl-1', 'only unloaded bsl-1 should be cleared on partial failure');
+  for (const id of failedFirst) requestedPacks.delete(id);
+  assert(
+    requestedPacks.has('ngsl-1') && !requestedPacks.has('bsl-1'),
+    'loaded ngsl-1 must remain tracked while failed bsl-1 is removed'
+  );
+
+  // Next focus/bookmark pass retries only bsl-1.
+  const retry = getUnloadedBookmarkPackIds(bookmarks, options);
+  assert(retry.join(',') === 'bsl-1', 'retry pass should request only previously failed bsl-1');
+  for (const id of retry) requestedPacks.add(id);
+
+  // Retry succeeds.
+  loadedPacks.add('bsl-1');
+  loadedTerms.set('bsl-0010', { id: 'bsl-0010' });
+  const failedRetry = getFailedBookmarkPackIds(retry, true, (id) => loadedPacks.has(id));
+  assert(failedRetry.length === 0, 'successful retry should clear nothing');
+  assert(
+    requestedPacks.has('ngsl-1') && requestedPacks.has('bsl-1'),
+    'both packs should remain tracked after success'
+  );
+  assert(
+    getUnloadedBookmarkPackIds(bookmarks, options).length === 0,
+    'subsequent passes should not re-request succeeded packs'
+  );
+}
+
+// 18. getFailedBookmarkPackIds returns [] and preserves requestedPacks when all requested packs are already loaded.
+{
+  const requestedPacks = new Set<string>(['ngsl-1', 'bsl-1']);
+  const loadedPacks = new Set<string>(['ngsl-1', 'bsl-1']);
+  const failed = getFailedBookmarkPackIds(['ngsl-1', 'bsl-1'], false, (id) => loadedPacks.has(id));
+  assert(failed.length === 0, 'all-loaded packs should not be reported as failed even when ok=false');
+  for (const id of failed) requestedPacks.delete(id);
+  assert(
+    requestedPacks.has('ngsl-1') && requestedPacks.has('bsl-1'),
+    'requestedPacks should stay intact when all packs are already loaded'
+  );
+}
+
+console.log('bookmarks: 18 checks passed');

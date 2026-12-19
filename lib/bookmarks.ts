@@ -91,6 +91,37 @@ export function getUnloadedBookmarkPackIds(
   return result;
 }
 
+/**
+ * Returns deduplicated pack IDs from `packIds` that should be removed from the
+ * requested-packs tracker so they can be retried later:
+ * - When `succeeded` is true, returns `[]`.
+ * - When `succeeded` is false, returns each non-empty pack ID (preserving
+ *   first-seen order, deduplicated) for which `isPackLoaded(packId)` is false.
+ */
+export function getFailedBookmarkPackIds(
+  packIds: readonly string[],
+  succeeded: boolean,
+  isPackLoaded: (packId: string) => boolean
+): string[] {
+  if (succeeded) {
+    return [];
+  }
+  const seen = new Set<string>();
+  const failed: string[] = [];
+
+  for (const rawId of packIds) {
+    if (typeof rawId !== 'string') continue;
+    const packId = rawId.trim();
+    if (!packId || seen.has(packId)) continue;
+    seen.add(packId);
+    if (!isPackLoaded(packId)) {
+      failed.push(packId);
+    }
+  }
+
+  return failed;
+}
+
 export interface SavedWordsView<T> {
   allTerms: T[];
   visibleTerms: T[];
