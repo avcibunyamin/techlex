@@ -18,6 +18,7 @@ import { decrementDailyStat } from './daily-activity';
 import { normalizeBookmarkIds, toggleBookmarkIds } from './bookmarks';
 import { resolveEnergyAfterConsume, resolveEnergyAfterRefund, resolveEnergyRefill } from './swipe-energy';
 import { compareReviewTerms } from './review-order';
+import { computeAllPacksProgress, computePackProgress } from './pack-progress';
 import type { ShareSummaryInput } from './share-summary';
 
 import cybersecurityTerms from '@/data/terms/cybersecurity.json';
@@ -803,61 +804,13 @@ export const useAppStore = create<AppState>((set, get) => ({
     const { progress } = get();
     const pack = findPackById(packId);
     const packTerms = PACK_TERMS_MAP[packId];
-    const boxes: Record<LeitnerBox, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-
-    if (!packTerms) {
-      return {
-        packId,
-        learned: 0,
-        seen: 0,
-        total: pack ? pack.size : 0,
-        loaded: 0,
-        due: 0,
-        new: 0,
-        boxes,
-      };
-    }
-
-    let seen = 0;
-    let learned = 0;
-    let due = 0;
-    let newCount = 0;
-
-    for (const term of packTerms) {
-      const p = progress[term.id];
-      if (p) {
-        seen += 1;
-        const box = (p.box >= 1 && p.box <= 5 ? p.box : 1) as LeitnerBox;
-        boxes[box] += 1;
-        if (box >= 3) {
-          learned += 1;
-        }
-        if (isDueForReview(p)) {
-          due += 1;
-        }
-      } else {
-        newCount += 1;
-      }
-    }
-
-    return {
-      packId,
-      learned,
-      seen,
-      total: pack ? pack.size : packTerms.length,
-      loaded: packTerms.length,
-      due,
-      new: newCount,
-      boxes,
-    };
+    const total = pack ? pack.size : (packTerms ? packTerms.length : 0);
+    return computePackProgress(packId, total, packTerms, progress, packIdOfTerm);
   },
 
   getAllPacksProgress: () => {
-    const result: Record<string, PackProgress> = {};
-    for (const pack of get().packs) {
-      result[pack.id] = get().getPackProgress(pack.id);
-    }
-    return result;
+    const { packs, progress } = get();
+    return computeAllPacksProgress(packs, PACK_TERMS_MAP, progress, packIdOfTerm);
   },
 
   getPackStudyTerms: (packId, includeAll = false) => {
