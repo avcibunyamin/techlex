@@ -47,6 +47,7 @@ interface SwipeCardProps {
   stackIndex: number;
   dragX?: SharedValue<number>;
   dragY?: SharedValue<number>;
+  swipeLocked?: SharedValue<boolean>;
   isReviewMode?: boolean;
 }
 
@@ -61,6 +62,7 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
     stackIndex,
     dragX,
     dragY,
+    swipeLocked,
     isReviewMode = false,
   },
   ref
@@ -80,6 +82,7 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
   const cardScale = useSharedValue(1);
   const cardOpacity = useSharedValue(1);
   const canSwipeShared = useSharedValue(canSwipe ? 1 : 0);
+  const panLocked = useSharedValue(false);
 
   useEffect(() => {
     canSwipeShared.value = canSwipe ? 1 : 0;
@@ -127,7 +130,15 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
     .enabled(isTopCard)
     .activeOffsetX([-15, 15])
     .failOffsetY([-10, 10])
+    .onBegin(() => {
+      panLocked.value = swipeLocked ? swipeLocked.value : false;
+    })
     .onUpdate((e) => {
+      if (swipeLocked ? swipeLocked.value : false) {
+        panLocked.value = true;
+        return;
+      }
+      if (panLocked.value) return;
       translateX.value = e.translationX;
       translateY.value = e.translationY;
       rotation.value = interpolate(
@@ -142,6 +153,11 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
     .onEnd((e) => {
       if (dragX) dragX.value = withTiming(0, { duration: 200 });
       if (dragY) dragY.value = withTiming(0, { duration: 200 });
+
+      if (panLocked.value || (swipeLocked ? swipeLocked.value : false)) {
+        panLocked.value = false;
+        return;
+      }
 
       const swipedRight =
         e.translationX > SWIPE_X_THRESHOLD || e.velocityX > VELOCITY_THRESHOLD;
@@ -176,6 +192,9 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
         cardScale.value = withSpring(1, { damping: 14, stiffness: 120 });
         cardOpacity.value = withSpring(1, { damping: 14, stiffness: 120 });
       }
+    })
+    .onFinalize(() => {
+      panLocked.value = false;
     });
 
   const tap = Gesture.Tap()

@@ -24,6 +24,7 @@ import { useWebKeyboard } from '@/lib/useWebKeyboard';
 import { stop as stopSpeech } from '@/lib/speech';
 import { SessionSwipe, summarizeSession } from '@/lib/session-summary';
 import { shouldSpendSwipeEnergy, shouldRefundCancelledSwipe } from '@/lib/swipe-energy';
+import { canAcceptSwipe } from '@/lib/swipe-guard';
 import { XP_PER_SWIPE } from '@/constants/badges';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { colors, spacing, radius, typography } from '@/constants/theme';
@@ -78,6 +79,7 @@ export default function CardDeck({
 
   const dragX = useSharedValue(0);
   const dragY = useSharedValue(0);
+  const swipeLocked = useSharedValue(false);
 
   const leftBtnScale = useSharedValue(1);
   const rightBtnScale = useSharedValue(1);
@@ -115,6 +117,7 @@ export default function CardDeck({
     const pendingEnergySpent = pendingEnergySpentRef.current;
     pendingEnergySpentRef.current = false;
     animatingRef.current = false;
+    swipeLocked.value = false;
 
     if (
       shouldRefundCancelledSwipe({
@@ -125,7 +128,7 @@ export default function CardDeck({
     ) {
       refundEnergy();
     }
-  }, [hasActivePremium, refundEnergy]);
+  }, [hasActivePremium, refundEnergy, swipeLocked]);
 
   // Reset when parent terms change
   useEffect(() => {
@@ -180,7 +183,7 @@ export default function CardDeck({
   }, []);
 
   const handleSwipeRight = useCallback(() => {
-    if (currentIndex >= deckTerms.length) return;
+    if (!canAcceptSwipe(currentIndex, deckTerms.length, animatingRef.current)) return;
     const term = deckTerms[currentIndex];
     const isReview = isReviewCard(term.id);
     const energySpent = shouldSpendSwipeEnergy({
@@ -207,7 +210,7 @@ export default function CardDeck({
   }, [currentIndex, deckTerms, swipeRight, consumeEnergy, hasActivePremium, isReviewCard, isReviewMode, isPracticeMode, progress]);
 
   const handleSwipeLeft = useCallback(() => {
-    if (currentIndex >= deckTerms.length) return;
+    if (!canAcceptSwipe(currentIndex, deckTerms.length, animatingRef.current)) return;
     const term = deckTerms[currentIndex];
     const isReview = isReviewCard(term.id);
     const energySpent = shouldSpendSwipeEnergy({
@@ -235,11 +238,12 @@ export default function CardDeck({
   }, [currentIndex, deckTerms, swipeLeft, consumeEnergy, hasActivePremium, isReviewCard, isReviewMode, isPracticeMode, progress]);
 
   const handleSwipeBlocked = useCallback(() => {
+    if (animatingRef.current) return;
     setShowPaywall(true);
   }, []);
 
   const handleButtonSwipe = useCallback((direction: 'right' | 'left') => {
-    if (currentIndex >= deckTerms.length || animatingRef.current) return;
+    if (!canAcceptSwipe(currentIndex, deckTerms.length, animatingRef.current)) return;
     const term = deckTerms[currentIndex];
     const isReview = isReviewCard(term.id);
     const energySpent = shouldSpendSwipeEnergy({
@@ -255,6 +259,7 @@ export default function CardDeck({
     }
 
     animatingRef.current = true;
+    swipeLocked.value = true;
     pendingEnergySpentRef.current = energySpent;
     cardRef.current?.triggerSwipe(direction);
 
@@ -286,8 +291,9 @@ export default function CardDeck({
       setSessionLog(prev => [...prev, { termId: term.id, direction }]);
       setCurrentIndex((i) => i + 1);
       animatingRef.current = false;
+      swipeLocked.value = false;
     }, delay);
-  }, [currentIndex, deckTerms, consumeEnergy, hasActivePremium, swipeRight, swipeLeft, isReviewCard, isReviewMode, isPracticeMode, progress]);
+  }, [currentIndex, deckTerms, consumeEnergy, hasActivePremium, swipeRight, swipeLeft, isReviewCard, isReviewMode, isPracticeMode, progress, swipeLocked]);
 
   const handleUndo = useCallback(() => {
     if (!swipeHistory || currentIndex <= 0 || animatingRef.current) return;
@@ -533,6 +539,7 @@ export default function CardDeck({
               stackIndex={i}
               dragX={i === 0 ? dragX : undefined}
               dragY={i === 0 ? dragY : undefined}
+              swipeLocked={i === 0 ? swipeLocked : undefined}
               isReviewMode={isReviewMode}
             />
           ))
