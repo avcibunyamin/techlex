@@ -294,7 +294,8 @@
     "loading": "Chargement...",
     "selectAll": "Tout sélectionner",
     "deselectAll": "Tout désélectionner",
-    "error": "Erreur"
+    "error": "Erreur",
+    "back": "Retour"
   },
   "onboarding": {
     "welcome": "Maitrise les concepts\ntechnologiques",

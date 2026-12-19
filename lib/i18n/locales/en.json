@@ -328,7 +328,8 @@
     "loading": "Loading...",
     "selectAll": "Select All",
     "deselectAll": "Deselect All",
-    "error": "Error"
+    "error": "Error",
+    "back": "Back"
   },
   "categories": {
     "cybersecurity": "Cybersecurity",

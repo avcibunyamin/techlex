@@ -294,7 +294,8 @@
     "loading": "로딩 중...",
     "selectAll": "모두 선택",
     "deselectAll": "모두 해제",
-    "error": "오류"
+    "error": "오류",
+    "back": "뒤로"
   },
   "onboarding": {
     "welcome": "기술 개념을\n마스터하세요",

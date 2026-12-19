@@ -294,7 +294,8 @@
     "loading": "Cargando...",
     "selectAll": "Seleccionar todo",
     "deselectAll": "Deseleccionar todo",
-    "error": "Error"
+    "error": "Error",
+    "back": "Atrás"
   },
   "onboarding": {
     "welcome": "Domina los conceptos\ntecnologicos",

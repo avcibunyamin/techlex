@@ -294,7 +294,8 @@
     "loading": "Laden...",
     "selectAll": "Alle auswählen",
     "deselectAll": "Alle abwählen",
-    "error": "Fehler"
+    "error": "Fehler",
+    "back": "Zurück"
   },
   "onboarding": {
     "welcome": "Technologie-Begriffe\nmeistern",

@@ -328,7 +328,8 @@
     "loading": "Yükleniyor...",
     "selectAll": "Tümünü Seç",
     "deselectAll": "Tümünü Kaldır",
-    "error": "Hata"
+    "error": "Hata",
+    "back": "Geri"
   },
   "categories": {
     "cybersecurity": "Siber Güvenlik (Cybersecurity)",

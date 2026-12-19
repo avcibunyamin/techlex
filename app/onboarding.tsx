@@ -1,10 +1,11 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
   View,
   Pressable,
-  Dimensions,
+  useWindowDimensions,
+  I18nManager,
   ScrollView,
   NativeSyntheticEvent,
   NativeScrollEvent,
@@ -29,15 +30,17 @@ import { useTheme } from '@/lib/useTheme';
 import { ThemeMode } from '@/lib/useTheme';
 import { colors, spacing, radius, typography } from '@/constants/theme';
 import { categories } from '@/data/categories';
+import { pageFromOffset, offsetForPage } from '@/lib/onboarding-page';
 import { getTermLanguage } from '@/types';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-
 export default function OnboardingScreen() {
+  const { width } = useWindowDimensions();
   const { colors: t, accent, themeMode: currentTheme } = useTheme();
   const router = useRouter();
   const { t: tr } = useTranslation();
   const scrollRef = useRef<ScrollView>(null);
+  const currentPageRef = useRef(0);
+  const prevWidthRef = useRef(width);
   const [currentPage, setCurrentPage] = useState(0);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedGoal, setSelectedGoal] = useState(30);
@@ -49,19 +52,37 @@ export default function OnboardingScreen() {
   const tl = getTermLanguage(language);
   const totalPages = 5;
 
-  const goNext = () => {
-    if (currentPage < totalPages - 1) {
+  const isArabic = language === 'ar';
+  const shouldMirror = isArabic && !I18nManager.isRTL;
+  const rowDir = shouldMirror ? ('row-reverse' as const) : ('row' as const);
+  const textDirStyle = isArabic
+    ? ({ writingDirection: 'rtl' as const, textAlign: (shouldMirror ? 'right' : 'left') as 'right' | 'left' })
+    : undefined;
+
+  useEffect(() => {
+    if (prevWidthRef.current === width) return;
+    prevWidthRef.current = width;
+    if (width > 0) {
       scrollRef.current?.scrollTo({
-        x: SCREEN_WIDTH * (currentPage + 1),
+        x: offsetForPage(currentPageRef.current, width, totalPages),
+        animated: false,
+      });
+    }
+  }, [width]);
+
+  const goNext = () => {
+    if (currentPage < totalPages - 1 && width > 0) {
+      scrollRef.current?.scrollTo({
+        x: offsetForPage(currentPage + 1, width, totalPages),
         animated: true,
       });
     }
   };
 
   const goBack = () => {
-    if (currentPage > 0) {
+    if (currentPage > 0 && width > 0) {
       scrollRef.current?.scrollTo({
-        x: SCREEN_WIDTH * (currentPage - 1),
+        x: offsetForPage(currentPage - 1, width, totalPages),
         animated: true,
       });
     }
@@ -88,7 +109,9 @@ export default function OnboardingScreen() {
   };
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const page = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+    if (prevWidthRef.current !== width) return;
+    const page = pageFromOffset(e.nativeEvent.contentOffset.x, width, totalPages);
+    currentPageRef.current = page;
     setCurrentPage(page);
   };
 
@@ -110,15 +133,25 @@ export default function OnboardingScreen() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: t.bg }]}>
       {/* Top bar */}
-      <View style={styles.topBar}>
+      <View style={[styles.topBar, { flexDirection: rowDir }]}>
         {currentPage > 0 ? (
-          <Pressable onPress={goBack} hitSlop={12}>
-            <ChevronLeft size={20} color={t.textSecondary} strokeWidth={1.5} />
+          <Pressable
+            onPress={goBack}
+            style={styles.topBarAction}
+            accessibilityRole="button"
+            accessibilityLabel={tr('common.back')}
+          >
+            <ChevronLeft
+              size={20}
+              color={t.textSecondary}
+              strokeWidth={1.5}
+              style={isArabic ? { transform: [{ rotate: '180deg' }] } : undefined}
+            />
           </Pressable>
         ) : (
-          <View style={{ width: 20 }} />
+          <View style={styles.topBarSpacer} />
         )}
-        <View style={styles.dots}>
+        <View style={[styles.dots, { flexDirection: rowDir }]}>
           {Array.from({ length: totalPages }).map((_, i) => (
             <View
               key={i}
@@ -132,8 +165,13 @@ export default function OnboardingScreen() {
             />
           ))}
         </View>
-        <Pressable onPress={handleFinish} hitSlop={12}>
-          <Text style={[typography.subhead, { color: t.textTertiary }]}>
+        <Pressable
+          onPress={handleFinish}
+          style={styles.topBarAction}
+          accessibilityRole="button"
+          accessibilityLabel={tr('onboarding.skip')}
+        >
+          <Text style={[typography.subhead, { color: t.textTertiary }, isArabic && { writingDirection: 'rtl' }]}>
             {tr('onboarding.skip')}
           </Text>
         </Pressable>
@@ -150,23 +188,27 @@ export default function OnboardingScreen() {
         bounces={false}
       >
         {/* Page 1: Welcome */}
-        <View style={[styles.page, { width: SCREEN_WIDTH }]}>
+        <View style={[styles.page, { width }]}>
           <View style={styles.pageContent}>
             <Animated.View
               entering={FadeInDown.delay(200).duration(600)}
-              style={[styles.iconCircle, { backgroundColor: colors.accentSubtle }]}
+              style={[
+                styles.iconCircle,
+                { backgroundColor: colors.accentSubtle },
+                shouldMirror && { alignSelf: 'flex-end' },
+              ]}
             >
               <Layers size={32} color={accent} strokeWidth={1.5} />
             </Animated.View>
             <Animated.Text
               entering={FadeInDown.delay(400).duration(600)}
-              style={[styles.pageTitle, { color: t.text }]}
+              style={[styles.pageTitle, { color: t.text }, textDirStyle]}
             >
               {tr('onboarding.welcome')}
             </Animated.Text>
             <Animated.Text
               entering={FadeInDown.delay(600).duration(600)}
-              style={[styles.pageDesc, { color: t.textSecondary }]}
+              style={[styles.pageDesc, { color: t.textSecondary }, textDirStyle]}
             >
               {tr('onboarding.welcomeDesc')}
             </Animated.Text>
@@ -174,32 +216,36 @@ export default function OnboardingScreen() {
         </View>
 
         {/* Page 2: How it works */}
-        <View style={[styles.page, { width: SCREEN_WIDTH }]}>
+        <View style={[styles.page, { width }]}>
           <View style={styles.pageContent}>
             <Animated.View
               entering={FadeIn.duration(400)}
-              style={[styles.iconCircle, { backgroundColor: colors.accentSubtle }]}
+              style={[
+                styles.iconCircle,
+                { backgroundColor: colors.accentSubtle },
+                shouldMirror && { alignSelf: 'flex-end' },
+              ]}
             >
               <Brain size={32} color={accent} strokeWidth={1.5} />
             </Animated.View>
-            <Text style={[styles.pageTitle, { color: t.text }]}>
+            <Text style={[styles.pageTitle, { color: t.text }, textDirStyle]}>
               {tr('onboarding.howItWorks')}
             </Text>
-            <Text style={[styles.pageDesc, { color: t.textSecondary }]}>
+            <Text style={[styles.pageDesc, { color: t.textSecondary }, textDirStyle]}>
               {tr('onboarding.howItWorksDesc')}
             </Text>
 
             <View style={styles.mechanicsList}>
-              <View style={[styles.mechanicRow, { borderColor: t.border }]}>
+              <View style={[styles.mechanicRow, { borderColor: t.border, flexDirection: rowDir }]}>
                 <View style={[styles.mechanicIcon, { backgroundColor: colors.successMuted }]}>
                   <ArrowRight size={16} color={colors.success} strokeWidth={2} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[typography.headline, { color: t.text }]}>{tr('onboarding.swipeRight')}</Text>
-                  <Text style={[typography.callout, { color: t.textTertiary }]}>{tr('onboarding.swipeRightDesc')}</Text>
+                  <Text style={[typography.headline, { color: t.text }, textDirStyle]}>{tr('onboarding.swipeRight')}</Text>
+                  <Text style={[typography.callout, { color: t.textTertiary }, textDirStyle]}>{tr('onboarding.swipeRightDesc')}</Text>
                 </View>
               </View>
-              <View style={[styles.mechanicRow, { borderColor: t.border }]}>
+              <View style={[styles.mechanicRow, { borderColor: t.border, flexDirection: rowDir }]}>
                 <View style={[styles.mechanicIcon, { backgroundColor: colors.dangerMuted }]}>
                   <ArrowRight
                     size={16}
@@ -209,17 +255,17 @@ export default function OnboardingScreen() {
                   />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[typography.headline, { color: t.text }]}>{tr('onboarding.swipeLeft')}</Text>
-                  <Text style={[typography.callout, { color: t.textTertiary }]}>{tr('onboarding.swipeLeftDesc')}</Text>
+                  <Text style={[typography.headline, { color: t.text }, textDirStyle]}>{tr('onboarding.swipeLeft')}</Text>
+                  <Text style={[typography.callout, { color: t.textTertiary }, textDirStyle]}>{tr('onboarding.swipeLeftDesc')}</Text>
                 </View>
               </View>
-              <View style={[styles.mechanicRow, { borderColor: t.border }]}>
+              <View style={[styles.mechanicRow, { borderColor: t.border, flexDirection: rowDir }]}>
                 <View style={[styles.mechanicIcon, { backgroundColor: colors.accentMuted }]}>
                   <Repeat size={16} color={accent} strokeWidth={2} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={[typography.headline, { color: t.text }]}>{tr('onboarding.tapFlip')}</Text>
-                  <Text style={[typography.callout, { color: t.textTertiary }]}>{tr('onboarding.tapFlipDesc')}</Text>
+                  <Text style={[typography.headline, { color: t.text }, textDirStyle]}>{tr('onboarding.tapFlip')}</Text>
+                  <Text style={[typography.callout, { color: t.textTertiary }, textDirStyle]}>{tr('onboarding.tapFlipDesc')}</Text>
                 </View>
               </View>
             </View>
@@ -227,15 +273,21 @@ export default function OnboardingScreen() {
         </View>
 
         {/* Page 3: Theme toggle */}
-        <View style={[styles.page, { width: SCREEN_WIDTH }]}>
+        <View style={[styles.page, { width }]}>
           <View style={styles.pageContent}>
-            <View style={[styles.iconCircle, { backgroundColor: colors.accentSubtle }]}>
+            <View
+              style={[
+                styles.iconCircle,
+                { backgroundColor: colors.accentSubtle },
+                shouldMirror && { alignSelf: 'flex-end' },
+              ]}
+            >
               <Sun size={32} color={accent} strokeWidth={1.5} />
             </View>
-            <Text style={[styles.pageTitle, { color: t.text }]}>
+            <Text style={[styles.pageTitle, { color: t.text }, textDirStyle]}>
               {tr('onboarding.themeTitle')}
             </Text>
-            <Text style={[styles.pageDesc, { color: t.textSecondary }]}>
+            <Text style={[styles.pageDesc, { color: t.textSecondary }, textDirStyle]}>
               {tr('onboarding.themeSubtitle')}
             </Text>
 
@@ -250,12 +302,13 @@ export default function OnboardingScreen() {
                       {
                         backgroundColor: active ? colors.accentMuted : t.bgElevated,
                         borderColor: active ? accent : t.border,
+                        flexDirection: rowDir,
                       },
                     ]}
                     onPress={() => handleThemeSelect(opt.mode)}
                   >
                     {opt.icon}
-                    <Text style={[typography.headline, { color: t.text, flex: 1, marginLeft: spacing.lg }]}>
+                    <Text style={[typography.headline, { color: t.text, flex: 1 }, textDirStyle]}>
                       {opt.label}
                     </Text>
                     {active && (
@@ -271,21 +324,25 @@ export default function OnboardingScreen() {
         </View>
 
         {/* Page 4: Pick interests */}
-        <View style={[styles.page, { width: SCREEN_WIDTH }]}>
+        <View style={[styles.page, { width }]}>
           <ScrollView
             contentContainerStyle={styles.scrollablePageContent}
             showsVerticalScrollIndicator={false}
             nestedScrollEnabled
           >
-            <Text style={[styles.pageTitle, { color: t.text }]}>
+            <Text style={[styles.pageTitle, { color: t.text }, textDirStyle]}>
               {tr('onboarding.interestsTitle')}
             </Text>
-            <Text style={[styles.pageDesc, { color: t.textSecondary }]}>
+            <Text style={[styles.pageDesc, { color: t.textSecondary }, textDirStyle]}>
               {tr('onboarding.interestsSubtitle')}
             </Text>
 
             <Pressable
-              style={[styles.selectAllBtn, { borderColor: t.border }]}
+              style={[
+                styles.selectAllBtn,
+                { borderColor: t.border },
+                shouldMirror && { alignSelf: 'flex-start' },
+              ]}
               onPress={() => {
                 if (selectedCategories.length === categories.length) {
                   setSelectedCategories([]);
@@ -294,14 +351,14 @@ export default function OnboardingScreen() {
                 }
               }}
             >
-              <Text style={[typography.subhead, { color: accent, fontWeight: '600' }]}>
+              <Text style={[typography.subhead, { color: accent, fontWeight: '600' }, isArabic && { writingDirection: 'rtl' }]}>
                 {selectedCategories.length === categories.length
                   ? tr('common.deselectAll')
                   : tr('common.selectAll')}
               </Text>
             </Pressable>
 
-            <View style={styles.categoryList}>
+            <View style={[styles.categoryList, { flexDirection: rowDir }]}>
               {categories.map((cat) => {
                 const selected = selectedCategories.includes(cat.id);
                 return (
@@ -316,7 +373,7 @@ export default function OnboardingScreen() {
                     ]}
                     onPress={() => toggleCategory(cat.id)}
                   >
-                    <View style={styles.categoryCardTop}>
+                    <View style={[styles.categoryCardTop, { flexDirection: rowDir }]}>
                       <View style={[styles.catDot, { backgroundColor: cat.color }]} />
                       {selected && (
                         <View style={[styles.checkMark, { backgroundColor: accent }]}>
@@ -324,10 +381,10 @@ export default function OnboardingScreen() {
                         </View>
                       )}
                     </View>
-                    <Text style={[typography.headline, { color: t.text, marginTop: spacing.md }]}>
+                    <Text style={[typography.headline, { color: t.text, marginTop: spacing.md }, textDirStyle]}>
                       {tr('categories.' + cat.id)}
                     </Text>
-                    <Text style={[typography.footnote, { color: t.textTertiary, marginTop: spacing.xs }]}>
+                    <Text style={[typography.footnote, { color: t.textTertiary, marginTop: spacing.xs }, textDirStyle]}>
                       {tr('onboarding.subcategories', { count: cat.subcategories?.length ?? 0 })}
                     </Text>
                   </Pressable>
@@ -338,12 +395,12 @@ export default function OnboardingScreen() {
         </View>
 
         {/* Page 6: Daily goal */}
-        <View style={[styles.page, { width: SCREEN_WIDTH }]}>
+        <View style={[styles.page, { width }]}>
           <View style={styles.pageContent}>
-            <Text style={[styles.pageTitle, { color: t.text }]}>
+            <Text style={[styles.pageTitle, { color: t.text }, textDirStyle]}>
               {tr('onboarding.paceTitle')}
             </Text>
-            <Text style={[styles.pageDesc, { color: t.textSecondary }]}>
+            <Text style={[styles.pageDesc, { color: t.textSecondary }, textDirStyle]}>
               {tr('onboarding.paceSubtitle')}
             </Text>
 
@@ -358,15 +415,16 @@ export default function OnboardingScreen() {
                       {
                         backgroundColor: active ? colors.accentMuted : t.bgElevated,
                         borderColor: active ? accent : t.border,
+                        flexDirection: rowDir,
                       },
                     ]}
                     onPress={() => setSelectedGoal(opt.value)}
                   >
                     <View style={{ flex: 1 }}>
-                      <Text style={[typography.headline, { color: t.text }]}>
+                      <Text style={[typography.headline, { color: t.text }, textDirStyle]}>
                         {opt.label}
                       </Text>
-                      <Text style={[typography.footnote, { color: t.textTertiary }]}>
+                      <Text style={[typography.footnote, { color: t.textTertiary }, textDirStyle]}>
                         {opt.sublabel}
                       </Text>
                     </View>
@@ -386,24 +444,35 @@ export default function OnboardingScreen() {
       {/* Bottom button */}
       <View style={styles.bottomBar}>
         {currentPage === 3 && selectedCategories.length === 0 && (
-          <Text style={[typography.footnote, { color: colors.warning, textAlign: 'center', marginBottom: spacing.sm }]}>
+          <Text
+            style={[
+              typography.footnote,
+              { color: colors.warning, textAlign: 'center', marginBottom: spacing.sm },
+              isArabic && { writingDirection: 'rtl' },
+            ]}
+          >
             {tr('onboarding.selectAtLeast')}
           </Text>
         )}
         <Pressable
           style={[
             styles.continueBtn,
-            { backgroundColor: accent },
+            { backgroundColor: accent, flexDirection: rowDir },
             currentPage === 3 && selectedCategories.length === 0 && { opacity: 0.5 },
           ]}
           onPress={isLastPage ? handleFinish : goNext}
           disabled={currentPage === 3 && selectedCategories.length === 0}
         >
-          <Text style={[typography.headline, { color: '#fff' }]}>
+          <Text style={[typography.headline, { color: '#fff' }, isArabic && { writingDirection: 'rtl' }]}>
             {isLastPage ? tr('onboarding.startLearning') : tr('onboarding.continue')}
           </Text>
           {!isLastPage && (
-            <ArrowRight size={18} color="#fff" strokeWidth={2} style={{ marginLeft: spacing.sm }} />
+            <ArrowRight
+              size={18}
+              color="#fff"
+              strokeWidth={2}
+              style={isArabic ? { transform: [{ rotate: '180deg' }] } : undefined}
+            />
           )}
         </Pressable>
       </View>
@@ -418,7 +487,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  topBarAction: {
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  topBarSpacer: {
+    width: 44,
+    height: 44,
   },
   dots: {
     flexDirection: 'row',
@@ -490,6 +569,7 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     borderRadius: radius.lg,
     borderWidth: 1,
+    gap: spacing.lg,
   },
   selectAllBtn: {
     alignSelf: 'flex-end',
@@ -539,6 +619,7 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     borderRadius: radius.lg,
     borderWidth: 1,
+    gap: spacing.md,
   },
   bottomBar: {
     paddingHorizontal: spacing['2xl'],
@@ -550,5 +631,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 52,
     borderRadius: radius.md,
+    gap: spacing.sm,
   },
 });

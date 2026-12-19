@@ -294,7 +294,8 @@
     "loading": "جارٍ التحميل...",
     "selectAll": "تحديد الكل",
     "deselectAll": "إلغاء تحديد الكل",
-    "error": "خطأ"
+    "error": "خطأ",
+    "back": "رجوع"
   },
   "onboarding": {
     "welcome": "أتقن المفاهيم\nالتقنية",
