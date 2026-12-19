@@ -60,11 +60,211 @@ function isLetter(unit: string | undefined): boolean {
   return unit.toLowerCase() !== unit.toUpperCase();
 }
 
-function isWordChar(unit: string | undefined, nextUnit?: string): boolean {
-  if (!unit) return false;
-  if (unit >= '0' && unit <= '9') return true;
-  if ((unit === "'" || unit === '’' || unit === '‘') && isLetter(nextUnit)) return true;
-  return isLetter(unit);
+function isDigit(unit: string | undefined): boolean {
+  return unit !== undefined && unit >= '0' && unit <= '9';
+}
+
+function isAlphaNum(unit: string | undefined): boolean {
+  return isDigit(unit) || isLetter(unit);
+}
+
+function isApostrophe(unit: string | undefined): boolean {
+  return unit === "'" || unit === '’' || unit === '‘';
+}
+
+// Keep 's contractions (e.g. "it's") intra-word, unlike possessive nouns ("beneficiary's").
+const APOSTROPHE_S_CONTRACTIONS = new Set([
+  'it', 'he', 'she', 'that', 'there', 'here', 'what', 'who', 'where', 'when', 'why', 'how', 'let',
+]);
+
+function isLeadingBoundary(sentence: string, start: number): boolean {
+  const prev = sentence[start - 1];
+  if (!prev) return true;
+  if (isAlphaNum(prev)) return false;
+  // Opening single quote before the term is a boundary when not preceded by a letter/digit
+  // (so `'cheers'` matches, while `t` inside `don't` does not).
+  if (isApostrophe(prev)) return !isAlphaNum(sentence[start - 2]);
+  return true;
+}
+
+function isTrailingBoundary(sentence: string, end: number, matchedForm: string): boolean {
+  const next = sentence[end];
+  if (!next) return true;
+  if (isApostrophe(next)) {
+    const afterNext = sentence[end + 1];
+    // Closing single quote or plural possessive apostrophe (e.g. `'cheers'`, `recipients' `, `boss' `).
+    if (!isAlphaNum(afterNext)) return true;
+    // Possessive `'s` / `’s` (not followed by a letter/digit), except `'s` contractions (`it's`).
+    if (
+      (next === "'" || next === '’') &&
+      normalizeUnit(afterNext) === 's' &&
+      !isAlphaNum(sentence[end + 2]) &&
+      !APOSTROPHE_S_CONTRACTIONS.has(matchedForm)
+    ) {
+      return true;
+    }
+    return false;
+  }
+  return !isAlphaNum(next);
+}
+
+// Ordered longest-first so prefixed verbs derive irregular forms from their root verb.
+const VERB_PREFIXES: readonly string[] = [
+  'counter', 'under', 'inter', 'over', 'fore', 'with', 'back', 'down',
+  'mis', 'out', 'pre', 'sub', 'for', 're', 'un', 'up', 'be',
+];
+
+// 98 common irregular verbs (base → irregular past/participle forms).
+const IRREGULAR_VERBS: ReadonlyMap<string, readonly string[]> = new Map([
+  ['arise', ['arose', 'arisen']],
+  ['bear', ['bore', 'borne', 'born']],
+  ['beat', ['beaten']],
+  ['begin', ['began', 'begun']],
+  ['bend', ['bent']],
+  ['bind', ['bound']],
+  ['bite', ['bit', 'bitten']],
+  ['bleed', ['bled']],
+  ['blow', ['blew', 'blown']],
+  ['break', ['broke', 'broken']],
+  ['bring', ['brought']],
+  ['build', ['built']],
+  ['buy', ['bought']],
+  ['catch', ['caught']],
+  ['choose', ['chose', 'chosen']],
+  ['come', ['came']],
+  ['deal', ['dealt']],
+  ['dig', ['dug']],
+  ['do', ['did', 'done']],
+  ['draw', ['drew', 'drawn']],
+  ['drink', ['drank', 'drunk']],
+  ['drive', ['drove', 'driven']],
+  ['eat', ['ate', 'eaten']],
+  ['fall', ['fell', 'fallen']],
+  ['feed', ['fed']],
+  ['feel', ['felt']],
+  ['fight', ['fought']],
+  ['find', ['found']],
+  ['flee', ['fled']],
+  ['fly', ['flew', 'flown']],
+  ['forbid', ['forbade', 'forbidden']],
+  ['freeze', ['froze', 'frozen']],
+  ['get', ['got', 'gotten']],
+  ['give', ['gave', 'given']],
+  ['go', ['went', 'gone']],
+  ['grind', ['ground']],
+  ['grow', ['grew', 'grown']],
+  ['hang', ['hung']],
+  ['have', ['had', 'has']],
+  ['hear', ['heard']],
+  ['hide', ['hid', 'hidden']],
+  ['hold', ['held']],
+  ['keep', ['kept']],
+  ['know', ['knew', 'known']],
+  ['lay', ['laid']],
+  ['lead', ['led']],
+  ['leave', ['left']],
+  ['lend', ['lent']],
+  ['lie', ['lay', 'lain']],
+  ['light', ['lit']],
+  ['lose', ['lost']],
+  ['make', ['made']],
+  ['mean', ['meant']],
+  ['meet', ['met']],
+  ['pay', ['paid']],
+  ['ride', ['rode', 'ridden']],
+  ['ring', ['rang', 'rung']],
+  ['rise', ['rose', 'risen']],
+  ['run', ['ran']],
+  ['say', ['said']],
+  ['see', ['saw', 'seen']],
+  ['seek', ['sought']],
+  ['sell', ['sold']],
+  ['send', ['sent']],
+  ['shake', ['shook', 'shaken']],
+  ['shine', ['shone']],
+  ['shoot', ['shot']],
+  ['show', ['shown']],
+  ['shrink', ['shrank', 'shrunk']],
+  ['sing', ['sang', 'sung']],
+  ['sink', ['sank', 'sunk']],
+  ['sit', ['sat']],
+  ['sleep', ['slept']],
+  ['slide', ['slid']],
+  ['speak', ['spoke', 'spoken']],
+  ['spend', ['spent']],
+  ['spin', ['spun']],
+  ['stand', ['stood']],
+  ['steal', ['stole', 'stolen']],
+  ['stick', ['stuck']],
+  ['strike', ['struck']],
+  ['swear', ['swore', 'sworn']],
+  ['sweep', ['swept']],
+  ['swim', ['swam', 'swum']],
+  ['swing', ['swung']],
+  ['take', ['took', 'taken']],
+  ['teach', ['taught']],
+  ['tear', ['tore', 'torn']],
+  ['tell', ['told']],
+  ['think', ['thought']],
+  ['throw', ['threw', 'thrown']],
+  ['understand', ['understood']],
+  ['wake', ['woke', 'woken']],
+  ['wear', ['wore', 'worn']],
+  ['weave', ['wove', 'woven']],
+  ['win', ['won']],
+  ['wind', ['wound']],
+  ['write', ['wrote', 'written']],
+]);
+
+// Explicit -fe and common irregular plurals (avoids blanket -fe → -ves turning "safe" into "saves").
+const IRREGULAR_PLURALS: ReadonlyMap<string, readonly string[]> = new Map([
+  ['knife', ['knives']],
+  ['life', ['lives']],
+  ['wife', ['wives']],
+  ['child', ['children']],
+  ['foot', ['feet']],
+  ['tooth', ['teeth']],
+  ['man', ['men']],
+  ['woman', ['women']],
+  ['mouse', ['mice']],
+  ['person', ['people']],
+  ['datum', ['data']],
+  ['medium', ['media']],
+  ['criterion', ['criteria']],
+  ['phenomenon', ['phenomena']],
+  ['index', ['indices']],
+  ['appendix', ['appendices']],
+  ['matrix', ['matrices']],
+]);
+
+function addIrregularForms(w: string, forms: Set<string>): void {
+  const directVerb = IRREGULAR_VERBS.get(w);
+  if (directVerb) {
+    for (const form of directVerb) forms.add(form);
+  } else {
+    for (const prefix of VERB_PREFIXES) {
+      if (w.length > prefix.length + 1 && w.startsWith(prefix)) {
+        const rootForms = IRREGULAR_VERBS.get(w.slice(prefix.length));
+        if (rootForms) {
+          for (const form of rootForms) forms.add(`${prefix}${form}`);
+          break;
+        }
+      }
+    }
+  }
+
+  const pluralForms = IRREGULAR_PLURALS.get(w);
+  if (pluralForms) {
+    for (const form of pluralForms) forms.add(form);
+  }
+
+  if (w.length >= 5 && w.endsWith('us') && w !== 'minus') {
+    forms.add(`${w.slice(0, -2)}i`);
+  } else if (w.length >= 4 && w.endsWith('is')) {
+    forms.add(`${w.slice(0, -2)}es`);
+  } else if (w.length >= 3 && w.endsWith('f') && !w.endsWith('ff')) {
+    forms.add(`${w.slice(0, -1)}ves`);
+  }
 }
 
 function inflectWord(word: string, minLength: number): string[] {
@@ -84,6 +284,8 @@ function inflectWord(word: string, minLength: number): string[] {
     const stem = w.slice(0, -1);
     forms.add(`${stem}ies`);
     forms.add(`${stem}ied`);
+    forms.add(`${stem}ier`);
+    forms.add(`${stem}iest`);
     forms.add(`${w}ing`);
   } else if (last === 'e') {
     forms.add(`${w}d`);
@@ -104,10 +306,14 @@ function inflectWord(word: string, minLength: number): string[] {
       if (last === 'z' || last === 's') forms.add(`${w}${last}es`);
     }
   }
+  addIrregularForms(w, forms);
   return [...forms];
 }
 
-/** Base form plus simple regular inflections (s/es/ies, d/ed/ied, ing, e-drop, CVC doubling). */
+/**
+ * Base form plus regular inflections (s/es/ies, d/ed/ied, ier/iest, ing, e-drop, CVC doubling),
+ * common irregular verbs (including prefixed roots), and irregular/-us/-is/-f plurals.
+ */
 export function inflectedForms(word: string): string[] {
   return inflectWord(word, 3);
 }
@@ -145,11 +351,11 @@ export function maskTermInSentence(sentence: string, term: string): ClozeMask | 
   let i = 0;
   while (i < sentence.length) {
     let matched = '';
-    if (!isWordChar(sentence[i - 1], sentence[i])) {
+    if (isLeadingBoundary(sentence, i)) {
       for (const form of forms) {
         if (
           lower.startsWith(form, i) &&
-          !isWordChar(sentence[i + form.length], sentence[i + form.length + 1])
+          isTrailingBoundary(sentence, i + form.length, form)
         ) {
           matched = form;
           break;

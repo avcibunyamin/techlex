@@ -201,4 +201,103 @@ check('buildChoiceOptions enforces unique distractor IDs and rejects empty targe
   expectEqual(new Set(choice.options.map((o) => o.id)).size, 4, '4 unique option ids');
 });
 
+check('possessive suffixes (\'s, ’s, s\') leave the suffix while contractions stay intact', () => {
+  expectMasked(
+    "Enter the beneficiary's bank details below.",
+    'beneficiary',
+    `Enter the ${B}'s bank details below.`,
+    'beneficiary',
+  );
+  expectMasked(
+    "Verify the recipient's address first.",
+    'recipient',
+    `Verify the ${B}'s address first.`,
+    'recipient',
+  );
+  expectMasked(
+    'Verify the recipient’s address first.',
+    'recipient',
+    `Verify the ${B}’s address first.`,
+    'recipient',
+  );
+  expectMasked(
+    "Check the recipients' accounts today.",
+    'recipient',
+    `Check the ${B}' accounts today.`,
+    'recipients',
+  );
+  expectMasked(
+    'Check the recipients’ accounts today.',
+    'recipient',
+    `Check the ${B}’ accounts today.`,
+    'recipients',
+  );
+  expectMasked(
+    "Leave the keys at the purser's desk.",
+    'purser',
+    `Leave the keys at the ${B}'s desk.`,
+    'purser',
+  );
+  expectMasked("Users don't like it.", 'user', `${B} don't like it.`, 'Users');
+  expectEqual(maskTermInSentence("Users don't like it.", 'don'), null, "don in don't");
+  expectEqual(maskTermInSentence("It's ready for review.", 'it'), null, "it in it's");
+  expectMasked("It's ready, so check it.", 'it', `It's ready, so check ${B}.`, 'it');
+});
+
+check('single-quoted terms are masked when the quote is not preceded by a letter', () => {
+  expectMasked(
+    "speakers sometimes say 'cheers' as an informal thank-you.",
+    'cheers',
+    `speakers sometimes say '${B}' as an informal thank-you.`,
+    'cheers',
+  );
+  expectMasked(
+    'speakers sometimes say ‘cheers’ as an informal thank-you.',
+    'cheers',
+    `speakers sometimes say ‘${B}’ as an informal thank-you.`,
+    'cheers',
+  );
+  expectMasked("'cheers' is informal.", 'cheers', `'${B}' is informal.`, 'cheers');
+  expectEqual(maskTermInSentence("They can't wait.", 't'), null, "t after apostrophe in can't");
+});
+
+check('irregular verbs (including prefixed roots) are matched', () => {
+  const cases: Array<[string, string, string]> = [
+    ['She gave a clear presentation.', 'give', 'gave'],
+    ['The policy became effective on Monday.', 'become', 'became'],
+    ['He drew a quick diagram on the board.', 'draw', 'drew'],
+    ['They shot the documentary in winter.', 'shoot', 'shot'],
+    ['The old vessel sank near the reef.', 'sink', 'sank'],
+    ['Strong winds swept across the bay.', 'sweep', 'swept'],
+    ['Workers dug a trench along the road.', 'dig', 'dug'],
+    ['Sales shrank during the first quarter.', 'shrink', 'shrank'],
+    ['Families fled the flooded valley.', 'flee', 'fled'],
+    ['The team overcame every technical hurdle.', 'overcome', 'overcame'],
+    ['He misunderstood the contract clause.', 'misunderstand', 'misunderstood'],
+    ['The headline misled several readers.', 'mislead', 'misled'],
+    ['The firm repaid the loan early.', 'repay', 'repaid'],
+  ];
+  for (const [sentence, term, surface] of cases) {
+    expectMasked(sentence, term, sentence.replace(surface, B), surface);
+  }
+});
+
+check('irregular plurals (-us/-is/-f) and consonant+y comparatives/superlatives are matched', () => {
+  expectMasked('The lab measured visual stimuli carefully.', 'stimulus', `The lab measured visual ${B} carefully.`, 'stimuli');
+  expectMasked('Put optional notes in parentheses.', 'parenthesis', `Put optional notes in ${B}.`, 'parentheses');
+  expectMasked('Several wool scarves hung by the door.', 'scarf', `Several wool ${B} hung by the door.`, 'scarves');
+  expectMasked('It was the bloodiest battle of the war.', 'bloody', `It was the ${B} battle of the war.`, 'bloodiest');
+  expectMasked('The second draft looked bloodier.', 'bloody', `The second draft looked ${B}.`, 'bloodier');
+  expectMasked('This workflow feels easier now.', 'easy', `This workflow feels ${B} now.`, 'easier');
+  expectEqual(maskTermInSentence('She saves every receipt.', 'safe'), null, 'safe must not match saves');
+  expectEqual(maskTermInSentence('A mini version launched today.', 'minus'), null, 'minus must not match mini');
+});
+
+check('prefix terms do not match inside compound words', () => {
+  expectEqual(maskTermInSentence('We hired a subcontractor for the wiring.', 'sub'), null, 'sub in subcontractor');
+  expectEqual(maskTermInSentence('The interbank transfer cleared overnight.', 'inter'), null, 'inter in interbank');
+  expectEqual(maskTermInSentence('The museum features Neoclassical columns.', 'neo'), null, 'neo in Neoclassical');
+  expectEqual(maskTermInSentence('Supersonic jets cross the ocean quickly.', 'super'), null, 'super in Supersonic');
+});
+
 console.log(`cloze-quiz: ${passed} checks passed`);
