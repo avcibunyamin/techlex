@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { StyleSheet, Text, View, Pressable, Platform, I18nManager } from 'react-native';
+import { StyleSheet, Text, View, Pressable, Platform, I18nManager, LayoutChangeEvent } from 'react-native';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -74,8 +74,14 @@ export default function CardDeck({
   const [deckTerms, setDeckTerms] = useState<Term[]>(terms);
   const [seenTermIds, setSeenTermIds] = useState<Set<string>>(new Set());
   const [swipeHistory, setSwipeHistory] = useState<SwipeHistoryEntry | null>(null);
+  const [deckHeight, setDeckHeight] = useState(0);
   // Every swipe of this session (re-fed cards included), for the end-of-session summary.
   const [sessionLog, setSessionLog] = useState<SessionSwipe[]>([]);
+
+  const handleDeckLayout = useCallback((e: LayoutChangeEvent) => {
+    const next = Math.floor(e.nativeEvent.layout.height);
+    setDeckHeight((prev) => (prev === next ? prev : next));
+  }, []);
 
   const dragX = useSharedValue(0);
   const dragY = useSharedValue(0);
@@ -551,7 +557,7 @@ export default function CardDeck({
           </Text>
         </View>
       )}
-      <View style={styles.deck}>
+      <View style={styles.deck} onLayout={handleDeckLayout}>
         {isMobile && (
           <>
             <Animated.View style={[styles.hintLeft, leftHintStyle]} pointerEvents="none">
@@ -581,6 +587,7 @@ export default function CardDeck({
               dragY={i === 0 ? dragY : undefined}
               swipeLocked={i === 0 ? swipeLocked : undefined}
               isReviewMode={isReviewMode}
+              maxHeight={deckHeight}
             />
           ))
           .reverse()}

@@ -1,5 +1,5 @@
 import React, { useRef, useState, useCallback, useEffect, useMemo, useImperativeHandle, forwardRef } from 'react';
-import { StyleSheet, Text, View, Dimensions } from 'react-native';
+import { StyleSheet, Text, View, Pressable, LayoutChangeEvent, useWindowDimensions } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -20,18 +20,18 @@ import { findPackById } from '@/data/packs';
 import { useAppStore } from '@/lib/store';
 import { toLocaleUpper } from '@/lib/text-utils';
 import { canFlipCard } from '@/lib/swipe-guard';
+import {
+  computeSwipeCardMetrics,
+  computeSwipeCardHeight,
+  MIN_CARD_HEIGHT,
+} from '@/lib/card-layout';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import SpeakButton from './SpeakButton';
 
 // A tap on a speaker button must not also flip the card (the card tap gesture still fires).
 const SPEAK_TAP_GUARD_MS = 500;
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
-const SWIPE_X_THRESHOLD = SCREEN_WIDTH * 0.28;
-const SWIPE_Y_THRESHOLD = 120;
 const VELOCITY_THRESHOLD = 800;
-const MAX_CARD_WIDTH = 600;
-const CARD_WIDTH = Math.min(SCREEN_WIDTH - 48, MAX_CARD_WIDTH);
 
 export interface SwipeCardRef {
   triggerSwipe: (direction: 'right' | 'left') => void;
@@ -51,6 +51,7 @@ interface SwipeCardProps {
   dragY?: SharedValue<number>;
   swipeLocked?: SharedValue<boolean>;
   isReviewMode?: boolean;
+  maxHeight?: number;
 }
 
 const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
@@ -66,16 +67,25 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
     dragY,
     swipeLocked,
     isReviewMode = false,
+    maxHeight,
   },
   ref
 ) {
   const { colors: t, accent } = useTheme();
   const { t: tr, i18n } = useTranslation();
+  const router = useRouter();
+  const { width: windowWidth } = useWindowDimensions();
+  const { screenWidth, cardWidth, swipeXThreshold, swipeExitX } = useMemo(
+    () => computeSwipeCardMetrics(windowWidth),
+    [windowWidth]
+  );
   const getTermById = useAppStore((s) => s.getTermById);
   const flipped = useRef(false);
   // Mirrors `flipped` for render: only the visible face takes touches.
   const [isFlipped, setIsFlipped] = useState(false);
   const speakPressedAt = useRef(0);
+  const [frontParts, setFrontParts] = useState({ header: 0, center: 0, footer: 0 });
+  const [backInnerHeight, setBackInnerHeight] = useState(0);
 
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
@@ -86,10 +96,26 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
   const canSwipeShared = useSharedValue(canSwipe ? 1 : 0);
   const panLocked = useSharedValue(false);
   const exiting = useSharedValue(false);
+  const screenWidthShared = useSharedValue(screenWidth);
+  const swipeXThresholdShared = useSharedValue(swipeXThreshold);
+  const swipeExitXShared = useSharedValue(swipeExitX);
 
   useEffect(() => {
     canSwipeShared.value = canSwipe ? 1 : 0;
   }, [canSwipe, canSwipeShared]);
+
+  useEffect(() => {
+    screenWidthShared.value = screenWidth;
+    swipeXThresholdShared.value = swipeXThreshold;
+    swipeExitXShared.value = swipeExitX;
+  }, [
+    screenWidth,
+    swipeXThreshold,
+    swipeExitX,
+    screenWidthShared,
+    swipeXThresholdShared,
+    swipeExitXShared,
+  ]);
 
   const toggleFlip = useCallback(() => {
     haptic.light();
@@ -112,6 +138,46 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
     speakPressedAt.current = Date.now();
   }, []);
 
+  const handleOpenTermDetail = useCallback(() => {
+    markSpeakPress();
+    router.push(`/term/${term.id}`);
+  }, [markSpeakPress, router, term.id]);
+
+  const handleFrontHeaderLayout = useCallback((e: LayoutChangeEvent) => {
+    const next = Math.ceil(e.nativeEvent.layout.height);
+    setFrontParts((prev) => (prev.header === next ? prev : { ...prev, header: next }));
+  }, []);
+
+  const handleFrontCenterLayout = useCallback((e: LayoutChangeEvent) => {
+    const next = Math.ceil(e.nativeEvent.layout.height);
+    setFrontParts((prev) => (prev.center === next ? prev : { ...prev, center: next }));
+  }, []);
+
+  const handleFrontFooterLayout = useCallback((e: LayoutChangeEvent) => {
+    const next = Math.ceil(e.nativeEvent.layout.height);
+    setFrontParts((prev) => (prev.footer === next ? prev : { ...prev, footer: next }));
+  }, []);
+
+  const handleBackMeasureLayout = useCallback((e: LayoutChangeEvent) => {
+    const next = Math.ceil(e.nativeEvent.layout.height);
+    setBackInnerHeight((prev) => (prev === next ? prev : next));
+  }, []);
+
+  const cardVerticalChrome = spacing['2xl'] * 2 + (isReviewMode ? 3 : 2);
+  const frontInnerSum = frontParts.header + frontParts.center + frontParts.footer;
+  const measuredFrontHeight = frontInnerSum > 0 ? frontInnerSum + cardVerticalChrome : 0;
+  const measuredBackHeight = backInnerHeight > 0 ? backInnerHeight + cardVerticalChrome : 0;
+  const { cardHeight, backOverflows } = useMemo(
+    () =>
+      computeSwipeCardHeight({
+        frontHeight: measuredFrontHeight,
+        backHeight: measuredBackHeight,
+        minHeight: MIN_CARD_HEIGHT,
+        maxHeight,
+      }),
+    [measuredFrontHeight, measuredBackHeight, maxHeight]
+  );
+
   useImperativeHandle(ref, () => ({
     flip() {
       if (!canFlipCard(exiting.value, swipeLocked ? swipeLocked.value : false)) return;
@@ -120,7 +186,7 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
     triggerSwipe(direction: 'right' | 'left') {
       exiting.value = true;
       if (direction === 'right') {
-        translateX.value = withTiming(SCREEN_WIDTH * 1.5, { duration: 280 });
+        translateX.value = withTiming(swipeExitXShared.value, { duration: 280 });
         rotation.value = withTiming(20, { duration: 280 });
       } else {
         translateX.value = withTiming(-160, { duration: 380 });
@@ -138,7 +204,7 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
       cardScale.value = withSpring(1, { damping: 14, stiffness: 120 });
       cardOpacity.value = withSpring(1, { damping: 14, stiffness: 120 });
     },
-  }), [exiting, swipeLocked, translateX, translateY, rotation, cardScale, cardOpacity, toggleFlip]);
+  }), [exiting, swipeLocked, swipeExitXShared, translateX, translateY, rotation, cardScale, cardOpacity, toggleFlip]);
 
   const isTopCard = stackIndex === 0;
 
@@ -157,9 +223,10 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
       if (panLocked.value) return;
       translateX.value = e.translationX;
       translateY.value = e.translationY;
+      const halfWidth = screenWidthShared.value / 2;
       rotation.value = interpolate(
         e.translationX,
-        [-SCREEN_WIDTH / 2, 0, SCREEN_WIDTH / 2],
+        [-halfWidth, 0, halfWidth],
         [-12, 0, 12],
         Extrapolation.CLAMP
       );
@@ -175,10 +242,11 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
         return;
       }
 
+      const threshold = swipeXThresholdShared.value;
       const swipedRight =
-        e.translationX > SWIPE_X_THRESHOLD || e.velocityX > VELOCITY_THRESHOLD;
+        e.translationX > threshold || e.velocityX > VELOCITY_THRESHOLD;
       const swipedLeft =
-        e.translationX < -SWIPE_X_THRESHOLD || e.velocityX < -VELOCITY_THRESHOLD;
+        e.translationX < -threshold || e.velocityX < -VELOCITY_THRESHOLD;
 
       const blocked = canSwipeShared.value === 0 && (swipedRight || swipedLeft);
 
@@ -190,7 +258,7 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
         runOnJS(haptic.error)();
       } else if (swipedRight) {
         exiting.value = true;
-        translateX.value = withTiming(SCREEN_WIDTH * 1.5, { duration: 280 });
+        translateX.value = withTiming(swipeExitXShared.value, { duration: 280 });
         rotation.value = withTiming(20, { duration: 280 });
         runOnJS(onSwipeRight)();
         runOnJS(haptic.success)();
@@ -256,7 +324,7 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
   const rightTint = useAnimatedStyle(() => ({
     opacity: interpolate(
       translateX.value,
-      [0, SWIPE_X_THRESHOLD],
+      [0, swipeXThresholdShared.value],
       [0, 0.12],
       Extrapolation.CLAMP
     ),
@@ -265,7 +333,7 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
   const leftTint = useAnimatedStyle(() => ({
     opacity: interpolate(
       translateX.value,
-      [-SWIPE_X_THRESHOLD, 0],
+      [-swipeXThresholdShared.value, 0],
       [0.12, 0],
       Extrapolation.CLAMP
     ),
@@ -293,17 +361,18 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
 
   return (
     <GestureDetector gesture={gesture}>
-      <Animated.View style={[styles.container, containerAnimStyle]}>
+      <Animated.View style={[styles.container, { width: cardWidth, height: cardHeight }, containerAnimStyle]}>
         <Animated.View
           style={[
             styles.card,
+            styles.frontFace,
             { backgroundColor: t.bgElevated, borderColor: isReviewMode ? palette.warning + '60' : t.border },
             isReviewMode && { borderWidth: 1.5 },
             frontStyle,
           ]}
           pointerEvents={isFlipped ? 'none' : 'auto'}
         >
-          <View style={styles.header}>
+          <View style={styles.header} onLayout={handleFrontHeaderLayout}>
             {isReviewMode && (
               <View style={styles.reviewBadge}>
                 <Text style={styles.reviewBadgeText}>{tr('learn.review')}</Text>
@@ -315,21 +384,23 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
           </View>
 
           <View style={styles.frontCenter}>
-            <Text style={[styles.termText, { color: t.text }]}>
-              {term.term}
-            </Text>
-            {isTopCard && (
-              <View style={styles.frontSpeak}>
-                <SpeakButton
-                  text={term.term}
-                  accessibilityLabel={tr('speech.playTerm', { term: term.term })}
-                  onPressIn={markSpeakPress}
-                />
-              </View>
-            )}
+            <View style={styles.frontCenterContent} onLayout={handleFrontCenterLayout}>
+              <Text style={[styles.termText, { color: t.text }]}>
+                {term.term}
+              </Text>
+              {isTopCard && (
+                <View style={styles.frontSpeak}>
+                  <SpeakButton
+                    text={term.term}
+                    accessibilityLabel={tr('speech.playTerm', { term: term.term })}
+                    onPressIn={markSpeakPress}
+                  />
+                </View>
+              )}
+            </View>
           </View>
 
-          <View style={styles.frontFooter}>
+          <View style={styles.frontFooter} onLayout={handleFrontFooterLayout}>
             <View style={styles.dots}>
               {[1, 2, 3].map((n) => (
                 <View
@@ -357,19 +428,20 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
           ]}
           pointerEvents={isFlipped ? 'auto' : 'none'}
         >
-          <View style={styles.backTitleRow}>
-            <Text style={[styles.backTitle, styles.backTitleText, { color: t.text }]}>
-              {term.term}
-            </Text>
-            {isTopCard && (
-              <SpeakButton
-                text={term.term}
-                accessibilityLabel={tr('speech.playTerm', { term: term.term })}
-                onPressIn={markSpeakPress}
-              />
-            )}
-          </View>
-          <View style={[styles.divider, { backgroundColor: t.border }]} />
+          <View style={styles.backMeasure} onLayout={handleBackMeasureLayout}>
+            <View style={styles.backTitleRow}>
+              <Text style={[styles.backTitle, styles.backTitleText, { color: t.text }]}>
+                {term.term}
+              </Text>
+              {isTopCard && (
+                <SpeakButton
+                  text={term.term}
+                  accessibilityLabel={tr('speech.playTerm', { term: term.term })}
+                  onPressIn={markSpeakPress}
+                />
+              )}
+            </View>
+            <View style={[styles.divider, { backgroundColor: t.border }]} />
 
             <View style={styles.backContent}>
               <Text style={[styles.definition, { color: t.textSecondary }]}>
@@ -420,6 +492,31 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
                 </View>
               )}
             </View>
+          </View>
+
+          {backOverflows && isTopCard && (
+            <View
+              style={[
+                styles.backOverflowBar,
+                { backgroundColor: t.bgElevated, borderTopColor: t.border },
+              ]}
+            >
+              <Pressable
+                onPressIn={markSpeakPress}
+                onPress={handleOpenTermDetail}
+                accessibilityRole="button"
+                accessibilityHint={tr('packs.openWordDetail', { term: term.term })}
+                style={({ pressed }) => [
+                  styles.showAllBtn,
+                  pressed && { opacity: 0.7 },
+                ]}
+              >
+                <Text style={[styles.showAllText, { color: accent }]}>
+                  {tr('explore.savedShowAll')}
+                </Text>
+              </Pressable>
+            </View>
+          )}
         </Animated.View>
 
         <Animated.View
@@ -440,12 +537,10 @@ export default SwipeCard;
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    width: CARD_WIDTH,
     alignSelf: 'center',
   },
   card: {
     width: '100%',
-    minHeight: 400,
     borderRadius: radius.xl,
     borderWidth: 1,
     padding: spacing['2xl'],
@@ -456,12 +551,19 @@ const styles = StyleSheet.create({
     shadowRadius: 24,
     elevation: 8,
   },
+  frontFace: {
+    height: '100%',
+  },
   backFace: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
+  },
+  backMeasure: {
+    width: '100%',
+    flexShrink: 0,
   },
   header: {
     flexDirection: 'row',
@@ -489,6 +591,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  frontCenterContent: {
+    width: '100%',
+    alignItems: 'center',
+    paddingVertical: spacing.md,
   },
   termText: {
     fontSize: 30,
@@ -538,7 +645,26 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   backContent: {
-    flex: 1,
+    width: '100%',
+  },
+  backOverflowBar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  showAllBtn: {
+    minHeight: 44,
+    minWidth: 44,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  showAllText: {
+    ...typography.footnote,
+    fontWeight: '600',
   },
   definition: {
     ...typography.body,
