@@ -26,6 +26,15 @@ import {
   resolveSelectedQuickScope,
   buildQuickQuizScope,
 } from '@/lib/quiz-scope-picker';
+import {
+  resolveQuizRunScopeIds,
+  resolveIdleScopeMode,
+  safeEnsureQuizPacks,
+  resolveQuizLaunchPackOutcome,
+  resolveStudyMissedOutcome,
+  shouldAutoPlayListenQuestion,
+  shouldResumePendingAdvance,
+} from '@/lib/quiz-session';
 import { packIdOfTerm } from '@/data/packs';
 import { buildStudyDeckPlan } from '@/lib/bookmarks';
 import { useTheme } from '@/lib/useTheme';
@@ -112,6 +121,7 @@ export default function QuizScreen() {
   const [isStartingQuiz, setIsStartingQuiz] = useState(false);
   const [startError, setStartError] = useState(false);
   const [isStartingMissedStudy, setIsStartingMissedStudy] = useState(false);
+  const [studyMissedError, setStudyMissedError] = useState(false);
   const [selectedQuickScope, setSelectedQuickScope] = useState<QuickQuizScopeId>('all');
   const [focusTick, setFocusTick] = useState(0);
   const speechAvailable = useSpeechAvailability();
@@ -177,6 +187,7 @@ export default function QuizScreen() {
   const startQuizRunIdRef = useRef(0);
   const studyMissedRunIdRef = useRef(0);
   const advanceTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pendingAdvanceRef = useRef(false);
 
   const borderGlow = useSharedValue(0);
   const shakeX = useSharedValue(0);
@@ -229,14 +240,20 @@ export default function QuizScreen() {
       clearTimeout(advanceTimer.current);
       advanceTimer.current = undefined;
     }
+    pendingAdvanceRef.current = false;
     studyMissedRunIdRef.current += 1;
     startQuizRunIdRef.current += 1;
+    startingQuizRef.current = false;
+    startingMissedStudyRef.current = false;
     stopSpeech();
     advancingRef.current = false;
     answeredRef.current = false;
     submittedRef.current = false;
     setQuizState('idle');
+    setIsStartingQuiz(false);
+    setIsStartingMissedStudy(false);
     setStartError(false);
+    setStudyMissedError(false);
     setAnswered(false);
     setLastCorrect(null);
     setSelectedOption(null);
@@ -247,10 +264,13 @@ export default function QuizScreen() {
 
   useEffect(() => () => {
     mountedRef.current = false;
+    focusedRef.current = false;
+    pendingAdvanceRef.current = false;
     if (advanceTimer.current) {
       clearTimeout(advanceTimer.current);
       advanceTimer.current = undefined;
     }
+    stopSpeech();
   }, []);
 
   useEffect(() => {
@@ -270,7 +290,10 @@ export default function QuizScreen() {
     lastScopeRef.current = quizScope;
     lastScopeKeyRef.current = scopeKey;
     startQuizRunIdRef.current += 1;
+    startingQuizRef.current = false;
+    setIsStartingQuiz(false);
     setStartError(false);
+    setStudyMissedError(false);
     if (quizState === 'results') {
       resetToIdle();
     }
@@ -284,22 +307,19 @@ export default function QuizScreen() {
       mode === 'listen' && !listenAvailability.enabled && listenAvailability.reason === 'noVoice'
         ? 'definition'
         : mode;
-    const scopeIds = overrideScope ? [...overrideScope.ids] : quizScope?.ids;
+    const scopeIds = resolveQuizRunScopeIds(overrideScope, quizScope);
     const qs = generateQuiz(effectiveMode, scopeIds, overrideSize);
     if (qs.length === 0) return false;
 
     studyMissedRunIdRef.current += 1;
+    startingMissedStudyRef.current = false;
+    setIsStartingMissedStudy(false);
+    pendingAdvanceRef.current = false;
     if (advanceTimer.current) {
       clearTimeout(advanceTimer.current);
       advanceTimer.current = undefined;
     }
     stopSpeech();
-    if (overrideScope) {
-      // Only commit the new scope after a quiz is actually generated.
-      lastScopeRef.current = overrideScope;
-      lastScopeKeyRef.current = getQuizScopeKey(overrideScope);
-      setQuizScope(overrideScope);
-    }
     advancingRef.current = false;
     answeredRef.current = false;
     submittedRef.current = false;
@@ -314,12 +334,13 @@ export default function QuizScreen() {
     setSpeechFailed(false);
     setResults(new Array(qs.length).fill(null));
     setStartError(false);
+    setStudyMissedError(false);
     setQuizState('active');
     borderGlow.value = 0;
     shakeX.value = 0;
     cardKey.value = cardKey.value + 1;
     return true;
-  }, [generateQuiz, mode, listenAvailability.enabled, listenAvailability.reason, quizScope, setQuizScope, borderGlow, shakeX, cardKey]);
+  }, [generateQuiz, mode, listenAvailability.enabled, listenAvailability.reason, quizScope, borderGlow, shakeX, cardKey]);
 
   useEffect(() => {
     if (!activePackId) return;
@@ -395,6 +416,7 @@ export default function QuizScreen() {
   ) => {
     if (startingQuizRef.current) return;
     setStartError(false);
+    setStudyMissedError(false);
 
     const packIdsToLoad = quizPackIdsToLoad(
       candidateIds,
@@ -419,22 +441,28 @@ export default function QuizScreen() {
     startingQuizRef.current = true;
     setIsStartingQuiz(true);
     try {
-      await ensurePacks(packIdsToLoad);
-      if (!mountedRef.current || !focusedRef.current || startQuizRunIdRef.current !== runId) {
+      const packsLoadedOk = await safeEnsureQuizPacks(ensurePacks, packIdsToLoad);
+      const outcome = resolveQuizLaunchPackOutcome({
+        isMounted: mountedRef.current,
+        isFocused: focusedRef.current,
+        isCurrentRun: startQuizRunIdRef.current === runId,
+        packsLoaded: packsLoadedOk,
+      });
+      if (outcome === 'ignore') return;
+      if (outcome === 'error') {
+        setStartError(true);
         return;
       }
       const started = startQuizWithScope(options?.overrideScope, options?.overrideSize);
       if (!started) {
         setStartError(true);
       }
-    } catch {
-      if (mountedRef.current && focusedRef.current && startQuizRunIdRef.current === runId) {
-        setStartError(true);
-      }
     } finally {
-      startingQuizRef.current = false;
-      if (mountedRef.current) {
-        setIsStartingQuiz(false);
+      if (startQuizRunIdRef.current === runId) {
+        startingQuizRef.current = false;
+        if (mountedRef.current) {
+          setIsStartingQuiz(false);
+        }
       }
     }
   }, [ensurePacks, getPackTerms, startQuizWithScope]);
@@ -451,12 +479,11 @@ export default function QuizScreen() {
       tr(QUICK_SCOPE_LABEL_KEYS[activeQuickScopeOption.id])
     );
     if (nextScope === null) {
-      setQuizScope(null);
       await launchQuiz(Object.keys(useAppStore.getState().progress));
       return;
     }
     await launchQuiz(nextScope.ids, { overrideScope: nextScope, minBox: 1 });
-  }, [quizScope, activeQuickScopeOption, tr, setQuizScope, launchQuiz]);
+  }, [quizScope, activeQuickScopeOption, tr, launchQuiz]);
 
   const handleRetryMissed = useCallback(async () => {
     if (!canRetryMissed || startingQuizRef.current) return;
@@ -475,6 +502,8 @@ export default function QuizScreen() {
     const missedIds = review.missedIds;
     if (missedIds.length === 0) return;
 
+    setStudyMissedError(false);
+
     const initialPlan = buildStudyDeckPlan(missedIds, {
       getTermById,
       packIdOfTerm,
@@ -488,25 +517,38 @@ export default function QuizScreen() {
     setIsStartingMissedStudy(true);
     try {
       stopSpeech();
-      if (initialPlan.needsPackLoad) {
-        await ensurePacks(initialPlan.packIdsToLoad);
-        if (!mountedRef.current || studyMissedRunIdRef.current !== runId) return;
-      }
-
-      const finalPlan = buildStudyDeckPlan(missedIds, {
-        getTermById,
-        packIdOfTerm,
-        isPackLoaded: (packId) => getPackTerms(packId).length > 0,
+      const packsLoadedOk = initialPlan.needsPackLoad
+        ? await safeEnsureQuizPacks(ensurePacks, initialPlan.packIdsToLoad)
+        : true;
+      const finalPlan = packsLoadedOk
+        ? buildStudyDeckPlan(missedIds, {
+            getTermById,
+            packIdOfTerm,
+            isPackLoaded: (packId) => getPackTerms(packId).length > 0,
+          })
+        : null;
+      const outcome = resolveStudyMissedOutcome({
+        isMounted: mountedRef.current,
+        isFocused: focusedRef.current,
+        isCurrentRun: studyMissedRunIdRef.current === runId,
+        packsLoaded: packsLoadedOk,
+        resolvedTermCount: finalPlan ? finalPlan.terms.length : 0,
       });
-      if (finalPlan.terms.length === 0) return;
+      if (outcome === 'ignore') return;
+      if (outcome === 'error' || !finalPlan) {
+        setStudyMissedError(true);
+        return;
+      }
 
       setReviewMode(false);
       setStudyDeck({ terms: finalPlan.terms, label: tr('quiz.missedTitle') });
       router.navigate('/(tabs)/learn' as unknown as Parameters<typeof router.navigate>[0]);
     } finally {
-      startingMissedStudyRef.current = false;
-      if (mountedRef.current) {
-        setIsStartingMissedStudy(false);
+      if (studyMissedRunIdRef.current === runId) {
+        startingMissedStudyRef.current = false;
+        if (mountedRef.current) {
+          setIsStartingMissedStudy(false);
+        }
       }
     }
   }, [ensurePacks, getPackTerms, getTermById, review.missedIds, router, setReviewMode, setStudyDeck, tr]);
@@ -514,6 +556,7 @@ export default function QuizScreen() {
   const advanceToNext = useCallback((wasCorrect: boolean) => {
     if (advancingRef.current) return;
     advancingRef.current = true;
+    pendingAdvanceRef.current = false;
     if (advanceTimer.current) {
       clearTimeout(advanceTimer.current);
       advanceTimer.current = undefined;
@@ -561,9 +604,18 @@ export default function QuizScreen() {
         withTiming(1, { duration: 200 }),
         withDelay(200, withTiming(0, { duration: 300 })),
       );
+      pendingAdvanceRef.current = true;
       if (advanceTimer.current) clearTimeout(advanceTimer.current);
       advanceTimer.current = setTimeout(() => {
         advanceTimer.current = undefined;
+        if (!mountedRef.current) {
+          pendingAdvanceRef.current = false;
+          return;
+        }
+        if (!focusedRef.current) {
+          return;
+        }
+        pendingAdvanceRef.current = false;
         advanceToNext(true);
       }, 600);
     } else {
@@ -599,18 +651,25 @@ export default function QuizScreen() {
   const listenKind = activeQuestion?.listen ? listenQuestionKind(speechAvailable, speechFailed) : null;
 
   const playListenTerm = useCallback(() => {
+    if (!focusedRef.current) return;
     const q = questions[currentQ];
     if (!q?.listen) return;
     speak(q.term.term, {
       rate: useAppStore.getState().speechRate,
-      onError: () => setSpeechFailed(true),
+      onError: () => {
+        if (mountedRef.current) {
+          setSpeechFailed(true);
+        }
+      },
     });
   }, [questions, currentQ]);
 
   // New question: stop the previous audio; a spoken listen question plays its term once.
   useEffect(() => {
     stopSpeech();
-    if (listenKind === 'audio') playListenTerm();
+    if (shouldAutoPlayListenQuestion({ isFocused: focusedRef.current, quizState, listenKind })) {
+      playListenTerm();
+    }
   }, [quizState, currentQ, questions, listenKind, playListenTerm]);
 
   useFocusEffect(
@@ -620,10 +679,40 @@ export default function QuizScreen() {
       return () => {
         focusedRef.current = false;
         startQuizRunIdRef.current += 1;
+        studyMissedRunIdRef.current += 1;
+        startingQuizRef.current = false;
+        startingMissedStudyRef.current = false;
+        if (mountedRef.current) {
+          setIsStartingQuiz(false);
+          setIsStartingMissedStudy(false);
+        }
+        if (advanceTimer.current) {
+          clearTimeout(advanceTimer.current);
+          advanceTimer.current = undefined;
+        }
         stopSpeech();
       };
     }, [])
   );
+
+  // Resume an interrupted post-correct advance when focus returns so the quiz never stalls.
+  useEffect(() => {
+    if (
+      shouldResumePendingAdvance({
+        isFocused: focusedRef.current,
+        quizState,
+        answered,
+        lastCorrect,
+        pendingAdvance: pendingAdvanceRef.current,
+        hasActiveTimer: advanceTimer.current !== undefined,
+        isAdvancing: advancingRef.current,
+      })
+    ) {
+      pendingAdvanceRef.current = false;
+      // `false`: `score` already includes this correct answer in the rendered state.
+      advanceToNext(false);
+    }
+  }, [focusTick, quizState, answered, lastCorrect, advanceToNext]);
 
   // Keep local mode synced to the stored preference while idle:
   // fall back to 'definition' when voice is unavailable without overwriting lastQuizMode,
@@ -819,6 +908,7 @@ export default function QuizScreen() {
               { color: colors.danger },
               isArabic && { writingDirection: 'rtl' },
             ]}
+            accessibilityRole="alert"
             accessibilityLiveRegion="polite"
           >
             {tr('quiz.startFailed')}
@@ -839,7 +929,7 @@ export default function QuizScreen() {
           contentContainerStyle={styles.idleScrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {quizScope ? (
+          {resolveIdleScopeMode(quizScope) === 'external' && quizScope ? (
             <Animated.View entering={FadeIn.duration(300)} style={styles.emptyInner}>
               <Target size={32} color={scopedReady >= MIN_SCOPED_QUIZ_SIZE ? accent : t.textMuted} strokeWidth={1.5} />
               <Text style={[typography.headline, { color: t.text, marginTop: spacing.xl, textAlign: 'center' }]}>
@@ -1147,6 +1237,7 @@ export default function QuizScreen() {
                     { color: colors.danger },
                     isArabic && { writingDirection: 'rtl' },
                   ]}
+                  accessibilityRole="alert"
                   accessibilityLiveRegion="polite"
                 >
                   {tr('quiz.startFailed')}
@@ -1173,6 +1264,20 @@ export default function QuizScreen() {
                   </Text>
                 </Pressable>
               </Animated.View>
+              {studyMissedError && (
+                <Text
+                  style={[
+                    typography.footnote,
+                    styles.startErrorText,
+                    { color: colors.danger },
+                    isArabic && { writingDirection: 'rtl' },
+                  ]}
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                >
+                  {tr('packs.loadError')}
+                </Text>
+              )}
 
               <Animated.View style={[styles.secondaryRetryBtnWrap, retryBtnStyle]}>
                 <Pressable
