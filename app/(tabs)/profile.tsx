@@ -28,6 +28,7 @@ import { buildShareSummary } from '@/lib/share-summary';
 import { shareText, ShareTextResult } from '@/lib/share-text';
 import { DAILY_GOAL_OPTIONS, effectiveTodayCount } from '@/lib/daily-goal';
 import { getLocalDateString } from '@/lib/date-utils';
+import { clampLevelProgress, shouldMirrorForwardChevron } from '@/lib/text-utils';
 import { SPEECH_RATES } from '@/lib/speech-logic';
 import { buildBadgeShowcase } from '@/lib/badge-showcase';
 import { computeCategoryProgress } from '@/lib/category-progress';
@@ -67,6 +68,12 @@ export default function ProfileScreen() {
   const isArabic = language === 'ar';
   const rowDir = isArabic && !I18nManager.isRTL ? 'row-reverse' : 'row';
   const textDirStyle = isArabic ? ({ writingDirection: 'rtl', textAlign: 'right' } as const) : undefined;
+  const forwardChevronStyle = shouldMirrorForwardChevron(rowDir, I18nManager.isRTL)
+    ? { transform: [{ scaleX: -1 }] }
+    : undefined;
+  const rowForwardChevronStyle = shouldMirrorForwardChevron('row', I18nManager.isRTL)
+    ? { transform: [{ scaleX: -1 }] }
+    : undefined;
 
   const progressValues = Object.values(progress);
   const stats = getStats(progressValues);
@@ -87,7 +94,7 @@ export default function ProfileScreen() {
   const isPremium = hasActivePremium();
   const levelInfo = getLevel();
   const league = getLeague();
-  const levelProgress = levelInfo.currentXp / levelInfo.nextLevelXp;
+  const levelProgress = clampLevelProgress(levelInfo.currentXp, levelInfo.nextLevelXp);
 
   const localeMap: Record<string, string> = {
     tr: 'tr-TR', en: 'en-US', de: 'de-DE', fr: 'fr-FR',
@@ -452,7 +459,6 @@ export default function ProfileScreen() {
                 const box = idx + 1;
                 const ratio = totalBoxedWords > 0 ? Math.min(1, Math.max(0, count / totalBoxedWords)) : 0;
                 const isStartingThisBox = startingBoxDeck === box;
-                const shouldFlipChevron = isArabic || I18nManager.isRTL;
                 const rowContent = (
                   <>
                     <Text
@@ -503,7 +509,7 @@ export default function ProfileScreen() {
                             size={14}
                             color={t.textTertiary}
                             strokeWidth={2}
-                            style={shouldFlipChevron ? { transform: [{ scaleX: -1 }] } : undefined}
+                            style={forwardChevronStyle}
                           />
                         )
                       )}
@@ -733,7 +739,7 @@ export default function ProfileScreen() {
                       size={14}
                       color={t.textTertiary}
                       strokeWidth={1.5}
-                      style={isArabic && !I18nManager.isRTL ? { transform: [{ rotate: '180deg' }] } : undefined}
+                      style={forwardChevronStyle}
                     />
                   </Pressable>
                 );
@@ -871,7 +877,7 @@ export default function ProfileScreen() {
                     size={14}
                     color={t.textTertiary}
                     strokeWidth={1.5}
-                    style={isArabic ? { transform: [{ rotate: '180deg' }] } : undefined}
+                    style={forwardChevronStyle}
                   />
                 </Pressable>
               );
@@ -1032,7 +1038,7 @@ export default function ProfileScreen() {
                   <Text style={[typography.subhead, { color: t.textSecondary }]}>
                     {user.user_metadata?.username || '---'}
                   </Text>
-                  <ChevronRight size={14} color={t.textTertiary} strokeWidth={1.5} />
+                  <ChevronRight size={14} color={t.textTertiary} strokeWidth={1.5} style={rowForwardChevronStyle} />
                 </View>
               </Pressable>
 
@@ -1139,7 +1145,7 @@ export default function ProfileScreen() {
                 <LogIn size={14} color={accent} strokeWidth={1.5} />
                 <Text style={[typography.body, { color: t.text }]}>{tr('profile.signUpToSync')}</Text>
               </View>
-              <ChevronRight size={14} color={t.textTertiary} strokeWidth={1.5} />
+              <ChevronRight size={14} color={t.textTertiary} strokeWidth={1.5} style={rowForwardChevronStyle} />
             </Pressable>
           )}
         </View>

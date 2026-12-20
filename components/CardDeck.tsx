@@ -118,6 +118,7 @@ export default function CardDeck({
     pendingEnergySpentRef.current = false;
     animatingRef.current = false;
     swipeLocked.value = false;
+    cardRef.current?.reset();
 
     if (
       shouldRefundCancelledSwipe({

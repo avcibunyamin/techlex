@@ -664,7 +664,12 @@ export default function PacksScreen() {
 
         <View style={[styles.deckHeader, rowStyle]}>
           <View style={styles.deckHeaderTitleWrap}>
-            <Pressable onPress={handleBackToPacks} hitSlop={12}>
+            <Pressable
+              onPress={handleBackToPacks}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityHint={tr('common.back')}
+            >
               <Text
                 style={[typography.headline, { color: t.text }, textDirStyle]}
                 numberOfLines={1}
@@ -730,6 +735,10 @@ export default function PacksScreen() {
             {!filteredSession && (
               <Pressable
                 disabled={!canToggleReview}
+                hitSlop={4}
+                accessibilityRole="button"
+                accessibilityLabel={tr(packReviewMode ? 'learn.newTerms' : 'learn.reviewMode')}
+                accessibilityState={{ disabled: !canToggleReview }}
                 onPress={() => {
                   if (packReviewMode) {
                     handleStartPack(studyingPack, false);
@@ -754,7 +763,13 @@ export default function PacksScreen() {
               </Pressable>
             )}
 
-            <Pressable onPress={handleBackToPacks} hitSlop={12} style={styles.closeBtn}>
+            <Pressable
+              onPress={handleBackToPacks}
+              hitSlop={12}
+              style={styles.closeBtn}
+              accessibilityRole="button"
+              accessibilityLabel={tr('common.close')}
+            >
               <X size={22} color={t.textTertiary} strokeWidth={2} />
             </Pressable>
           </View>
