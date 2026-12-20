@@ -41,6 +41,7 @@ import {
   isStruggling,
   wrongCount,
 } from '@/lib/pack-filter';
+import { dailyReviewMissingPacks } from '@/lib/daily-review-load';
 import { useTheme } from '@/lib/useTheme';
 import { colors, spacing, radius, typography } from '@/constants/theme';
 import {
@@ -57,6 +58,7 @@ type GroupFilter = 'all' | PackGroup;
 
 const LEITNER_BOXES: LeitnerBox[] = [1, 2, 3, 4, 5];
 const SEARCH_DEBOUNCE_MS = 200;
+const DAILY_REVIEW_LOAD_KEY = '__daily__';
 
 export default function PacksScreen() {
   const { colors: t, accent } = useTheme();
@@ -545,6 +547,46 @@ export default function PacksScreen() {
     setDailySession({ terms: queue.items, total: queue.totalDue });
   }, [getDailyReviewQueue]);
 
+  const openDailyReview = useCallback(async (): Promise<void> => {
+    if (loadingPackRef.current) return;
+
+    const missingPackIds = dailyReviewMissingPacks(
+      progressPackIds,
+      packs,
+      (id) => getPackTerms(id).length > 0
+    );
+
+    if (missingPackIds.length === 0) {
+      setLoadErrorPackId(null);
+      startDailyReview();
+      return;
+    }
+
+    loadingPackRef.current = true;
+    setLoadingPackId(DAILY_REVIEW_LOAD_KEY);
+    setLoadErrorPackId(null);
+
+    try {
+      const ok = await ensurePacks(missingPackIds);
+      if (!mountedRef.current) return;
+      if (!ok) {
+        setDailySession(null);
+        setLoadErrorPackId(DAILY_REVIEW_LOAD_KEY);
+        return;
+      }
+      startDailyReview();
+    } catch {
+      if (!mountedRef.current) return;
+      setDailySession(null);
+      setLoadErrorPackId(DAILY_REVIEW_LOAD_KEY);
+    } finally {
+      loadingPackRef.current = false;
+      if (mountedRef.current) {
+        setLoadingPackId(null);
+      }
+    }
+  }, [progressPackIds, packs, getPackTerms, ensurePacks, startDailyReview]);
+
   const handleCloseDailyReview = useCallback(() => {
     setDailySession(null);
     setPackReviewMode(false);
@@ -564,35 +606,9 @@ export default function PacksScreen() {
       return;
     }
     if (!isLoaded || didAutoDailyRef.current) return;
-
-    const missingPackIds = progressPackIds.filter(
-      (id) => getPackTerms(id).length === 0 && packs.some((p) => p.id === id && Boolean(p.load))
-    );
-    if (missingPackIds.length === 0) {
-      didAutoDailyRef.current = true;
-      startDailyReview();
-      return;
-    }
-
-    let cancelled = false;
-    void ensurePacks(missingPackIds).finally(() => {
-      if (cancelled || !mountedRef.current || didAutoDailyRef.current) return;
-      didAutoDailyRef.current = true;
-      startDailyReview();
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    isLoaded,
-    packsLoaded,
-    params.daily,
-    progressPackIds,
-    packs,
-    getPackTerms,
-    ensurePacks,
-    startDailyReview,
-  ]);
+    didAutoDailyRef.current = true;
+    void openDailyReview();
+  }, [isLoaded, params.daily, openDailyReview]);
 
   const handleContinueLastPack = useCallback(() => {
     setDailySession(null);
@@ -629,7 +645,9 @@ export default function PacksScreen() {
           streak={streak}
           lastPackTitle={lastPackTitle}
           onClose={handleCloseDailyReview}
-          onRestart={startDailyReview}
+          onRestart={() => {
+            void openDailyReview();
+          }}
           onContinuePack={handleContinueLastPack}
         />
       </SafeAreaView>
@@ -1112,7 +1130,9 @@ export default function PacksScreen() {
             hasProgress={hasProgress}
             language={language}
             lastPackTitle={lastPackTitle}
-            onStart={startDailyReview}
+            onStart={() => {
+              void openDailyReview();
+            }}
             onContinuePack={handleContinueLastPack}
           />
         </View>
