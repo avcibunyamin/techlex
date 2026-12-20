@@ -55,3 +55,49 @@ export function resolveLearnModeToggle(
     labelKey: 'learn.reviewMode',
   };
 }
+
+export type LearnRefocusInput = {
+  readonly currentPhase: LearnPhase;
+  readonly previousStudyDeck: object | null;
+  readonly nextStudyDeck: object | null;
+  readonly previousReviewMode: boolean;
+  readonly nextReviewMode: boolean;
+};
+
+export type LearnRefocusResult = {
+  readonly phase: LearnPhase;
+  readonly shouldRestart: boolean;
+};
+
+function normalizeStudyDeckRef(deck: object | null | undefined): object | null {
+  return typeof deck === 'object' && deck !== null ? deck : null;
+}
+
+/**
+ * Resolve phase and deck restart when the Learn tab regains focus.
+ * Preserves currentPhase ('choose', 'deck', or 'daily') without restarting
+ * when neither studyDeck object reference nor reviewMode changed while unfocused.
+ */
+export function resolveLearnRefocus(
+  input: LearnRefocusInput
+): LearnRefocusResult {
+  const prevStudyDeck = normalizeStudyDeckRef(input.previousStudyDeck);
+  const nextStudyDeck = normalizeStudyDeckRef(input.nextStudyDeck);
+  const studyDeckChanged = prevStudyDeck !== nextStudyDeck;
+  const reviewModeChanged = input.previousReviewMode !== input.nextReviewMode;
+
+  if (!studyDeckChanged && !reviewModeChanged) {
+    return {
+      phase: input.currentPhase,
+      shouldRestart: false,
+    };
+  }
+
+  return {
+    phase: resolveLearnFocusPhase({
+      hasStudyDeck: nextStudyDeck !== null,
+      reviewMode: input.nextReviewMode,
+    }),
+    shouldRestart: true,
+  };
+}

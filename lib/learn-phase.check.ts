@@ -1,7 +1,10 @@
 import {
+  LearnPhase,
+  LearnModeToggleState,
+  LearnRefocusResult,
   resolveLearnFocusPhase,
   resolveLearnModeToggle,
-  LearnModeToggleState,
+  resolveLearnRefocus,
 } from './learn-phase';
 
 let passed = 0;
@@ -152,6 +155,418 @@ assertToggle(
     throw new Error('resolveLearnModeToggle immutability check failed');
   }
   passed += 1;
+}
+
+function assertRefocus(
+  actual: LearnRefocusResult,
+  expected: LearnRefocusResult,
+  label: string
+): void {
+  if (
+    actual.phase !== expected.phase ||
+    actual.shouldRestart !== expected.shouldRestart
+  ) {
+    throw new Error(
+      `${label}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`
+    );
+  }
+  passed += 1;
+}
+
+// Fixture deck objects; pairs share identical content but distinct references.
+const savedDeck1 = Object.freeze({
+  label: 'Saved',
+  terms: Object.freeze([{ id: 'ngsl-0001' }, { id: 'ngsl-0002' }]),
+});
+const savedDeck1Clone = Object.freeze({
+  label: 'Saved',
+  terms: Object.freeze([{ id: 'ngsl-0001' }, { id: 'ngsl-0002' }]),
+});
+const boxDeck = Object.freeze({
+  label: 'Box 2',
+  terms: Object.freeze([{ id: 'ngsl-0003' }]),
+});
+const quizMissedDeck1 = Object.freeze({
+  label: 'Missed',
+  terms: Object.freeze([{ id: 'ngsl-0010' }, { id: 'ngsl-0011' }]),
+});
+const quizMissedDeck2 = Object.freeze({
+  label: 'Missed',
+  terms: Object.freeze([{ id: 'ngsl-0010' }, { id: 'ngsl-0011' }]),
+});
+
+// resolveLearnRefocus: no change preserves phase without restart.
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'choose',
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  }),
+  { phase: 'choose', shouldRestart: false },
+  'choose unchanged stays choose without restart'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  }),
+  { phase: 'deck', shouldRestart: false },
+  'normal deck unchanged stays deck without restart'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: true,
+    nextReviewMode: true,
+  }),
+  { phase: 'deck', shouldRestart: false },
+  'review deck unchanged stays deck without restart'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: savedDeck1,
+    nextStudyDeck: savedDeck1,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  }),
+  { phase: 'deck', shouldRestart: false },
+  'same study deck object on deck stays deck without restart'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'choose',
+    previousStudyDeck: savedDeck1,
+    nextStudyDeck: savedDeck1,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  }),
+  { phase: 'choose', shouldRestart: false },
+  'same study deck object on choose stays choose without restart'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'daily',
+    previousStudyDeck: savedDeck1,
+    nextStudyDeck: savedDeck1,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  }),
+  { phase: 'daily', shouldRestart: false },
+  'same study deck object on daily stays daily without restart'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'daily',
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  }),
+  { phase: 'daily', shouldRestart: false },
+  'daily unchanged stays daily without restart'
+);
+
+// resolveLearnRefocus: same-content new deck object triggers deck + restart.
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: savedDeck1,
+    nextStudyDeck: savedDeck1Clone,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'same-content new study deck object from deck restarts deck'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'choose',
+    previousStudyDeck: savedDeck1,
+    nextStudyDeck: savedDeck1Clone,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'same-content new study deck object from choose opens deck and restarts'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'daily',
+    previousStudyDeck: savedDeck1,
+    nextStudyDeck: savedDeck1Clone,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'same-content new study deck object from daily opens deck and restarts'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: quizMissedDeck1,
+    nextStudyDeck: quizMissedDeck2,
+    previousReviewMode: true,
+    nextReviewMode: true,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'same-content new missed deck object with reviewMode on restarts deck'
+);
+
+// resolveLearnRefocus: new or replaced studyDeck opens deck and restarts.
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'choose',
+    previousStudyDeck: null,
+    nextStudyDeck: savedDeck1,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'new studyDeck from choose opens deck with restart'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'daily',
+    previousStudyDeck: null,
+    nextStudyDeck: savedDeck1,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'new studyDeck from daily opens deck with restart'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: savedDeck1,
+    nextStudyDeck: boxDeck,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'replaced studyDeck restarts deck'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: null,
+    nextStudyDeck: savedDeck1,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'new studyDeck from normal deck restarts deck'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'daily',
+    previousStudyDeck: null,
+    nextStudyDeck: savedDeck1,
+    previousReviewMode: true,
+    nextReviewMode: false,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'new studyDeck with simultaneous reviewMode change opens deck with restart'
+);
+
+// resolveLearnRefocus: cleared studyDeck resolves by next reviewMode and restarts.
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: savedDeck1,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  }),
+  { phase: 'choose', shouldRestart: true },
+  'cleared studyDeck with reviewMode off returns choose with restart'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: savedDeck1,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: true,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'cleared studyDeck with reviewMode on stays deck with restart'
+);
+
+// resolveLearnRefocus: reviewMode change (same studyDeck) resolves phase and restarts.
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'choose',
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: true,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'reviewMode enabled from choose opens deck with restart'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'daily',
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: true,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'reviewMode enabled from daily opens deck with restart'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: true,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'reviewMode enabled from normal deck restarts deck'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: true,
+    nextReviewMode: false,
+  }),
+  { phase: 'choose', shouldRestart: true },
+  'reviewMode disabled with no studyDeck returns choose with restart'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: savedDeck1,
+    nextStudyDeck: savedDeck1,
+    previousReviewMode: false,
+    nextReviewMode: true,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'reviewMode enabled with studyDeck stays deck and restarts'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: savedDeck1,
+    nextStudyDeck: savedDeck1,
+    previousReviewMode: true,
+    nextReviewMode: false,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'reviewMode disabled with studyDeck stays deck and restarts'
+);
+
+// Input immutability check for resolveLearnRefocus
+{
+  const frozenRefocusInput = Object.freeze({
+    currentPhase: 'daily' as const,
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: false,
+  });
+  const result = resolveLearnRefocus(frozenRefocusInput);
+  if (
+    result.phase !== 'daily' ||
+    result.shouldRestart !== false ||
+    frozenRefocusInput.currentPhase !== 'daily' ||
+    frozenRefocusInput.previousStudyDeck !== null ||
+    frozenRefocusInput.nextStudyDeck !== null ||
+    frozenRefocusInput.previousReviewMode !== false ||
+    frozenRefocusInput.nextReviewMode !== false
+  ) {
+    throw new Error('resolveLearnRefocus immutability check failed');
+  }
+  passed += 1;
+}
+
+// Multi-step blur/refocus simulation using an explicit state object.
+{
+  const sim: {
+    phase: LearnPhase;
+    studyDeck: object | null;
+    reviewMode: boolean;
+    restartCount: number;
+    blurStudyDeck: object | null;
+    blurReviewMode: boolean;
+  } = {
+    phase: 'deck',
+    studyDeck: null,
+    reviewMode: false,
+    restartCount: 0,
+    blurStudyDeck: null,
+    blurReviewMode: false,
+  };
+
+  const blur = (): void => {
+    sim.blurStudyDeck = sim.studyDeck;
+    sim.blurReviewMode = sim.reviewMode;
+  };
+
+  const refocus = (label: string, expected: LearnRefocusResult, expectedRestarts: number): void => {
+    const result = resolveLearnRefocus({
+      currentPhase: sim.phase,
+      previousStudyDeck: sim.blurStudyDeck,
+      nextStudyDeck: sim.studyDeck,
+      previousReviewMode: sim.blurReviewMode,
+      nextReviewMode: sim.reviewMode,
+    });
+    sim.phase = result.phase;
+    if (result.shouldRestart) {
+      sim.restartCount += 1;
+    }
+    assertRefocus(result, expected, label);
+    assertEqual(sim.restartCount, expectedRestarts, `${label} restartCount`);
+  };
+
+  // 1. normal deck -> /term/[id] -> return
+  blur();
+  refocus('sim normal deck return', { phase: 'deck', shouldRestart: false }, 0);
+
+  // 2. daily review -> /term/[id] -> return
+  sim.phase = 'daily';
+  blur();
+  refocus('sim daily return', { phase: 'daily', shouldRestart: false }, 0);
+
+  // 3. study deck -> /term/[id] -> return (same object reference)
+  sim.phase = 'deck';
+  sim.studyDeck = savedDeck1;
+  blur();
+  refocus('sim study deck same object return', { phase: 'deck', shouldRestart: false }, 0);
+
+  // 4. study deck -> Explore "Kaydettiklerimle çalış" again (same content, new object)
+  blur();
+  sim.studyDeck = savedDeck1Clone;
+  refocus('sim same-content new study deck', { phase: 'deck', shouldRestart: true }, 1);
+
+  // 5. daily review -> Quiz "Yanlışları çalış" sets new studyDeck -> return
+  sim.phase = 'daily';
+  sim.studyDeck = null;
+  sim.reviewMode = false;
+  blur();
+  sim.studyDeck = quizMissedDeck1;
+  refocus('sim daily -> external studyDeck', { phase: 'deck', shouldRestart: true }, 2);
+
+  // 6. review deck -> external screen clears reviewMode -> return
+  sim.phase = 'deck';
+  sim.studyDeck = null;
+  sim.reviewMode = true;
+  blur();
+  sim.reviewMode = false;
+  refocus('sim review -> external clear reviewMode', { phase: 'choose', shouldRestart: true }, 3);
 }
 
 console.log(`learn-phase: ${passed} checks passed`);

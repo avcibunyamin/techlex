@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { X, RotateCcw, BookOpen, Zap, Infinity, Flame, ChevronRight } from 'lucide-react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useAppStore } from '@/lib/store';
+import { StudyDeck, useAppStore } from '@/lib/store';
 import { packIdOfTerm } from '@/data/packs';
 import {
   dailyReviewMissingPacks,
@@ -15,6 +15,7 @@ import {
   LearnPhase,
   resolveLearnFocusPhase,
   resolveLearnModeToggle,
+  resolveLearnRefocus,
 } from '@/lib/learn-phase';
 import {
   LearnDeckMode,
@@ -45,11 +46,19 @@ export default function LearnScreen() {
   const [focusTick, setFocusTick] = useState(0);
   const [restartCount, setRestartCount] = useState(0);
   const [dailyLoadError, setDailyLoadError] = useState(false);
-  const hasFocusedOnceRef = useRef(false);
+  const phaseRef = useRef<LearnPhase>(phase);
+  const lastBlurStateRef = useRef<{
+    studyDeck: StudyDeck | null;
+    reviewMode: boolean;
+  } | null>(null);
   const mountedRef = useRef(true);
   const focusedRef = useRef(false);
   const loadingDailyRef = useRef(false);
   const dailyLoadRunRef = useRef(0);
+
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
 
   const cancelPendingDailyLoad = useCallback(() => {
     dailyLoadRunRef.current += 1;
@@ -183,22 +192,35 @@ export default function LearnScreen() {
       refreshStreak();
       setFocusTick((n) => n + 1);
       const { studyDeck: activeStudyDeck, reviewMode: activeReviewMode } = useAppStore.getState();
-      const nextPhase = resolveLearnFocusPhase({
-        hasStudyDeck: Boolean(activeStudyDeck),
-        reviewMode: activeReviewMode,
-      });
-      setPhase(nextPhase);
-      if (nextPhase === 'deck' && hasFocusedOnceRef.current) {
-        setRestartCount((n) => n + 1);
+      if (lastBlurStateRef.current === null) {
+        const initialPhase = resolveLearnFocusPhase({
+          hasStudyDeck: activeStudyDeck !== null,
+          reviewMode: activeReviewMode,
+        });
+        setPhase(initialPhase);
+      } else {
+        const refocus = resolveLearnRefocus({
+          currentPhase: phaseRef.current,
+          previousStudyDeck: lastBlurStateRef.current.studyDeck,
+          nextStudyDeck: activeStudyDeck,
+          previousReviewMode: lastBlurStateRef.current.reviewMode,
+          nextReviewMode: activeReviewMode,
+        });
+        setPhase(refocus.phase);
+        if (refocus.shouldRestart) {
+          setRestartCount((n) => n + 1);
+        }
       }
-      hasFocusedOnceRef.current = true;
       return () => {
         focusedRef.current = false;
         cancelPendingDailyLoad();
-        setReviewMode(false);
-        setStudyDeck(null);
+        const { studyDeck: blurStudyDeck, reviewMode: blurReviewMode } = useAppStore.getState();
+        lastBlurStateRef.current = {
+          studyDeck: blurStudyDeck,
+          reviewMode: blurReviewMode,
+        };
       };
-    }, [refillEnergy, refreshStreak, setReviewMode, setStudyDeck, cancelPendingDailyLoad])
+    }, [refillEnergy, refreshStreak, cancelPendingDailyLoad])
   );
 
   // Snapshot the queue so the deck does not reset after every swipe.
