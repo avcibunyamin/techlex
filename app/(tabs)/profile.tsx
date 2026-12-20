@@ -19,6 +19,7 @@ import { useTheme, ThemeMode } from '@/lib/useTheme';
 import { colors, spacing, radius, typography } from '@/constants/theme';
 import { boxTermIds, getBoxDistribution, getStats } from '@/lib/spaced-repetition';
 import { buildStudyDeckPlan } from '@/lib/bookmarks';
+import { resolveBoxDeckLaunchOutcome, safeEnsurePacks } from '@/lib/box-deck-load';
 import { categories } from '@/data/categories';
 import { packIdOfTerm } from '@/data/packs';
 import { changeLanguage } from '@/lib/i18n';
@@ -266,6 +267,7 @@ export default function ProfileScreen() {
   );
 
   const [startingBoxDeck, setStartingBoxDeck] = useState<number | null>(null);
+  const [boxDeckLoadError, setBoxDeckLoadError] = useState(false);
   const startingBoxDeckRef = useRef(false);
   const mountedRef = useRef(true);
   useEffect(() => () => {
@@ -274,6 +276,7 @@ export default function ProfileScreen() {
 
   const handleStartBoxDeck = useCallback(async (box: number) => {
     if (startingBoxDeckRef.current) return;
+    setBoxDeckLoadError(false);
     const latestIds = boxTermIds(useAppStore.getState().progress, box);
     if (latestIds.length === 0) return;
 
@@ -287,21 +290,34 @@ export default function ProfileScreen() {
     startingBoxDeckRef.current = true;
     setStartingBoxDeck(box);
     try {
+      let packLoadSucceeded = true;
       if (initialPlan.needsPackLoad) {
-        await ensurePacks(initialPlan.packIdsToLoad);
+        packLoadSucceeded = await safeEnsurePacks(initialPlan.packIdsToLoad, ensurePacks);
         if (!mountedRef.current) return;
       }
 
-      const finalIds = boxTermIds(useAppStore.getState().progress, box);
-      const finalPlan = buildStudyDeckPlan(finalIds, {
-        getTermById,
-        packIdOfTerm,
-        isPackLoaded: (packId) => getPackTerms(packId).length > 0,
-      });
-      if (finalPlan.terms.length === 0) return;
+      const finalTerms = !initialPlan.needsPackLoad || packLoadSucceeded
+        ? buildStudyDeckPlan(boxTermIds(useAppStore.getState().progress, box), {
+            getTermById,
+            packIdOfTerm,
+            isPackLoaded: (packId) => getPackTerms(packId).length > 0,
+          }).terms
+        : [];
 
+      const outcome = resolveBoxDeckLaunchOutcome({
+        needsPackLoad: initialPlan.needsPackLoad,
+        packLoadSucceeded,
+        finalTermsCount: finalTerms.length,
+      });
+      if (outcome === 'error') {
+        setBoxDeckLoadError(true);
+        return;
+      }
+      if (outcome !== 'start') return;
+
+      setBoxDeckLoadError(false);
       setReviewMode(false);
-      setStudyDeck({ terms: finalPlan.terms, label: tr('profile.boxDeckTitle', { box }) });
+      setStudyDeck({ terms: finalTerms, label: tr('profile.boxDeckTitle', { box }) });
       router.navigate('/(tabs)/learn' as unknown as Parameters<typeof router.navigate>[0]);
     } finally {
       startingBoxDeckRef.current = false;
@@ -533,6 +549,18 @@ export default function ProfileScreen() {
                   </View>
                 );
               })}
+            </View>
+          )}
+          {boxDeckLoadError && (
+            <View
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+              style={[styles.boxDeckErrorRow, { flexDirection: rowDir }]}
+            >
+              <AlertCircle size={14} color={colors.danger} strokeWidth={2} />
+              <Text style={[typography.footnote, { color: colors.danger, flex: 1 }, textDirStyle]}>
+                {tr('packs.loadError')}
+              </Text>
             </View>
           )}
           {reviewBox1Count > 0 && (
@@ -1377,6 +1405,12 @@ const styles = StyleSheet.create({
   boxDistCount: {
     minWidth: 36,
     fontWeight: '600',
+  },
+  boxDeckErrorRow: {
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+    paddingHorizontal: spacing.xs,
   },
   reviewBox1Btn: {
     minHeight: 44,
