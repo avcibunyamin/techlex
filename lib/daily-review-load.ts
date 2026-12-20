@@ -38,3 +38,45 @@ export function dailyReviewMissingPacks(
   }
   return missing;
 }
+
+export type DailyReviewLaunchOutcome = 'open' | 'error' | 'ignore';
+
+export interface DailyReviewLaunchOutcomeInput {
+  readonly isMounted: boolean;
+  readonly isFocused: boolean;
+  readonly isCurrentRun: boolean;
+  readonly packsLoaded: boolean;
+}
+
+/**
+ * Loads missing Daily Review packs safely, catching both synchronous throws
+ * and asynchronous rejections. Returns `true` without calling `ensurePacks`
+ * when no packs are missing.
+ */
+export async function safeEnsureDailyReviewPacks(
+  missingPackIds: readonly string[],
+  ensurePacks: (packIds: string[]) => Promise<boolean>
+): Promise<boolean> {
+  if (missingPackIds.length === 0) {
+    return true;
+  }
+
+  try {
+    return (await ensurePacks([...missingPackIds])) === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Resolves what the Learn screen should do after attempting to load missing
+ * Daily Review packs. Stale, unfocused, or unmounted results are ignored.
+ */
+export function resolveDailyReviewLaunchOutcome(
+  input: DailyReviewLaunchOutcomeInput
+): DailyReviewLaunchOutcome {
+  if (!input.isMounted || !input.isFocused || !input.isCurrentRun) {
+    return 'ignore';
+  }
+  return input.packsLoaded ? 'open' : 'error';
+}

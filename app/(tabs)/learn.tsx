@@ -5,7 +5,17 @@ import { X, RotateCcw, BookOpen, Zap, Infinity, Flame, ChevronRight } from 'luci
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/lib/store';
-import { LearnPhase, resolveLearnFocusPhase } from '@/lib/learn-phase';
+import { packIdOfTerm } from '@/data/packs';
+import {
+  dailyReviewMissingPacks,
+  resolveDailyReviewLaunchOutcome,
+  safeEnsureDailyReviewPacks,
+} from '@/lib/daily-review-load';
+import {
+  LearnPhase,
+  resolveLearnFocusPhase,
+  resolveLearnModeToggle,
+} from '@/lib/learn-phase';
 import {
   LearnDeckMode,
   buildLearnDeckKey,
@@ -34,7 +44,27 @@ export default function LearnScreen() {
   const [dailyTotal, setDailyTotal] = useState(0);
   const [focusTick, setFocusTick] = useState(0);
   const [restartCount, setRestartCount] = useState(0);
+  const [dailyLoadError, setDailyLoadError] = useState(false);
   const hasFocusedOnceRef = useRef(false);
+  const mountedRef = useRef(true);
+  const focusedRef = useRef(false);
+  const loadingDailyRef = useRef(false);
+  const dailyLoadRunRef = useRef(0);
+
+  const cancelPendingDailyLoad = useCallback(() => {
+    dailyLoadRunRef.current += 1;
+    loadingDailyRef.current = false;
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      focusedRef.current = false;
+      dailyLoadRunRef.current += 1;
+      loadingDailyRef.current = false;
+    };
+  }, []);
 
   const isArabic = language === 'ar';
   const shouldMirror = isArabic && !I18nManager.isRTL;
@@ -78,6 +108,7 @@ export default function LearnScreen() {
   const reviewOnlyTerms = useMemo(() => getReviewNeededTerms(), [reviewMode, progress, packsLoaded, focusTick]);
   const isPremium = hasActivePremium();
   const reviewCount = reviewOnlyTerms.length;
+  const modeToggle = resolveLearnModeToggle({ reviewMode, reviewCount });
 
   const deckMode = resolveLearnDeckMode({
     hasStudyDeck: Boolean(studyDeck),
@@ -128,9 +159,11 @@ export default function LearnScreen() {
 
   useEffect(() => {
     if (studyDeck) {
+      cancelPendingDailyLoad();
+      setDailyLoadError(false);
       setPhase('deck');
     }
-  }, [studyDeck]);
+  }, [studyDeck, cancelPendingDailyLoad]);
 
   // Recomputed on focus too, because cards become due as time passes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -144,6 +177,8 @@ export default function LearnScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      focusedRef.current = true;
+      setDailyLoadError(false);
       refillEnergy();
       refreshStreak();
       setFocusTick((n) => n + 1);
@@ -158,23 +193,78 @@ export default function LearnScreen() {
       }
       hasFocusedOnceRef.current = true;
       return () => {
+        focusedRef.current = false;
+        cancelPendingDailyLoad();
         setReviewMode(false);
         setStudyDeck(null);
       };
-    }, [refillEnergy, refreshStreak, setReviewMode, setStudyDeck])
+    }, [refillEnergy, refreshStreak, setReviewMode, setStudyDeck, cancelPendingDailyLoad])
   );
 
   // Snapshot the queue so the deck does not reset after every swipe.
-  const startDailyReview = () => {
-    const queue = getDailyReviewQueue();
+  const openDailySession = useCallback(() => {
+    const queue = useAppStore.getState().getDailyReviewQueue();
     setStudyDeck(null);
     setReviewMode(false);
+    setDailyLoadError(false);
     setDailyTerms(queue.items);
     setDailyTotal(queue.totalDue);
     setPhase('daily');
-  };
+  }, [setStudyDeck, setReviewMode]);
+
+  const startDailyReview = useCallback(async (): Promise<void> => {
+    if (loadingDailyRef.current) return;
+
+    const state = useAppStore.getState();
+    const progressPackIds: string[] = [];
+    for (const termId of Object.keys(state.progress)) {
+      const packId = packIdOfTerm(termId);
+      if (packId) progressPackIds.push(packId);
+    }
+
+    const missingPackIds = dailyReviewMissingPacks(
+      progressPackIds,
+      state.packs,
+      (id) => state.getPackTerms(id).length > 0
+    );
+
+    if (missingPackIds.length === 0) {
+      openDailySession();
+      return;
+    }
+
+    loadingDailyRef.current = true;
+    const runId = ++dailyLoadRunRef.current;
+    setDailyLoadError(false);
+
+    try {
+      const packsLoadedOk = await safeEnsureDailyReviewPacks(
+        missingPackIds,
+        state.ensurePacks
+      );
+      const outcome = resolveDailyReviewLaunchOutcome({
+        isMounted: mountedRef.current,
+        isFocused: focusedRef.current,
+        isCurrentRun: dailyLoadRunRef.current === runId,
+        packsLoaded: packsLoadedOk,
+      });
+      if (outcome === 'ignore') return;
+      if (outcome === 'error') {
+        setPhase('choose');
+        setDailyLoadError(true);
+        return;
+      }
+      openDailySession();
+    } finally {
+      if (dailyLoadRunRef.current === runId) {
+        loadingDailyRef.current = false;
+      }
+    }
+  }, [openDailySession]);
 
   const handleContinuePack = () => {
+    cancelPendingDailyLoad();
+    setDailyLoadError(false);
     setPhase('choose');
     if (lastPack) {
       router.push(`/packs?packId=${encodeURIComponent(lastPack.id)}&autostart=1` as unknown as Parameters<typeof router.push>[0]);
@@ -196,8 +286,14 @@ export default function LearnScreen() {
           language={language}
           streak={streak}
           lastPackTitle={lastPackTitle}
-          onClose={() => setPhase('choose')}
-          onRestart={startDailyReview}
+          onClose={() => {
+            cancelPendingDailyLoad();
+            setDailyLoadError(false);
+            setPhase('choose');
+          }}
+          onRestart={() => {
+            void startDailyReview();
+          }}
           onContinuePack={handleContinuePack}
         />
       </SafeAreaView>
@@ -205,6 +301,9 @@ export default function LearnScreen() {
   }
 
   const handleChooseReview = () => {
+    if (reviewCount === 0) return;
+    cancelPendingDailyLoad();
+    setDailyLoadError(false);
     setStudyDeck(null);
     setReviewMode(true);
     setRestartCount((n) => n + 1);
@@ -212,6 +311,8 @@ export default function LearnScreen() {
   };
 
   const handleChooseNew = () => {
+    cancelPendingDailyLoad();
+    setDailyLoadError(false);
     setStudyDeck(null);
     setReviewMode(false);
     setRestartCount((n) => n + 1);
@@ -219,6 +320,8 @@ export default function LearnScreen() {
   };
 
   const handleBack = () => {
+    cancelPendingDailyLoad();
+    setDailyLoadError(false);
     setReviewMode(false);
     setStudyDeck(null);
     setPhase('choose');
@@ -323,9 +426,36 @@ export default function LearnScreen() {
             totalDue={dailyDue}
             language={language}
             lastPackTitle={lastPackTitle}
-            onStart={startDailyReview}
+            onStart={() => {
+              void startDailyReview();
+            }}
             onContinuePack={handleContinuePack}
           />
+
+          {dailyLoadError && (
+            <View
+              accessibilityRole="alert"
+              accessibilityLiveRegion="polite"
+              style={[
+                styles.dailyErrorBanner,
+                {
+                  backgroundColor: t.bgElevated,
+                  borderColor: colors.danger,
+                  flexDirection: rowDir,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  typography.footnote,
+                  { color: colors.danger, flex: 1 },
+                  textDirStyle,
+                ]}
+              >
+                {tr('packs.loadError')}
+              </Text>
+            </View>
+          )}
 
           {activePack && activePackProgress && (
             <TouchableOpacity
@@ -438,14 +568,27 @@ export default function LearnScreen() {
 
           {!studyDeck && (
             <Pressable
+              disabled={!modeToggle.canToggle}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel={tr(modeToggle.labelKey)}
+              accessibilityState={{ disabled: !modeToggle.canToggle }}
               onPress={() => {
-                if (reviewMode) {
+                if (!modeToggle.canToggle) return;
+                if (modeToggle.nextMode === 'new') {
                   handleChooseNew();
                 } else {
                   handleChooseReview();
                 }
               }}
-              style={[styles.switchBtn, { backgroundColor: reviewMode ? accent + '15' : colors.warning + '15', borderColor: reviewMode ? accent + '40' : colors.warning + '40' }]}
+              style={[
+                styles.switchBtn,
+                {
+                  backgroundColor: reviewMode ? accent + '15' : colors.warning + '15',
+                  borderColor: reviewMode ? accent + '40' : colors.warning + '40',
+                  opacity: modeToggle.canToggle ? 1 : 0.4,
+                },
+              ]}
             >
               {reviewMode ? (
                 <BookOpen size={14} color={accent} strokeWidth={2} />
@@ -455,7 +598,13 @@ export default function LearnScreen() {
             </Pressable>
           )}
 
-          <Pressable onPress={handleBack} hitSlop={12} style={styles.closeBtn}>
+          <Pressable
+            onPress={handleBack}
+            hitSlop={12}
+            style={styles.closeBtn}
+            accessibilityRole="button"
+            accessibilityLabel={tr('common.close')}
+          >
             <X size={22} color={t.textTertiary} strokeWidth={2} />
           </Pressable>
         </View>
@@ -601,6 +750,14 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     padding: spacing.lg,
     borderRadius: radius.lg,
+    borderWidth: 1,
+  },
+  dailyErrorBanner: {
+    alignItems: 'center',
+    marginTop: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.md,
     borderWidth: 1,
   },
   packsCardRight: {

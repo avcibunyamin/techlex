@@ -1,4 +1,9 @@
-import { dailyReviewMissingPacks, LoadablePackLike } from './daily-review-load';
+import {
+  dailyReviewMissingPacks,
+  LoadablePackLike,
+  resolveDailyReviewLaunchOutcome,
+  safeEnsureDailyReviewPacks,
+} from './daily-review-load';
 
 let passed = 0;
 
@@ -133,4 +138,230 @@ const dummyLoader = async () => ({ default: [] });
   );
 }
 
-console.log(`daily-review-load: ${passed} checks passed`);
+async function main(): Promise<void> {
+  // 9. safeEnsureDailyReviewPacks: empty list skips callback and returns true.
+  {
+    let calls = 0;
+    const ok = await safeEnsureDailyReviewPacks([], async () => {
+      calls += 1;
+      return false;
+    });
+    check('empty missing list returns true', ok === true);
+    check('empty missing list does not call ensurePacks', calls === 0);
+  }
+
+  // 10. safeEnsureDailyReviewPacks: resolved true, resolved false, rejection, sync throw.
+  {
+    check(
+      'resolved true returns true',
+      (await safeEnsureDailyReviewPacks(['ngsl-1'], async () => true)) === true
+    );
+    check(
+      'resolved false returns false',
+      (await safeEnsureDailyReviewPacks(['ngsl-1'], async () => false)) === false
+    );
+    check(
+      'async rejection returns false',
+      (await safeEnsureDailyReviewPacks(['ngsl-1'], async () => {
+        throw new Error('network failed');
+      })) === false
+    );
+    check(
+      'sync throw returns false',
+      (await safeEnsureDailyReviewPacks(['ngsl-1'], () => {
+        throw new Error('sync failed');
+      })) === false
+    );
+  }
+
+  // 11. safeEnsureDailyReviewPacks: does not mutate caller array.
+  {
+    const input = ['ngsl-1', 'nawl-1'];
+    const snapshot = [...input];
+    const ok = await safeEnsureDailyReviewPacks(input, async (ids) => {
+      ids.push('mutated');
+      return true;
+    });
+    check('caller array stays intact when callback mutates argument', ok && sameList(input, snapshot));
+  }
+
+  // 12. resolveDailyReviewLaunchOutcome: open, error, and ignore states.
+  {
+    check(
+      'mounted + focused + current + loaded => open',
+      resolveDailyReviewLaunchOutcome({
+        isMounted: true,
+        isFocused: true,
+        isCurrentRun: true,
+        packsLoaded: true,
+      }) === 'open'
+    );
+    check(
+      'mounted + focused + current + failed => error',
+      resolveDailyReviewLaunchOutcome({
+        isMounted: true,
+        isFocused: true,
+        isCurrentRun: true,
+        packsLoaded: false,
+      }) === 'error'
+    );
+    check(
+      'unmounted + loaded => ignore',
+      resolveDailyReviewLaunchOutcome({
+        isMounted: false,
+        isFocused: true,
+        isCurrentRun: true,
+        packsLoaded: true,
+      }) === 'ignore'
+    );
+    check(
+      'unmounted + failed => ignore',
+      resolveDailyReviewLaunchOutcome({
+        isMounted: false,
+        isFocused: true,
+        isCurrentRun: true,
+        packsLoaded: false,
+      }) === 'ignore'
+    );
+    check(
+      'unfocused + loaded => ignore',
+      resolveDailyReviewLaunchOutcome({
+        isMounted: true,
+        isFocused: false,
+        isCurrentRun: true,
+        packsLoaded: true,
+      }) === 'ignore'
+    );
+    check(
+      'unfocused + failed => ignore',
+      resolveDailyReviewLaunchOutcome({
+        isMounted: true,
+        isFocused: false,
+        isCurrentRun: true,
+        packsLoaded: false,
+      }) === 'ignore'
+    );
+    check(
+      'stale run + loaded => ignore',
+      resolveDailyReviewLaunchOutcome({
+        isMounted: true,
+        isFocused: true,
+        isCurrentRun: false,
+        packsLoaded: true,
+      }) === 'ignore'
+    );
+    check(
+      'stale run + failed => ignore',
+      resolveDailyReviewLaunchOutcome({
+        isMounted: true,
+        isFocused: true,
+        isCurrentRun: false,
+        packsLoaded: false,
+      }) === 'ignore'
+    );
+  }
+
+  // 13. Async simulation: duplicate tap ignored, failure shows error, retry opens, blur ignores.
+  {
+    interface SimState {
+      mounted: boolean;
+      focused: boolean;
+      loading: boolean;
+      runId: number;
+      phase: 'choose' | 'daily';
+      error: boolean;
+      ensureCalls: number;
+    }
+
+    const state: SimState = {
+      mounted: true,
+      focused: true,
+      loading: false,
+      runId: 0,
+      phase: 'choose',
+      error: false,
+      ensureCalls: 0,
+    };
+
+    let resolvePending: ((value: boolean) => void) | null = null;
+
+    const triggerStart = async (
+      ensureImpl: (ids: string[]) => Promise<boolean>
+    ): Promise<void> => {
+      if (state.loading) return;
+      state.loading = true;
+      const myRun = (state.runId += 1);
+      state.error = false;
+      try {
+        const ok = await safeEnsureDailyReviewPacks(['ngsl-1'], ensureImpl);
+        const outcome = resolveDailyReviewLaunchOutcome({
+          isMounted: state.mounted,
+          isFocused: state.focused,
+          isCurrentRun: state.runId === myRun,
+          packsLoaded: ok,
+        });
+        if (outcome === 'ignore') return;
+        if (outcome === 'error') {
+          state.phase = 'choose';
+          state.error = true;
+          return;
+        }
+        state.phase = 'daily';
+        state.error = false;
+      } finally {
+        if (state.runId === myRun) {
+          state.loading = false;
+        }
+      }
+    };
+
+    // Duplicate tap ignored while first load is in flight; failure sets error.
+    const first = triggerStart(() => {
+      state.ensureCalls += 1;
+      return new Promise<boolean>((resolve) => {
+        resolvePending = resolve;
+      });
+    });
+    const second = triggerStart(async () => {
+      state.ensureCalls += 1;
+      return true;
+    });
+    check('second tap ignored while loading', state.ensureCalls === 1);
+    const finishFirst = resolvePending as ((value: boolean) => void) | null;
+    if (finishFirst) finishFirst(false);
+    await first;
+    await second;
+    check('failure keeps choose phase and sets error', state.phase === 'choose' && state.error);
+    check('loading flag cleared after failure', state.loading === false);
+
+    // Retry succeeds and clears error.
+    await triggerStart(async () => {
+      state.ensureCalls += 1;
+      return true;
+    });
+    check('retry opens daily phase and clears error', state.phase === 'daily' && !state.error);
+    check('retry invoked ensurePacks again', state.ensureCalls === 2);
+
+    // Blur while loading ignores result.
+    state.phase = 'choose';
+    state.error = false;
+    resolvePending = null;
+    const third = triggerStart(() => {
+      state.ensureCalls += 1;
+      return new Promise<boolean>((resolve) => {
+        resolvePending = resolve;
+      });
+    });
+    state.focused = false;
+    state.runId += 1;
+    state.loading = false;
+    const finishThird = resolvePending as ((value: boolean) => void) | null;
+    if (finishThird) finishThird(true);
+    await third;
+    check('blur while loading ignores resolved open', state.phase === 'choose' && !state.error);
+  }
+
+  console.log(`daily-review-load: ${passed} checks passed`);
+}
+
+void main();
