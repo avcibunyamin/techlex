@@ -19,6 +19,7 @@ import { getCategoryByTag } from '@/data/categories';
 import { findPackById } from '@/data/packs';
 import { useAppStore } from '@/lib/store';
 import { toLocaleUpper } from '@/lib/text-utils';
+import { canFlipCard } from '@/lib/swipe-guard';
 import { useTranslation } from 'react-i18next';
 import SpeakButton from './SpeakButton';
 
@@ -35,6 +36,7 @@ const CARD_WIDTH = Math.min(SCREEN_WIDTH - 48, MAX_CARD_WIDTH);
 export interface SwipeCardRef {
   triggerSwipe: (direction: 'right' | 'left') => void;
   flip: () => void;
+  reset: () => void;
 }
 
 interface SwipeCardProps {
@@ -83,6 +85,7 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
   const cardOpacity = useSharedValue(1);
   const canSwipeShared = useSharedValue(canSwipe ? 1 : 0);
   const panLocked = useSharedValue(false);
+  const exiting = useSharedValue(false);
 
   useEffect(() => {
     canSwipeShared.value = canSwipe ? 1 : 0;
@@ -101,16 +104,21 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
 
   const handleTapFlip = useCallback(() => {
     if (Date.now() - speakPressedAt.current < SPEAK_TAP_GUARD_MS) return;
+    if (!canFlipCard(exiting.value, swipeLocked ? swipeLocked.value : false)) return;
     toggleFlip();
-  }, [toggleFlip]);
+  }, [exiting, swipeLocked, toggleFlip]);
 
   const markSpeakPress = useCallback(() => {
     speakPressedAt.current = Date.now();
   }, []);
 
   useImperativeHandle(ref, () => ({
-    flip: toggleFlip,
+    flip() {
+      if (!canFlipCard(exiting.value, swipeLocked ? swipeLocked.value : false)) return;
+      toggleFlip();
+    },
     triggerSwipe(direction: 'right' | 'left') {
+      exiting.value = true;
       if (direction === 'right') {
         translateX.value = withTiming(SCREEN_WIDTH * 1.5, { duration: 280 });
         rotation.value = withTiming(20, { duration: 280 });
@@ -122,7 +130,15 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
         cardOpacity.value = withTiming(0, { duration: 440 });
       }
     },
-  }), [translateX, translateY, rotation, cardScale, cardOpacity, toggleFlip]);
+    reset() {
+      exiting.value = false;
+      translateX.value = withSpring(0, { damping: 14, stiffness: 120 });
+      translateY.value = withSpring(0, { damping: 14, stiffness: 120 });
+      rotation.value = withSpring(0, { damping: 14, stiffness: 120 });
+      cardScale.value = withSpring(1, { damping: 14, stiffness: 120 });
+      cardOpacity.value = withSpring(1, { damping: 14, stiffness: 120 });
+    },
+  }), [exiting, swipeLocked, translateX, translateY, rotation, cardScale, cardOpacity, toggleFlip]);
 
   const isTopCard = stackIndex === 0;
 
@@ -131,10 +147,10 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
     .activeOffsetX([-15, 15])
     .failOffsetY([-10, 10])
     .onBegin(() => {
-      panLocked.value = swipeLocked ? swipeLocked.value : false;
+      panLocked.value = exiting.value || (swipeLocked ? swipeLocked.value : false);
     })
     .onUpdate((e) => {
-      if (swipeLocked ? swipeLocked.value : false) {
+      if (exiting.value || (swipeLocked ? swipeLocked.value : false)) {
         panLocked.value = true;
         return;
       }
@@ -154,7 +170,7 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
       if (dragX) dragX.value = withTiming(0, { duration: 200 });
       if (dragY) dragY.value = withTiming(0, { duration: 200 });
 
-      if (panLocked.value || (swipeLocked ? swipeLocked.value : false)) {
+      if (panLocked.value || exiting.value || (swipeLocked ? swipeLocked.value : false)) {
         panLocked.value = false;
         return;
       }
@@ -173,11 +189,13 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
         if (onSwipeBlocked) runOnJS(onSwipeBlocked)();
         runOnJS(haptic.error)();
       } else if (swipedRight) {
+        exiting.value = true;
         translateX.value = withTiming(SCREEN_WIDTH * 1.5, { duration: 280 });
         rotation.value = withTiming(20, { duration: 280 });
         runOnJS(onSwipeRight)();
         runOnJS(haptic.success)();
       } else if (swipedLeft) {
+        exiting.value = true;
         translateX.value = withTiming(-160, { duration: 380 });
         translateY.value = withTiming(180, { duration: 380 });
         rotation.value = withTiming(-10, { duration: 380 });
@@ -200,6 +218,7 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
   const tap = Gesture.Tap()
     .enabled(isTopCard)
     .onEnd(() => {
+      if (exiting.value || (swipeLocked ? swipeLocked.value : false)) return;
       runOnJS(handleTapFlip)();
     });
 

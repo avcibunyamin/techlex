@@ -24,7 +24,7 @@ import { useWebKeyboard } from '@/lib/useWebKeyboard';
 import { stop as stopSpeech } from '@/lib/speech';
 import { SessionSwipe, summarizeSession } from '@/lib/session-summary';
 import { shouldSpendSwipeEnergy, shouldRefundCancelledSwipe } from '@/lib/swipe-energy';
-import { canAcceptSwipe } from '@/lib/swipe-guard';
+import { canAcceptSwipe, canFlipCard, canUndoSwipe } from '@/lib/swipe-guard';
 import { XP_PER_SWIPE } from '@/constants/badges';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { colors, spacing, radius, typography } from '@/constants/theme';
@@ -183,7 +183,10 @@ export default function CardDeck({
   }, []);
 
   const handleSwipeRight = useCallback(() => {
-    if (!canAcceptSwipe(currentIndex, deckTerms.length, animatingRef.current)) return;
+    if (!canAcceptSwipe(currentIndex, deckTerms.length, animatingRef.current)) {
+      cardRef.current?.reset();
+      return;
+    }
     const term = deckTerms[currentIndex];
     const isReview = isReviewCard(term.id);
     const energySpent = shouldSpendSwipeEnergy({
@@ -195,7 +198,11 @@ export default function CardDeck({
 
     if (energySpent) {
       const ok = consumeEnergy();
-      if (!ok) { setShowPaywall(true); return; }
+      if (!ok) {
+        cardRef.current?.reset();
+        setShowPaywall(true);
+        return;
+      }
     }
 
     const prev = progress[term.id] ? { ...progress[term.id] } : null;
@@ -210,7 +217,10 @@ export default function CardDeck({
   }, [currentIndex, deckTerms, swipeRight, consumeEnergy, hasActivePremium, isReviewCard, isReviewMode, isPracticeMode, progress]);
 
   const handleSwipeLeft = useCallback(() => {
-    if (!canAcceptSwipe(currentIndex, deckTerms.length, animatingRef.current)) return;
+    if (!canAcceptSwipe(currentIndex, deckTerms.length, animatingRef.current)) {
+      cardRef.current?.reset();
+      return;
+    }
     const term = deckTerms[currentIndex];
     const isReview = isReviewCard(term.id);
     const energySpent = shouldSpendSwipeEnergy({
@@ -222,7 +232,11 @@ export default function CardDeck({
 
     if (energySpent) {
       const ok = consumeEnergy();
-      if (!ok) { setShowPaywall(true); return; }
+      if (!ok) {
+        cardRef.current?.reset();
+        setShowPaywall(true);
+        return;
+      }
     }
 
     const prev = progress[term.id] ? { ...progress[term.id] } : null;
@@ -296,7 +310,7 @@ export default function CardDeck({
   }, [currentIndex, deckTerms, consumeEnergy, hasActivePremium, swipeRight, swipeLeft, isReviewCard, isReviewMode, isPracticeMode, progress, swipeLocked]);
 
   const handleUndo = useCallback(() => {
-    if (!swipeHistory || currentIndex <= 0 || animatingRef.current) return;
+    if (!swipeHistory || !canUndoSwipe(true, currentIndex, animatingRef.current)) return;
     haptic.light();
 
     const entry = swipeHistory;
@@ -356,7 +370,9 @@ export default function CardDeck({
     const action = mapDeckKey(e);
     if (!action) return false;
     if (action === 'flip') {
-      cardRef.current?.flip();
+      if (canFlipCard(false, animatingRef.current)) {
+        cardRef.current?.flip();
+      }
     } else {
       handleButtonSwipe(action === 'known' ? 'right' : 'left');
     }
@@ -483,6 +499,29 @@ export default function CardDeck({
           <RefreshCw size={14} color={accent} strokeWidth={1.8} />
           <Text style={[typography.subhead, { color: accent, marginLeft: spacing.sm }]}>{tr('learn.restart')}</Text>
         </Pressable>
+        {swipeHistory && canUndoSwipe(true, currentIndex, false) && (
+          <Pressable
+            style={[
+              styles.summaryUndoBtn,
+              shouldMirror ? styles.rowReverse : styles.row,
+              { borderColor: t.border, backgroundColor: t.bgElevated },
+            ]}
+            onPress={handleUndo}
+            accessibilityRole="button"
+            accessibilityLabel={tr('learn.undo')}
+          >
+            <Undo2 size={14} color={t.textSecondary} strokeWidth={1.8} />
+            <Text
+              style={[
+                typography.subhead,
+                { color: t.textSecondary },
+                isArabic ? { writingDirection: 'rtl' } : undefined,
+              ]}
+            >
+              {tr('learn.undo')}
+            </Text>
+          </Pressable>
+        )}
       </View>
     );
   }
@@ -671,6 +710,18 @@ const styles = StyleSheet.create({
     marginTop: spacing['2xl'],
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
+    borderWidth: 1,
+    borderRadius: radius.sm,
+  },
+  summaryUndoBtn: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    minWidth: 44,
+    minHeight: 44,
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.sm,
     borderWidth: 1,
     borderRadius: radius.sm,
   },

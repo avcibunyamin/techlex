@@ -1,4 +1,4 @@
-import { canAcceptSwipe, isPanSwipeLocked } from './swipe-guard';
+import { canAcceptSwipe, isPanSwipeLocked, canFlipCard, canUndoSwipe } from './swipe-guard';
 
 let passed = 0;
 
@@ -93,6 +93,104 @@ check('pan locked when both true', isPanSwipeLocked(true, true) === true);
   check('cancel refunds energy', energy === 9);
   check('cancel unlocks card 1 for manual swipe', panSwipeAttempt() === true);
   check('manual swipe advances to card 2 after cancel', currentIndex === 2 && commits === 2 && energy === 8);
+}
+
+// 7. canFlipCard truth table
+check('flip allowed when neither exiting nor locked', canFlipCard(false, false) === true);
+check('flip blocked when exiting', canFlipCard(true, false) === false);
+check('flip blocked when swipeLocked', canFlipCard(false, true) === false);
+check('flip blocked when exiting and swipeLocked', canFlipCard(true, true) === false);
+
+// 8. canUndoSwipe truth table
+check('undo allowed mid-deck with history', canUndoSwipe(true, 1, false) === true);
+check('undo allowed on summary screen (index === deckLength)', canUndoSwipe(true, 3, false) === true);
+check('undo blocked without history', canUndoSwipe(false, 2, false) === false);
+check('undo blocked at index 0', canUndoSwipe(true, 0, false) === false);
+check('undo blocked at negative index', canUndoSwipe(true, -1, false) === false);
+check('undo blocked while animating', canUndoSwipe(true, 2, true) === false);
+check('undo blocked for NaN index', canUndoSwipe(true, Number.NaN, false) === false);
+check('undo blocked for Infinity index', canUndoSwipe(true, Number.POSITIVE_INFINITY, false) === false);
+check('undo blocked for -Infinity index', canUndoSwipe(true, Number.NEGATIVE_INFINITY, false) === false);
+
+// 9. Simulation: rejected swipe reset, flip lock while exiting, summary undo
+{
+  const deckLength = 2;
+  const state: {
+    currentIndex: number;
+    energy: number;
+    animating: boolean;
+    swipeLocked: boolean;
+    exiting: boolean;
+    hasHistory: boolean;
+    paywallShown: boolean;
+    resetCalls: number;
+  } = {
+    currentIndex: 0,
+    energy: 0,
+    animating: false,
+    swipeLocked: false,
+    exiting: false,
+    hasHistory: false,
+    paywallShown: false,
+    resetCalls: 0,
+  };
+
+  const resetCard = () => {
+    state.exiting = false;
+    state.resetCalls += 1;
+  };
+
+  const panSwipe = () => {
+    state.exiting = true;
+    const tapAllowedWhileExiting = canFlipCard(state.exiting, state.swipeLocked);
+    const keyFlipAllowedWhileExiting = canFlipCard(false, state.animating);
+    if (!canAcceptSwipe(state.currentIndex, deckLength, state.animating)) {
+      resetCard();
+      return { accepted: false, tapAllowedWhileExiting, keyFlipAllowedWhileExiting };
+    }
+    if (state.energy <= 0) {
+      resetCard();
+      state.paywallShown = true;
+      return { accepted: false, tapAllowedWhileExiting, keyFlipAllowedWhileExiting };
+    }
+    state.energy -= 1;
+    state.hasHistory = true;
+    state.currentIndex += 1;
+    state.exiting = false;
+    return { accepted: true, tapAllowedWhileExiting, keyFlipAllowedWhileExiting };
+  };
+
+  // Rejected swipe due to zero energy
+  const rejected = panSwipe();
+  check('tap flip blocked while card is exiting', rejected.tapAllowedWhileExiting === false);
+  check('rejected energy swipe does not advance index', rejected.accepted === false && state.currentIndex === 0);
+  check('rejected energy swipe opens paywall', state.paywallShown === true);
+  check('rejected energy swipe calls reset and clears exiting', state.resetCalls === 1 && state.exiting === false);
+  check('card is flippable again after reset', canFlipCard(state.exiting, state.swipeLocked) === true);
+
+  // Rejected swipe due to animating lock
+  state.animating = true;
+  state.swipeLocked = true;
+  const blockedByAnim = panSwipe();
+  check('Space flip blocked while animating', blockedByAnim.keyFlipAllowedWhileExiting === false);
+  check('animating swipe calls reset without advancing', blockedByAnim.accepted === false && state.resetCalls === 2 && state.currentIndex === 0);
+  check('animating lock remains active after card reset', state.animating === true && state.swipeLocked === true);
+
+  // Complete deck to summary screen, then undo last swipe
+  state.animating = false;
+  state.swipeLocked = false;
+  state.energy = 2;
+  check('first card swipe advances to card 1', panSwipe().accepted === true && state.currentIndex === 1);
+  check('last card swipe reaches summary screen', panSwipe().accepted === true && state.currentIndex === deckLength);
+  check('undo allowed on summary screen with history', canUndoSwipe(state.hasHistory, state.currentIndex, state.animating) === true);
+
+  if (canUndoSwipe(state.hasHistory, state.currentIndex, state.animating)) {
+    state.currentIndex -= 1;
+    state.hasHistory = false;
+  }
+  check('summary undo restores last card index and clears history', state.currentIndex === deckLength - 1 && !state.hasHistory);
+  check('second undo blocked after history cleared', canUndoSwipe(state.hasHistory, state.currentIndex, state.animating) === false);
+  check('undo blocked at index 0 even if history present', canUndoSwipe(true, 0, state.animating) === false);
 }
 
 console.log(`swipe-guard: ${passed} checks passed`);
