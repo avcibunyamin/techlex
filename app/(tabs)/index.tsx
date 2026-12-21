@@ -211,13 +211,14 @@ export default function HomeScreen() {
         {/* Continue Studying CTA */}
         <View>
           <Pressable
-            style={[styles.continueBtn, { backgroundColor: accent }]}
+            style={[styles.continueBtn, shortcutRow, { backgroundColor: accent }]}
             onPress={() => router.push('/(tabs)/learn')}
+            accessibilityRole="button"
           >
-            <Text style={[typography.headline, { color: '#fff' }]}>
+            <Text style={[typography.headline, { color: '#fff' }, shortcutText]}>
               {tr('home.continueStudying')}
             </Text>
-            <ArrowRight size={16} color="#fff" strokeWidth={2} />
+            <ShortcutArrow size={16} color="#fff" strokeWidth={2} />
           </Pressable>
         </View>
 
@@ -225,23 +226,24 @@ export default function HomeScreen() {
         {reviewTerms.length > 0 && (
           <View>
             <Pressable
-              style={[styles.reviewBtn, { backgroundColor: colors.warning + '15', borderColor: colors.warning + '40' }]}
+              style={[styles.reviewBtn, shortcutRow, { backgroundColor: colors.warning + '15', borderColor: colors.warning + '40' }]}
               onPress={() => {
                 useAppStore.getState().setStudyDeck(null);
                 useAppStore.getState().setReviewMode(true);
                 router.push('/(tabs)/learn');
               }}
+              accessibilityRole="button"
             >
               <RotateCcw size={16} color={colors.warning} strokeWidth={2} />
               <View style={{ flex: 1 }}>
-                <Text style={[typography.headline, { color: colors.warning }]}>
+                <Text style={[typography.headline, { color: colors.warning }, shortcutText]}>
                   {tr('home.reviewCta')}
                 </Text>
-                <Text style={[typography.footnote, { color: t.textTertiary, marginTop: 2 }]}>
+                <Text style={[typography.footnote, { color: t.textTertiary, marginTop: 2 }, shortcutText]}>
                   {tr('home.conceptsToReview', { count: reviewTerms.length })}
                 </Text>
               </View>
-              <ArrowRight size={16} color={colors.warning} strokeWidth={2} />
+              <ShortcutArrow size={16} color={colors.warning} strokeWidth={2} />
             </Pressable>
           </View>
         )}
@@ -328,21 +330,26 @@ export default function HomeScreen() {
 
         {/* Analytics Chart */}
         <View>
-          <View style={styles.analyticsTabs}>
-            {(['daily', 'weekly', 'monthly'] as ChartPeriod[]).map(p => (
-              <Pressable
-                key={p}
-                style={[
-                  styles.analyticsTab,
-                  chartPeriod === p && { backgroundColor: accent + '20' },
-                ]}
-                onPress={() => setChartPeriod(p)}
-              >
-                <Text style={[typography.footnote, { color: chartPeriod === p ? accent : t.textTertiary, fontWeight: chartPeriod === p ? '600' : '400' }]}>
-                  {tr(`home.chart_${p}`)}
-                </Text>
-              </Pressable>
-            ))}
+          <View style={[styles.analyticsTabs, shortcutRow]} accessibilityRole="tablist">
+            {(['daily', 'weekly', 'monthly'] as ChartPeriod[]).map(p => {
+              const selected = chartPeriod === p;
+              return (
+                <Pressable
+                  key={p}
+                  style={[
+                    styles.analyticsTab,
+                    selected && { backgroundColor: accent + '20' },
+                  ]}
+                  onPress={() => setChartPeriod(p)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected }}
+                >
+                  <Text style={[typography.footnote, { color: selected ? accent : t.textTertiary, fontWeight: selected ? '600' : '400' }]}>
+                    {tr(`home.chart_${p}`)}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
           <View style={[styles.chartCard, { backgroundColor: t.bgElevated, borderColor: t.border }]}>
             <WeeklyChart period={chartPeriod} today={today} />
@@ -487,6 +494,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   analyticsTab: {
+    minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderRadius: radius.full,

@@ -106,24 +106,26 @@ export default function WeeklyChart({ period = 'daily', today }: Props) {
           {chartData.map((d, i) => {
             const total = d.swipes + d.quizCorrect;
             const barH = (total / maxVal) * (CHART_HEIGHT - 4);
+            const barDrawH = Math.max(barH, 2);
             const quizH = (d.quizCorrect / maxVal) * (CHART_HEIGHT - 4);
+            const quizDrawH = Math.max(quizH, 2);
             const x = i * (barWidth + BAR_GAP);
             return (
               <React.Fragment key={d.date}>
                 <Rect
                   x={x}
-                  y={CHART_HEIGHT - barH}
+                  y={CHART_HEIGHT - barDrawH}
                   width={barWidth}
-                  height={Math.max(barH, 2)}
+                  height={barDrawH}
                   rx={4}
                   fill={accent + '30'}
                 />
                 {d.quizCorrect > 0 && (
                   <Rect
                     x={x}
-                    y={CHART_HEIGHT - quizH}
+                    y={CHART_HEIGHT - quizDrawH}
                     width={barWidth}
-                    height={Math.max(quizH, 2)}
+                    height={quizDrawH}
                     rx={4}
                     fill={accent}
                   />
