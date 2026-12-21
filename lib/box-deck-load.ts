@@ -1,6 +1,8 @@
-export type BoxDeckLaunchOutcome = 'start' | 'error' | 'empty';
+export type BoxDeckLaunchOutcome = 'start' | 'error' | 'empty' | 'ignore';
 
 export interface BoxDeckLaunchInput {
+  isFocused: boolean;
+  isCurrentRun: boolean;
   needsPackLoad: boolean;
   packLoadSucceeded: boolean;
   finalTermsCount: number;
@@ -8,12 +10,16 @@ export interface BoxDeckLaunchInput {
 
 /**
  * Pure decision helper for launching a Profile box study deck.
+ * Returns 'ignore' when the screen is unfocused or the run has been superseded.
  * If required packs failed to load, returns 'error' even when partial terms
  * are already present in memory so a partial deck is never opened silently.
  */
 export function resolveBoxDeckLaunchOutcome(
   input: BoxDeckLaunchInput
 ): BoxDeckLaunchOutcome {
+  if (!input.isFocused || !input.isCurrentRun) {
+    return 'ignore';
+  }
   if (input.needsPackLoad && !input.packLoadSucceeded) {
     return 'error';
   }

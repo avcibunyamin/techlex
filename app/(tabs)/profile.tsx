@@ -77,12 +77,34 @@ export default function ProfileScreen() {
 
   const progressValues = Object.values(progress);
   const stats = getStats(progressValues);
+  const mountedRef = useRef(true);
+  const focusedRef = useRef(false);
+  const boxDeckRunIdRef = useRef(0);
+  const startingBoxDeckRef = useRef(false);
+  const [startingBoxDeck, setStartingBoxDeck] = useState<number | null>(null);
+  const [boxDeckLoadError, setBoxDeckLoadError] = useState(false);
+  useEffect(() => () => {
+    mountedRef.current = false;
+    focusedRef.current = false;
+    boxDeckRunIdRef.current += 1;
+    startingBoxDeckRef.current = false;
+  }, []);
+
   const [focusTick, setFocusTick] = useState(0);
   useFocusEffect(
     useCallback(() => {
+      focusedRef.current = true;
       refillEnergy();
       refreshStreak();
       setFocusTick((n) => n + 1);
+      return () => {
+        focusedRef.current = false;
+        boxDeckRunIdRef.current += 1;
+        startingBoxDeckRef.current = false;
+        if (mountedRef.current) {
+          setStartingBoxDeck(null);
+        }
+      };
     }, [refillEnergy, refreshStreak])
   );
   // Recomputed on focus too so midnight day rollover resets today's goal count.
@@ -270,19 +292,11 @@ export default function ProfileScreen() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const reviewBox1Count = useMemo(
     () => getReviewNeededTerms().length,
-    [progress, packsLoaded, terms, getReviewNeededTerms]
+    [progress, packsLoaded, terms, getReviewNeededTerms, focusTick]
   );
 
-  const [startingBoxDeck, setStartingBoxDeck] = useState<number | null>(null);
-  const [boxDeckLoadError, setBoxDeckLoadError] = useState(false);
-  const startingBoxDeckRef = useRef(false);
-  const mountedRef = useRef(true);
-  useEffect(() => () => {
-    mountedRef.current = false;
-  }, []);
-
   const handleStartBoxDeck = useCallback(async (box: number) => {
-    if (startingBoxDeckRef.current) return;
+    if (startingBoxDeckRef.current || !focusedRef.current) return;
     setBoxDeckLoadError(false);
     const latestIds = boxTermIds(useAppStore.getState().progress, box);
     if (latestIds.length === 0) return;
@@ -294,6 +308,7 @@ export default function ProfileScreen() {
     });
     if (!initialPlan.canStart) return;
 
+    const runId = ++boxDeckRunIdRef.current;
     startingBoxDeckRef.current = true;
     setStartingBoxDeck(box);
     try {
@@ -303,7 +318,9 @@ export default function ProfileScreen() {
         if (!mountedRef.current) return;
       }
 
-      const finalTerms = !initialPlan.needsPackLoad || packLoadSucceeded
+      const isFocused = focusedRef.current;
+      const isCurrentRun = boxDeckRunIdRef.current === runId;
+      const finalTerms = isFocused && isCurrentRun && (!initialPlan.needsPackLoad || packLoadSucceeded)
         ? buildStudyDeckPlan(boxTermIds(useAppStore.getState().progress, box), {
             getTermById,
             packIdOfTerm,
@@ -312,6 +329,8 @@ export default function ProfileScreen() {
         : [];
 
       const outcome = resolveBoxDeckLaunchOutcome({
+        isFocused,
+        isCurrentRun,
         needsPackLoad: initialPlan.needsPackLoad,
         packLoadSucceeded,
         finalTermsCount: finalTerms.length,
@@ -327,9 +346,11 @@ export default function ProfileScreen() {
       setStudyDeck({ terms: finalTerms, label: tr('profile.boxDeckTitle', { box }) });
       router.navigate('/(tabs)/learn' as unknown as Parameters<typeof router.navigate>[0]);
     } finally {
-      startingBoxDeckRef.current = false;
-      if (mountedRef.current) {
-        setStartingBoxDeck(null);
+      if (boxDeckRunIdRef.current === runId) {
+        startingBoxDeckRef.current = false;
+        if (mountedRef.current) {
+          setStartingBoxDeck(null);
+        }
       }
     }
   }, [ensurePacks, getPackTerms, getTermById, router, setReviewMode, setStudyDeck, tr]);
@@ -385,9 +406,15 @@ export default function ProfileScreen() {
 
   const handleShareSummary = async () => {
     const result = await shareText(summaryText);
+    if (!mountedRef.current) return;
     clearTimeout(summaryTimer.current);
-    setSummaryStatus(result === 'dismissed' ? null : result);
-    summaryTimer.current = setTimeout(() => setSummaryStatus(null), 3000);
+    const nextStatus = result === 'dismissed' ? null : result;
+    setSummaryStatus(nextStatus);
+    if (nextStatus !== null) {
+      summaryTimer.current = setTimeout(() => {
+        if (mountedRef.current) setSummaryStatus(null);
+      }, 3000);
+    }
   };
 
   return (
