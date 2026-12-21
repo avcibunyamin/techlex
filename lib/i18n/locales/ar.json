@@ -82,7 +82,8 @@
     "selectedQuizSelectHint": "اختر فئة واحدة على الأقل لبدء الاختبار.",
     "selectedQuizNeedMore": "شاهد {{count}} كلمات على الأقل في الفئات المحددة لاختبارها ({{ready}}/{{count}}).",
     "selectedQuizScope": "الفئات المحددة ({{count}})",
-    "categoryProgressA11y": "تم تعلّم {{learned}} من أصل {{total}}"
+    "categoryProgressA11y": "تم تعلّم {{learned}} من أصل {{total}}",
+    "toggleSubcategories": "إظهار أو إخفاء الفئات الفرعية لـ {{category}}"
   },
   "term": {
     "definition": "التعريف",

@@ -36,6 +36,12 @@ import {
   evaluateCategoryQuizSelection,
   type CategoryNodeStats,
 } from '@/lib/category-quiz';
+import {
+  resolveSavedStudyLaunchOutcome,
+  safeEnsureSavedStudyPacks,
+  shouldResetExhaustedSearchPacks,
+  shouldStartSearchPackLoad,
+} from '@/lib/explore-saved-study';
 
 function CategoryCheckbox({
   category,
@@ -69,12 +75,16 @@ function CategoryCheckbox({
   const isComplete = stats.total > 0 && stats.learned === stats.total;
   const hasProgress = stats.learned > 0;
   const isRTL = shouldMirror || I18nManager.isRTL;
+  const categoryLabel = tr('categories.' + category.id);
 
   return (
     <View style={depth > 0 ? (shouldMirror ? { marginRight: spacing.xl } : { marginLeft: spacing.xl }) : undefined}>
       <Pressable
         style={[styles.nodeRow, { borderColor: t.border, flexDirection: rowDir }]}
         onPress={() => onToggle(category.id)}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: isSelected }}
+        accessibilityLabel={categoryLabel}
       >
         {depth > 0 && (
           <View
@@ -102,7 +112,7 @@ function CategoryCheckbox({
           { color: t.text, flex: 1 },
           textDirStyle,
         ]}>
-          {tr('categories.' + category.id)}
+          {categoryLabel}
         </Text>
         <View
           style={[
@@ -139,7 +149,16 @@ function CategoryCheckbox({
           </Text>
         </View>
         {hasSubs && (
-          <Pressable onPress={() => setExpanded(!expanded)} hitSlop={12}>
+          <Pressable
+            onPress={(e) => {
+              e.stopPropagation();
+              setExpanded((prev) => !prev);
+            }}
+            style={styles.expandBtn}
+            accessibilityRole="button"
+            accessibilityState={{ expanded }}
+            accessibilityLabel={tr('explore.toggleSubcategories', { category: categoryLabel })}
+          >
             <ChevronRight
               size={14}
               color={t.textTertiary}
@@ -198,11 +217,14 @@ export default function ExploreScreen() {
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [isLoadingPacks, setIsLoadingPacks] = useState(false);
   const [isStartingSavedStudy, setIsStartingSavedStudy] = useState(false);
+  const [savedStudyError, setSavedStudyError] = useState<string | null>(null);
   const [showAllSaved, setShowAllSaved] = useState(false);
   const [focusTick, setFocusTick] = useState(0);
   const exhaustedPackIdsRef = useRef<Set<string>>(new Set());
   const requestedBookmarkPacksRef = useRef<Set<string>>(new Set());
   const startingSavedStudyRef = useRef(false);
+  const savedStudyRunIdRef = useRef(0);
+  const focusedRef = useRef(false);
   const mountedRef = useRef(true);
   const loadRunIdRef = useRef(0);
 
@@ -212,9 +234,29 @@ export default function ExploreScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      focusedRef.current = true;
+      if (shouldResetExhaustedSearchPacks('focus')) {
+        exhaustedPackIdsRef.current.clear();
+      }
       setFocusTick((n) => n + 1);
+      return () => {
+        focusedRef.current = false;
+        savedStudyRunIdRef.current += 1;
+        startingSavedStudyRef.current = false;
+        loadRunIdRef.current += 1;
+        if (mountedRef.current) {
+          setIsStartingSavedStudy(false);
+          setIsLoadingPacks(false);
+        }
+      };
     }, [])
   );
+
+  useEffect(() => {
+    if (bookmarkedIds.length === 0 && savedStudyError) {
+      setSavedStudyError(null);
+    }
+  }, [bookmarkedIds.length, savedStudyError]);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -269,6 +311,7 @@ export default function ExploreScreen() {
 
   const handleStudySaved = useCallback(async () => {
     if (startingSavedStudyRef.current) return;
+    setSavedStudyError(null);
     const latestIds = useAppStore.getState().bookmarkedIds;
     if (latestIds.length === 0) return;
 
@@ -279,28 +322,43 @@ export default function ExploreScreen() {
     });
     if (!initialPlan.canStart) return;
 
+    const runId = ++savedStudyRunIdRef.current;
     startingSavedStudyRef.current = true;
     setIsStartingSavedStudy(true);
     try {
-      if (initialPlan.needsPackLoad) {
-        await ensurePacks(initialPlan.packIdsToLoad);
-        if (!mountedRef.current) return;
-      }
+      const packsOk = initialPlan.needsPackLoad
+        ? await safeEnsureSavedStudyPacks(ensurePacks, initialPlan.packIdsToLoad)
+        : true;
 
       const finalPlan = buildStudyDeckPlan(useAppStore.getState().bookmarkedIds, {
         getTermById,
         packIdOfTerm,
         isPackLoaded: (packId) => getPackTerms(packId).length > 0,
       });
-      if (finalPlan.terms.length === 0) return;
+
+      const outcome = resolveSavedStudyLaunchOutcome({
+        isMounted: mountedRef.current,
+        isFocused: focusedRef.current,
+        isCurrentRun: savedStudyRunIdRef.current === runId,
+        packsLoaded: packsOk && !finalPlan.needsPackLoad,
+        resolvedTermCount: finalPlan.terms.length,
+      });
+
+      if (outcome === 'ignore') return;
+      if (outcome === 'error') {
+        setSavedStudyError(tr('packs.loadError'));
+        return;
+      }
 
       setReviewMode(false);
       setStudyDeck({ terms: finalPlan.terms, label: tr('explore.savedTitle') });
       router.navigate('/(tabs)/learn' as unknown as Parameters<typeof router.navigate>[0]);
     } finally {
-      startingSavedStudyRef.current = false;
-      if (mountedRef.current) {
-        setIsStartingSavedStudy(false);
+      if (savedStudyRunIdRef.current === runId) {
+        startingSavedStudyRef.current = false;
+        if (mountedRef.current) {
+          setIsStartingSavedStudy(false);
+        }
       }
     }
   }, [ensurePacks, getPackTerms, getTermById, router, setReviewMode, setStudyDeck, tr]);
@@ -319,7 +377,8 @@ export default function ExploreScreen() {
   }, [bookmarkedIds, countScopedQuizReady, setQuizScope, tr, router]);
 
   useEffect(() => {
-    if (queryInput.trim().length === 0) {
+    if (shouldResetExhaustedSearchPacks('queryChange', queryInput)) {
+      exhaustedPackIdsRef.current.clear();
       setDebouncedQuery('');
       return;
     }
@@ -461,7 +520,13 @@ export default function ExploreScreen() {
     const packIds = packs.map((p) => p.id);
     const isPackLoaded = (packId: string) => getPackTerms(packId).length > 0;
     const unloadedIds = getUnloadedPackIds(packIds, isPackLoaded, exhaustedPackIdsRef.current);
-    if (unloadedIds.length === 0) {
+    if (
+      !shouldStartSearchPackLoad({
+        isFocused: focusedRef.current,
+        shouldLoadPacks,
+        unloadedPackCount: unloadedIds.length,
+      })
+    ) {
       setIsLoadingPacks(false);
       return;
     }
@@ -476,7 +541,7 @@ export default function ExploreScreen() {
       ensurePacks,
       batchSize: GLOBAL_SEARCH_PACK_BATCH_SIZE,
       exhaustedPackIds: exhaustedPackIdsRef.current,
-      shouldCancel: () => cancelled || loadRunIdRef.current !== runId,
+      shouldCancel: () => cancelled || !focusedRef.current || loadRunIdRef.current !== runId,
     }).finally(() => {
       if (!cancelled && loadRunIdRef.current === runId) {
         setIsLoadingPacks(false);
@@ -486,7 +551,7 @@ export default function ExploreScreen() {
     return () => {
       cancelled = true;
     };
-  }, [shouldLoadPacks, packs, ensurePacks, getPackTerms]);
+  }, [shouldLoadPacks, packs, ensurePacks, getPackTerms, focusTick]);
 
   const searchResult = useMemo(
     () => searchGlobalTerms(searchSources, progress, effectiveQuery, GLOBAL_SEARCH_LIMIT),
@@ -512,6 +577,9 @@ export default function ExploreScreen() {
   );
 
   const handleClearSearch = useCallback(() => {
+    if (shouldResetExhaustedSearchPacks('clear')) {
+      exhaustedPackIdsRef.current.clear();
+    }
     setQueryInput('');
     setDebouncedQuery('');
   }, []);
@@ -940,6 +1008,15 @@ export default function ExploreScreen() {
                       </Text>
                     </Pressable>
                   </View>
+                  {savedStudyError && (
+                    <Text
+                      accessibilityRole="alert"
+                      accessibilityLiveRegion="polite"
+                      style={[typography.footnote, { color: colors.danger }, textDirStyle]}
+                    >
+                      {savedStudyError}
+                    </Text>
+                  )}
                   {!canQuizSaved && (
                     <Text style={[typography.footnote, { color: t.textTertiary }, textDirStyle]}>
                       {tr('explore.savedNeedMore', { count: MIN_SCOPED_QUIZ_SIZE })}
@@ -1182,6 +1259,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.lg,
     gap: spacing.md,
+  },
+  expandBtn: {
+    minWidth: 44,
+    minHeight: 44,
+    marginVertical: -10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
   },
   treeLine: {
     position: 'absolute',

@@ -82,7 +82,8 @@
     "selectedQuizSelectHint": "Test için en az bir kategori seç.",
     "selectedQuizNeedMore": "Seçili kategorilerde test için en az {{count}} görülmüş kelime gerekli ({{ready}}/{{count}}).",
     "selectedQuizScope": "Seçili kategoriler ({{count}})",
-    "categoryProgressA11y": "{{total}} kelimeden {{learned}} öğrenildi"
+    "categoryProgressA11y": "{{total}} kelimeden {{learned}} öğrenildi",
+    "toggleSubcategories": "{{category}} alt kategorilerini aç veya kapat"
   },
   "term": {
     "definition": "TANIM",

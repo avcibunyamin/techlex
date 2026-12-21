@@ -82,7 +82,8 @@
     "selectedQuizSelectHint": "Selecciona al menos una categoría para hacer un cuestionario.",
     "selectedQuizNeedMore": "Revisa al menos {{count}} palabras en las categorías seleccionadas ({{ready}}/{{count}}).",
     "selectedQuizScope": "Categorías seleccionadas ({{count}})",
-    "categoryProgressA11y": "{{learned}} de {{total}} aprendidas"
+    "categoryProgressA11y": "{{learned}} de {{total}} aprendidas",
+    "toggleSubcategories": "Mostrar u ocultar subcategorías de {{category}}"
   },
   "term": {
     "definition": "DEFINICIÓN",
