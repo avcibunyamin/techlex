@@ -502,7 +502,11 @@ export default function CardDeck({
             </Text>
           </Pressable>
         )}
-        <Pressable style={[styles.restartBtn, { borderColor: t.border }]} onPress={handleRestart}>
+        <Pressable
+          style={[styles.restartBtn, { borderColor: t.border }]}
+          onPress={handleRestart}
+          accessibilityRole="button"
+        >
           <RefreshCw size={14} color={accent} strokeWidth={1.8} />
           <Text style={[typography.subhead, { color: accent, marginLeft: spacing.sm }]}>{tr('learn.restart')}</Text>
         </Pressable>
@@ -615,6 +619,7 @@ export default function CardDeck({
               onPressIn={() => { undoBtnScale.value = withSpring(0.92, PRESS_SPRING); }}
               onPressOut={() => { undoBtnScale.value = withSpring(1, PRESS_SPRING); }}
               onPress={handleUndo}
+              accessibilityRole="button"
             >
               <Undo2 size={14} color={t.textSecondary} strokeWidth={1.8} />
               <Text style={[styles.undoText, { color: t.textSecondary }]}>{tr('learn.undo')}</Text>
@@ -631,6 +636,7 @@ export default function CardDeck({
             onPressIn={() => { leftBtnScale.value = withSpring(0.92, PRESS_SPRING); }}
             onPressOut={() => { leftBtnScale.value = withSpring(1, PRESS_SPRING); }}
             onPress={() => handleButtonSwipe('left')}
+            accessibilityRole="button"
           >
             <RefreshCw size={20} color={colors.warning} strokeWidth={2} />
             <Text style={[styles.actionLabel, { color: colors.warning }]}>{tr('learn.swipeLeft')}</Text>
@@ -643,6 +649,7 @@ export default function CardDeck({
             onPressIn={() => { rightBtnScale.value = withSpring(0.92, PRESS_SPRING); }}
             onPressOut={() => { rightBtnScale.value = withSpring(1, PRESS_SPRING); }}
             onPress={() => handleButtonSwipe('right')}
+            accessibilityRole="button"
           >
             <Check size={20} color={colors.success} strokeWidth={2} />
             <Text style={[styles.actionLabel, { color: colors.success }]}>{tr('learn.swipeRight')}</Text>
@@ -789,6 +796,8 @@ const styles = StyleSheet.create({
   undoBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
     gap: spacing.sm,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.sm,
