@@ -2,7 +2,18 @@
 // Dependency-free checks for lib/spaced-repetition.ts; exits with a thrown error on the first failure.
 
 import type { UserProgress } from '@/types';
-import { createProgress, getBoxDistribution, getStats, markKnown, markUnknown, pickQuizTermIds, reviewNeededTerms } from './spaced-repetition';
+import {
+  createProgress,
+  getBoxDistribution,
+  getStats,
+  isDueForReview,
+  markKnown,
+  markUnknown,
+  pickQuizCycleTermIds,
+  pickQuizTermIds,
+  reviewNeededTerms,
+  selectPackStudyTerms,
+} from './spaced-repetition';
 
 function expectEqual(actual: unknown, expected: unknown, name: string): void {
   if (actual !== expected) {
@@ -358,6 +369,229 @@ check('getBoxDistribution counts corrupted boxes as box 1 and does not mutate in
       throw new Error(`input mutated at index ${i}`);
     }
   }
+});
+
+check('isDueForReview treats non-finite nextReview as due and works with getStats filter', () => {
+  const now = Date.now();
+  const make = (id: string, nextReview: number): UserProgress => ({
+    ...createProgress(id),
+    box: 3,
+    timesSeen: 2,
+    timesCorrect: 2,
+    nextReview,
+  });
+
+  expectEqual(isDueForReview(make('nan', Number.NaN)), true, 'NaN nextReview is due');
+  expectEqual(isDueForReview(make('pos-inf', Number.POSITIVE_INFINITY)), true, '+Infinity nextReview is due');
+  expectEqual(isDueForReview(make('neg-inf', Number.NEGATIVE_INFINITY)), true, '-Infinity nextReview is due');
+  expectEqual(isDueForReview(make('past', now - 1000)), true, 'past nextReview is due');
+  expectEqual(isDueForReview(make('future', now + 60_000)), false, 'future nextReview is not due');
+
+  const stats = getStats([
+    make('nan', Number.NaN),
+    make('pos-inf', Number.POSITIVE_INFINITY),
+    make('neg-inf', Number.NEGATIVE_INFINITY),
+    make('past', now - 1000),
+    make('future', now + 60_000),
+  ]);
+  expectEqual(stats.dueForReview, 4, 'getStats counts non-finite and past nextReview as due');
+});
+
+check('pickQuizTermIds treats non-finite nextReview as due and sorts deterministically without NaN', () => {
+  const now = 1_000_000;
+  const make = (termId: string, box: UserProgress['box'], nextReview: number): UserProgress => ({
+    termId,
+    box,
+    lastSeen: now - 5_000,
+    nextReview,
+    timesCorrect: 1,
+    timesSeen: 1,
+  });
+
+  const progress: Record<string, UserProgress> = {
+    'notdue-b1': make('notdue-b1', 1, now + 10_000),
+    'due-b2-nan': make('due-b2-nan', 2, Number.NaN),
+    'due-b2-pinf': make('due-b2-pinf', 2, Number.POSITIVE_INFINITY),
+    'due-b2-ninf': make('due-b2-ninf', 2, Number.NEGATIVE_INFINITY),
+    'due-b2-finite': make('due-b2-finite', 2, now - 100),
+  };
+
+  const ids = ['notdue-b1', 'due-b2-nan', 'due-b2-pinf', 'due-b2-ninf', 'due-b2-finite'];
+  const picked = pickQuizTermIds(ids, progress, 5, now, () => 0.5);
+  expectEqual(picked[0], 'due-b2-finite', 'finite due term sorts before non-finite due terms in same box');
+  expectEqual(picked[4], 'notdue-b1', 'not-due term sorts after all non-finite due terms');
+  expectEqual([...picked.slice(1, 4)].sort().join(','), 'due-b2-nan,due-b2-ninf,due-b2-pinf', 'all non-finite nextReview terms included as due');
+});
+
+check('markKnown and markUnknown reset non-finite or negative counters to 0 before incrementing', () => {
+  const badValues = [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -5, -1];
+  for (const bad of badValues) {
+    const corrupted: UserProgress = {
+      ...createProgress('counter-test'),
+      box: 2,
+      timesCorrect: bad,
+      timesSeen: bad,
+    };
+
+    const known = markKnown(corrupted);
+    expectEqual(known.timesCorrect, 1, `markKnown timesCorrect for ${String(bad)}`);
+    expectEqual(known.timesSeen, 1, `markKnown timesSeen for ${String(bad)}`);
+
+    const unknown = markUnknown(corrupted);
+    expectEqual(unknown.timesCorrect, 0, `markUnknown timesCorrect for ${String(bad)}`);
+    expectEqual(unknown.timesSeen, 1, `markUnknown timesSeen for ${String(bad)}`);
+  }
+
+  const valid: UserProgress = {
+    ...createProgress('counter-valid'),
+    box: 2,
+    timesCorrect: 3,
+    timesSeen: 7,
+  };
+  const known = markKnown(valid);
+  expectEqual(known.timesCorrect, 4, 'markKnown preserves valid timesCorrect');
+  expectEqual(known.timesSeen, 8, 'markKnown preserves valid timesSeen');
+  const unknown = markUnknown(valid);
+  expectEqual(unknown.timesCorrect, 3, 'markUnknown preserves valid timesCorrect');
+  expectEqual(unknown.timesSeen, 8, 'markUnknown increments valid timesSeen');
+});
+
+check('reviewNeededTerms uses normalizeBox and hasOwnProperty', () => {
+  const progress: Record<string, UserProgress> = {
+    'bad-zero': { ...createProgress('bad-zero'), box: 0 as UserProgress['box'], timesSeen: 1 },
+    'bad-99': { ...createProgress('bad-99'), box: 99 as UserProgress['box'], timesSeen: 2 },
+    'bad-nan': { ...createProgress('bad-nan'), box: Number.NaN as UserProgress['box'], timesSeen: 1 },
+    'bad-unseen': { ...createProgress('bad-unseen'), box: 99 as UserProgress['box'], timesSeen: 0 },
+    'bad-nan-seen': { ...createProgress('bad-nan-seen'), box: 1, timesSeen: Number.NaN },
+    'valid-b2': { ...createProgress('valid-b2'), box: 2, timesSeen: 2 },
+  };
+
+  const terms = [
+    { id: 'toString' },
+    { id: 'constructor' },
+    { id: 'bad-zero' },
+    { id: 'bad-99' },
+    { id: 'bad-nan' },
+    { id: 'bad-unseen' },
+    { id: 'bad-nan-seen' },
+    { id: 'valid-b2' },
+  ];
+
+  const result = reviewNeededTerms([terms], progress);
+  expectEqual(result.map(t => t.id).join(','), 'bad-zero,bad-99,bad-nan', 'normalized box 1 with finite positive timesSeen');
+});
+
+check('selectPackStudyTerms orders due (compareReviewTerms), then new, then not-due when includeAll is true', () => {
+  const now = 1_000_000;
+  const makeProg = (termId: string, box: UserProgress['box'], nextReview: number): UserProgress => ({
+    termId,
+    box,
+    lastSeen: now - 5_000,
+    nextReview,
+    timesCorrect: 1,
+    timesSeen: 1,
+  });
+
+  const terms = [
+    { id: 'notdue-b2', rank: 1 },
+    { id: 'new-r5', rank: 5 },
+    { id: 'due-b3', rank: 2 },
+    { id: 'toString', rank: 3 },
+    { id: 'due-b1-late', rank: 4 },
+    { id: 'notdue-b1', rank: 6 },
+    { id: 'due-b1-early', rank: 7 },
+    { id: 'due-b2-nan', rank: 8 },
+    { id: 'new-r2', rank: 2 },
+  ];
+  const idsBefore = terms.map(t => t.id).join(',');
+
+  const progress: Record<string, UserProgress> = {
+    'notdue-b2': makeProg('notdue-b2', 2, now + 2_000),
+    'due-b3': makeProg('due-b3', 3, now - 10_000),
+    'due-b1-late': makeProg('due-b1-late', 1, now - 100),
+    'notdue-b1': makeProg('notdue-b1', 1, now + 1_000),
+    'due-b1-early': makeProg('due-b1-early', 1, now - 5_000),
+    'due-b2-nan': makeProg('due-b2-nan', 2, Number.NaN),
+  };
+
+  const all = selectPackStudyTerms(terms, progress, true, now);
+  expectEqual(
+    all.map(t => t.id).join(','),
+    'due-b1-early,due-b1-late,due-b2-nan,due-b3,new-r2,toString,new-r5,notdue-b1,notdue-b2',
+    'includeAll=true orders due, fresh, then not-due'
+  );
+
+  const dueOnly = selectPackStudyTerms(terms, progress, false, now);
+  expectEqual(
+    dueOnly.map(t => t.id).join(','),
+    'due-b1-early,due-b1-late,due-b2-nan,due-b3,new-r2,toString,new-r5',
+    'includeAll=false omits not-due terms'
+  );
+
+  expectEqual(terms.map(t => t.id).join(','), idsBefore, 'selectPackStudyTerms does not mutate input');
+});
+
+check('pickQuizCycleTermIds takes remaining unseen first, refills from seen, restarts cycle, and avoids stuck words', () => {
+  const now = 1_000_000;
+  const knownIds = Array.from({ length: 12 }, (_, i) => `t${String(i + 1).padStart(2, '0')}`);
+  const progress: Record<string, UserProgress> = {};
+  for (let i = 0; i < knownIds.length; i += 1) {
+    const id = knownIds[i];
+    progress[id] = {
+      termId: id,
+      box: 2,
+      lastSeen: now - 5_000,
+      nextReview: now + (i + 1) * 1_000,
+      timesCorrect: 1,
+      timesSeen: 1,
+    };
+  }
+
+  let seen = new Set<string>(['outside-scope-1']);
+  const runCounts = new Map<string, number>();
+  for (const id of knownIds) runCounts.set(id, 0);
+
+  // Run 1: unseen=12 >= 10 -> picks 10 unseen, adds to seen
+  const r1 = pickQuizCycleTermIds(knownIds, seen, progress, 10, now, () => 0.5);
+  expectEqual(r1.pickedIds.length, 10, 'run 1 size');
+  expectEqual(r1.nextSeenIds.has('outside-scope-1'), true, 'run 1 preserves outside seenId');
+  for (const id of r1.pickedIds) runCounts.set(id, (runCounts.get(id) ?? 0) + 1);
+  seen = r1.nextSeenIds;
+
+  // Run 2: unseen=2 < 10 -> takes both remaining unseen + 8 seen, restarts cycle
+  const remainingUnseen = knownIds.filter(id => !seen.has(id));
+  expectEqual(remainingUnseen.length, 2, '2 unseen remain before run 2');
+  const r2 = pickQuizCycleTermIds(knownIds, seen, progress, 10, now, () => 0.5);
+  expectEqual(r2.pickedIds.length, 10, 'run 2 size');
+  expectEqual(new Set(r2.pickedIds).size, 10, 'run 2 has unique ids');
+  for (const id of remainingUnseen) {
+    if (!r2.pickedIds.includes(id)) {
+      throw new Error(`run 2 missed remaining unseen id ${id}`);
+    }
+  }
+  expectEqual(r2.nextSeenIds.has('outside-scope-1'), true, 'run 2 cycle reset preserves outside seenId');
+  expectEqual(r2.nextSeenIds.size, 1 + 8, 'run 2 resets cycle keeping only outside id and 8 refilled seen ids');
+  for (const id of r2.pickedIds) runCounts.set(id, (runCounts.get(id) ?? 0) + 1);
+  seen = r2.nextSeenIds;
+
+  // Run 3..6: verify consecutive quizzes keep rotating without words getting stuck
+  for (let run = 3; run <= 6; run += 1) {
+    const res = pickQuizCycleTermIds(knownIds, seen, progress, 10, now, () => 0.5);
+    expectEqual(res.pickedIds.length, 10, `run ${run} size`);
+    expectEqual(new Set(res.pickedIds).size, 10, `run ${run} unique ids`);
+    for (const id of res.pickedIds) runCounts.set(id, (runCounts.get(id) ?? 0) + 1);
+    seen = res.nextSeenIds;
+  }
+
+  for (const id of knownIds) {
+    const count = runCounts.get(id) ?? 0;
+    if (count < 4 || count > 6) {
+      throw new Error(`term ${id} appeared ${count} times across 6 runs of 10/12 (expected 4..6)`);
+    }
+  }
+  // Specifically: every term must have been seen at least once in runs 1..2
+  expectEqual(pickQuizCycleTermIds([], new Set(['a']), progress, 10, now).pickedIds.length, 0, 'empty knownIds');
+  expectEqual(pickQuizCycleTermIds(['t01', 't01'], new Set(), progress, 0, now).pickedIds.length, 0, 'zero size');
 });
 
 console.log(`spaced-repetition: ${passed} checks passed`);

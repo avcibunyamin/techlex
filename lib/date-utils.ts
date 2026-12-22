@@ -54,3 +54,30 @@ export function resolveStreakRefresh(
   const nextStreak = streakAfterLoad(currentStreak, lastActiveDate, today);
   return nextStreak === currentStreak ? null : nextStreak;
 }
+
+export interface StreakSnapshot {
+  streak: number;
+  longestStreak: number;
+  lastActiveDate: string | null;
+}
+
+export function resolveStreakAfterUndo(
+  current: StreakSnapshot,
+  previous: StreakSnapshot | undefined,
+  today: string,
+  remainingTodayCount: number,
+): StreakSnapshot {
+  if (!previous) return current;
+  if (
+    current.lastActiveDate === today &&
+    previous.lastActiveDate !== today &&
+    remainingTodayCount <= 0
+  ) {
+    return {
+      streak: streakAfterLoad(previous.streak, previous.lastActiveDate, today),
+      longestStreak: previous.longestStreak,
+      lastActiveDate: previous.lastActiveDate,
+    };
+  }
+  return current;
+}

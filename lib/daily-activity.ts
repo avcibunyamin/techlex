@@ -72,3 +72,39 @@ export function decrementDailyStat(
     i === index ? { ...stat, [field]: nextValue } : stat,
   );
 }
+
+export const MAX_DAILY_STATS_DAYS = 90;
+
+/**
+ * Increment a stat field on `today`'s entry without mutating the input array or entries.
+ * Appends a new entry when `today` is absent and keeps at most `maxDays` most recent entries.
+ */
+export function incrementDailyStat(
+  dailyStats: readonly DailyStatEntry[],
+  today: string,
+  field: DailyStatField,
+  amount = 1,
+  maxDays = MAX_DAILY_STATS_DAYS,
+): DailyStatEntry[] {
+  const delta = Number.isFinite(amount) ? amount : 0;
+  const index = dailyStats.findIndex((stat) => stat.date === today);
+
+  let next: DailyStatEntry[];
+  if (index === -1) {
+    next = [
+      ...dailyStats,
+      {
+        date: today,
+        swipes: field === 'swipes' ? delta : 0,
+        quizCorrect: field === 'quizCorrect' ? delta : 0,
+        newTerms: field === 'newTerms' ? delta : 0,
+      },
+    ];
+  } else {
+    next = dailyStats.map((stat, i) =>
+      i === index ? { ...stat, [field]: stat[field] + delta } : stat,
+    );
+  }
+
+  return next.length > maxDays ? next.slice(-maxDays) : next;
+}

@@ -3,7 +3,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments }
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef, useCallback } from 'react';
-import { StatusBar, View, ActivityIndicator, AppState as RNAppState, AppStateStatus } from 'react-native';
+import { StatusBar, View, ActivityIndicator, AppState as RNAppState, AppStateStatus, Platform } from 'react-native';
 import 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useAppStore } from '@/lib/store';
@@ -170,6 +170,9 @@ function RootLayoutNav() {
   useEffect(() => {
     const handler = (state: AppStateStatus) => {
       const store = useAppStore.getState();
+      if (state === 'background' || state === 'inactive') {
+        void store.flushSave();
+      }
       if (store.isSyncConflict || store.isCheckingSync || store.isResettingPassword || store.needsCloudHydration) return;
       if (state === 'background' || state === 'inactive') {
         if (user) {
@@ -192,7 +195,18 @@ function RootLayoutNav() {
       }
     };
     const sub = RNAppState.addEventListener('change', handler);
-    return () => sub.remove();
+    const onPageHide = () => {
+      void useAppStore.getState().flushSave();
+    };
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.addEventListener('pagehide', onPageHide);
+    }
+    return () => {
+      sub.remove();
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        window.removeEventListener('pagehide', onPageHide);
+      }
+    };
   }, [user]);
 
   if (!isLoaded || isCheckingSync) {

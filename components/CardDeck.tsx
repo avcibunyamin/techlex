@@ -19,6 +19,7 @@ import { Term, Language, UserProgress } from '@/types';
 import { useAppStore, MIN_SCOPED_QUIZ_SIZE } from '@/lib/store';
 import { useTheme } from '@/lib/useTheme';
 import { haptic } from '@/lib/haptics';
+import type { StreakSnapshot } from '@/lib/date-utils';
 import { mapDeckKey } from '@/lib/shortcuts';
 import { useWebKeyboard } from '@/lib/useWebKeyboard';
 import { stop as stopSpeech } from '@/lib/speech';
@@ -38,8 +39,14 @@ interface SwipeHistoryEntry {
   termId: string;
   direction: 'right' | 'left';
   previousProgress: UserProgress | null;
+  previousStreak: StreakSnapshot;
   wasReview: boolean;
   energySpent: boolean;
+}
+
+function captureStreakSnapshot(): StreakSnapshot {
+  const { streak, longestStreak, lastActiveDate } = useAppStore.getState();
+  return { streak, longestStreak, lastActiveDate };
 }
 
 interface CardDeckProps {
@@ -213,7 +220,8 @@ export default function CardDeck({
     }
 
     const prev = progress[term.id] ? { ...progress[term.id] } : null;
-    setSwipeHistory({ termId: term.id, direction: 'right', previousProgress: prev, wasReview: isReview, energySpent });
+    const previousStreak = captureStreakSnapshot();
+    setSwipeHistory({ termId: term.id, direction: 'right', previousProgress: prev, previousStreak, wasReview: isReview, energySpent });
 
     if (!isPracticeMode) {
       swipeRight(term.id);
@@ -247,7 +255,8 @@ export default function CardDeck({
     }
 
     const prev = progress[term.id] ? { ...progress[term.id] } : null;
-    setSwipeHistory({ termId: term.id, direction: 'left', previousProgress: prev, wasReview: isReview, energySpent });
+    const previousStreak = captureStreakSnapshot();
+    setSwipeHistory({ termId: term.id, direction: 'left', previousProgress: prev, previousStreak, wasReview: isReview, energySpent });
 
     if (!isPracticeMode) {
       swipeLeft(term.id);
@@ -295,7 +304,8 @@ export default function CardDeck({
     swipeTimerRef.current = setTimeout(() => {
       swipeTimerRef.current = null;
       pendingEnergySpentRef.current = false;
-      setSwipeHistory({ termId: term.id, direction, previousProgress: prev, wasReview: isReview, energySpent });
+      const previousStreak = captureStreakSnapshot();
+      setSwipeHistory({ termId: term.id, direction, previousProgress: prev, previousStreak, wasReview: isReview, energySpent });
       if (direction === 'right') {
         haptic.success();
         if (!isPracticeMode) {
@@ -322,7 +332,7 @@ export default function CardDeck({
 
     const entry = swipeHistory;
     if (!isPracticeMode) {
-      undoSwipe(entry.termId, entry.direction, entry.previousProgress, entry.energySpent);
+      undoSwipe(entry.termId, entry.direction, entry.previousProgress, entry.energySpent, entry.previousStreak);
     }
 
     setCurrentIndex((i) => i - 1);

@@ -1,4 +1,5 @@
 import { UserProgress } from '@/types';
+import { compareReviewTerms } from './review-order';
 
 const BOX_INTERVALS: Record<number, number> = {
   1: 0,                            // Immediate
@@ -10,6 +11,31 @@ const BOX_INTERVALS: Record<number, number> = {
 
 function normalizeBox(box: number): 1 | 2 | 3 | 4 | 5 {
   return Number.isInteger(box) && box >= 1 && box <= 5 ? (box as 1 | 2 | 3 | 4 | 5) : 1;
+}
+
+function normalizeCounter(value: number): number {
+  return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0;
+}
+
+function isReviewDue(nextReview: number, now: number): boolean {
+  return !Number.isFinite(nextReview) || now >= nextReview;
+}
+
+function termRankOrOrder(term: { rank?: number; order?: number }): number {
+  if (typeof term.rank === 'number' && Number.isFinite(term.rank)) return term.rank;
+  if (typeof term.order === 'number' && Number.isFinite(term.order)) return term.order;
+  return Number.POSITIVE_INFINITY;
+}
+
+function compareTermPosition(
+  a: { rank?: number; order?: number },
+  b: { rank?: number; order?: number }
+): number {
+  const posA = termRankOrOrder(a);
+  const posB = termRankOrOrder(b);
+  if (posA < posB) return -1;
+  if (posA > posB) return 1;
+  return 0;
 }
 
 export function createProgress(termId: string): UserProgress {
@@ -33,8 +59,8 @@ export function markKnown(progress: UserProgress): UserProgress {
     box: newBox,
     lastSeen: now,
     nextReview: now + BOX_INTERVALS[newBox],
-    timesCorrect: progress.timesCorrect + 1,
-    timesSeen: progress.timesSeen + 1,
+    timesCorrect: normalizeCounter(progress.timesCorrect) + 1,
+    timesSeen: normalizeCounter(progress.timesSeen) + 1,
   };
 }
 
@@ -46,12 +72,13 @@ export function markUnknown(progress: UserProgress): UserProgress {
     box: newBox,
     lastSeen: now,
     nextReview: now + BOX_INTERVALS[newBox],
-    timesSeen: progress.timesSeen + 1,
+    timesCorrect: normalizeCounter(progress.timesCorrect),
+    timesSeen: normalizeCounter(progress.timesSeen) + 1,
   };
 }
 
 export function isDueForReview(progress: UserProgress): boolean {
-  return Date.now() >= progress.nextReview;
+  return isReviewDue(progress.nextReview, Date.now());
 }
 
 export function sortByPriority(progressList: UserProgress[]): UserProgress[] {
@@ -113,7 +140,7 @@ export function boxTermIds(
 
 export function reviewNeededTerms<T extends { id: string }>(
   termLists: readonly (readonly T[])[],
-  progress: Record<string, UserProgress>
+  progress: Readonly<Record<string, UserProgress>>
 ): T[] {
   const seen = new Set<string>();
   const result: T[] = [];
@@ -122,8 +149,10 @@ export function reviewNeededTerms<T extends { id: string }>(
     for (const term of list) {
       if (!term?.id || seen.has(term.id)) continue;
       seen.add(term.id);
-      const p = progress[term.id];
-      if (p && p.box === 1 && p.timesSeen > 0) {
+      const p = Object.prototype.hasOwnProperty.call(progress, term.id)
+        ? progress[term.id]
+        : undefined;
+      if (p && normalizeBox(p.box) === 1 && Number.isFinite(p.timesSeen) && p.timesSeen > 0) {
         result.push(term);
       }
     }
@@ -175,7 +204,7 @@ export function pickQuizTermIds(
       continue;
     }
     const box = normalizeBox(p.box);
-    if (now >= p.nextReview) {
+    if (isReviewDue(p.nextReview, now)) {
       due.push({ id, box, nextReview: p.nextReview });
     } else {
       notDueByBox[box].push(id);
@@ -184,7 +213,11 @@ export function pickQuizTermIds(
 
   due.sort((a, b) => {
     if (a.box !== b.box) return a.box - b.box;
-    return a.nextReview - b.nextReview;
+    const aNext = Number.isFinite(a.nextReview) ? a.nextReview : Number.POSITIVE_INFINITY;
+    const bNext = Number.isFinite(b.nextReview) ? b.nextReview : Number.POSITIVE_INFINITY;
+    if (aNext < bNext) return -1;
+    if (aNext > bNext) return 1;
+    return 0;
   });
 
   const result: string[] = [];
@@ -209,4 +242,100 @@ export function pickQuizTermIds(
   }
 
   return result;
+}
+
+export function selectPackStudyTerms<T extends { id: string; rank?: number; order?: number }>(
+  packTerms: readonly T[],
+  progress: Readonly<Record<string, UserProgress>>,
+  includeAll = false,
+  now: number = Date.now()
+): T[] {
+  const due: T[] = [];
+  const fresh: T[] = [];
+  const notDue: T[] = [];
+
+  for (const term of packTerms) {
+    const p = Object.prototype.hasOwnProperty.call(progress, term.id)
+      ? progress[term.id]
+      : undefined;
+    if (!p) {
+      fresh.push(term);
+    } else if (isReviewDue(p.nextReview, now)) {
+      due.push(term);
+    } else if (includeAll) {
+      notDue.push(term);
+    }
+  }
+
+  due.sort((a, b) => compareReviewTerms(progress[a.id], progress[b.id]) || compareTermPosition(a, b));
+  fresh.sort(compareTermPosition);
+  notDue.sort((a, b) => compareReviewTerms(progress[a.id], progress[b.id]) || compareTermPosition(a, b));
+
+  return includeAll ? [...due, ...fresh, ...notDue] : [...due, ...fresh];
+}
+
+export interface QuizCyclePickResult {
+  pickedIds: string[];
+  nextSeenIds: Set<string>;
+}
+
+export function pickQuizCycleTermIds(
+  knownIds: readonly string[],
+  seenIds: ReadonlySet<string>,
+  progress: Readonly<Record<string, UserProgress>>,
+  size: number,
+  now: number = Date.now(),
+  rng: () => number = Math.random
+): QuizCyclePickResult {
+  const uniqueKnown: string[] = [];
+  const knownSet = new Set<string>();
+  for (const id of knownIds) {
+    if (knownSet.has(id)) continue;
+    knownSet.add(id);
+    uniqueKnown.push(id);
+  }
+
+  const limit = Number.isFinite(size) ? Math.max(0, Math.floor(size)) : 0;
+  const targetSize = Math.min(limit, uniqueKnown.length);
+  if (targetSize === 0) {
+    return { pickedIds: [], nextSeenIds: new Set(seenIds) };
+  }
+
+  const unseen: string[] = [];
+  const seen: string[] = [];
+  for (const id of uniqueKnown) {
+    if (seenIds.has(id)) {
+      seen.push(id);
+    } else {
+      unseen.push(id);
+    }
+  }
+
+  if (unseen.length >= targetSize) {
+    const pickedIds = pickQuizTermIds(unseen, progress, targetSize, now, rng);
+    const nextSeenIds = new Set(seenIds);
+    for (const id of pickedIds) {
+      nextSeenIds.add(id);
+    }
+    return { pickedIds, nextSeenIds };
+  }
+
+  const fromUnseen = unseen.length > 0
+    ? pickQuizTermIds(unseen, progress, unseen.length, now, rng)
+    : [];
+  const deficit = targetSize - fromUnseen.length;
+  const fromSeen = deficit > 0
+    ? pickQuizTermIds(seen, progress, deficit, now, rng)
+    : [];
+  const pickedIds = [...fromUnseen, ...fromSeen];
+
+  const nextSeenIds = new Set<string>();
+  for (const id of seenIds) {
+    if (!knownSet.has(id)) nextSeenIds.add(id);
+  }
+  for (const id of fromSeen) {
+    nextSeenIds.add(id);
+  }
+
+  return { pickedIds, nextSeenIds };
 }

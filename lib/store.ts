@@ -1,12 +1,27 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Term, UserProgress, Language, Pack, PackProgress, LeitnerBox, getTermLanguage } from '@/types';
-import { createProgress, markKnown, markUnknown, isDueForReview, reviewNeededTerms, pickQuizTermIds } from './spaced-repetition';
+import {
+  createProgress,
+  markKnown,
+  markUnknown,
+  isDueForReview,
+  reviewNeededTerms,
+  selectPackStudyTerms,
+  pickQuizCycleTermIds,
+} from './spaced-repetition';
 import { pushPreferences, pullProgress, pushBatchSwipes } from './sync';
 import { getSupabase, isSupabaseConfigured } from './supabase';
 import { ThemeMode } from './useTheme';
 import { BADGES, BadgeCheckStats, XP_PER_SWIPE, XP_PER_QUIZ, getLeague, getLevel } from '@/constants/badges';
-import { getLocalDateString, resolveStreakRefresh, streakAfterLoad, streakAfterStudy } from './date-utils';
+import {
+  getLocalDateString,
+  resolveStreakAfterUndo,
+  resolveStreakRefresh,
+  streakAfterLoad,
+  streakAfterStudy,
+  type StreakSnapshot,
+} from './date-utils';
 import { PACKS, findPackById, packIdOfTerm } from '@/data/packs';
 import { buildReviewQueue, DEFAULT_REVIEW_LIMIT, ReviewQueueResult } from './review-queue';
 import { buildClozeQuestion, buildChoiceOptions, ClozeQuestion, ChoiceOptions } from './cloze-quiz';
@@ -14,11 +29,12 @@ import { normalizeSpeechRate, DEFAULT_SPEECH_RATE, SpeechRate } from './speech-l
 import { DEFAULT_QUIZ_MODE, DEFAULT_QUIZ_SIZE, normalizeQuizMode, normalizeQuizSize, QuizMode, QuizSize } from './quiz-mode';
 import { balancedTruthFlags, fisherYatesShuffle, pickDefinitionDonor } from './quiz-balance';
 import { DEFAULT_DAILY_GOAL, effectiveTodayCount, resolvePersistedDailyGoal } from './daily-goal';
-import { decrementDailyStat } from './daily-activity';
+import { decrementDailyStat, incrementDailyStat } from './daily-activity';
 import { normalizeBookmarkIds, toggleBookmarkIds } from './bookmarks';
 import { resolveEnergyAfterConsume, resolveEnergyAfterRefund, resolveEnergyRefill } from './swipe-energy';
 import { compareReviewTerms } from './review-order';
 import { computeAllPacksProgress, computePackProgress } from './pack-progress';
+import { sanitizePersisted } from './persisted-state';
 import type { ShareSummaryInput } from './share-summary';
 
 import cybersecurityTerms from '@/data/terms/cybersecurity.json';
@@ -186,6 +202,7 @@ interface AppState {
   loadData: () => Promise<void>;
   saveData: () => Promise<void>;
   scheduleSave: () => void;
+  flushSave: () => Promise<void>;
   setSelectedTags: (tags: string[]) => void;
   toggleTag: (tag: string) => void;
   setLanguage: (lang: Language) => void;
@@ -222,7 +239,7 @@ interface AppState {
   hasActivePremium: () => boolean;
   setCancelAtPeriodEnd: (cancel: boolean, periodEnd?: number) => void;
   checkAndAwardBadges: () => string[];
-  undoSwipe: (termId: string, direction: 'right' | 'left', previousProgress: UserProgress | null, energySpent: boolean) => void;
+  undoSwipe: (termId: string, direction: 'right' | 'left', previousProgress: UserProgress | null, energySpent: boolean, previousStreak?: StreakSnapshot) => void;
   getReviewNeededTerms: () => Term[];
   getKnownTermCount: () => number;
   getShareSummaryInput: () => ShareSummaryInput;
@@ -250,6 +267,8 @@ const ENERGY_REFILL_MS = 5 * 60 * 1000;
 const BATCH_FLUSH_SIZE = 10;
 
 let _saveTimer: ReturnType<typeof setTimeout> | undefined;
+let _saveInFlight: Promise<void> | null = null;
+let _saveDirty = false;
 let _flushPromise: Promise<void> | null = null;
 
 function getTodayString(): string {
@@ -306,19 +325,33 @@ export const useAppStore = create<AppState>((set, get) => ({
   setReviewMode: (on: boolean) => set({ reviewMode: on }),
 
   scheduleSave: () => {
-    clearTimeout(_saveTimer);
+    if (_saveTimer !== undefined) {
+      clearTimeout(_saveTimer);
+    }
     _saveTimer = setTimeout(() => {
-      useAppStore.getState().saveData();
+      _saveTimer = undefined;
+      void useAppStore.getState().saveData();
     }, 500);
+  },
+
+  flushSave: () => {
+    if (_saveTimer === undefined) {
+      return Promise.resolve();
+    }
+    return get().saveData();
   },
 
   loadData: async () => {
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const data = JSON.parse(raw);
+        const data = sanitizePersisted(JSON.parse(raw));
+        if (!data) {
+          set({ isLoaded: true });
+          return;
+        }
         const today = getTodayString();
-        let streak = data.streak || 0;
+        let streak = data.streak;
         const todayCount = effectiveTodayCount(data.todayCount, data.lastActiveDate, today);
 
         if (data.lastActiveDate) {
@@ -328,7 +361,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         const now = Date.now();
         let energy = data.energyLevel ?? MAX_ENERGY;
         const lastRefill = data.lastEnergyRefill ?? now;
-        const tier = data.subscriptionTier ?? 'free';
+        const tier = (data.subscriptionTier ?? 'free') as SubscriptionTier;
         let newLastRefill = lastRefill;
         if (tier === 'free') {
           const refilled = resolveEnergyRefill(energy, lastRefill, now, MAX_ENERGY, ENERGY_REFILL_MS);
@@ -340,53 +373,46 @@ export const useAppStore = create<AppState>((set, get) => ({
           energy = 999;
         }
 
-        // Strip starred from old progress entries
-        const progress: Record<string, UserProgress> = {};
-        if (data.progress) {
-          for (const [k, v] of Object.entries(data.progress as Record<string, any>)) {
-            const { starred, ...rest } = v;
-            progress[k] = rest as UserProgress;
-          }
-        }
+        const progress = data.progress;
 
-        const newLongest = Math.max(data.longestStreak || 0, streak);
-        const dailyGoalUserSet = data.dailyGoalUserSet === true;
+        const newLongest = Math.max(data.longestStreak, streak);
+        const dailyGoalUserSet = data.dailyGoalUserSet;
         set({
           progress,
           activePackId:
             data.activePackId && findPackById(data.activePackId)
               ? data.activePackId
               : 'ngsl-1',
-          selectedTags: data.selectedTags || [],
-          language: data.language || 'tr',
+          selectedTags: data.selectedTags,
+          language: data.language,
           streak,
           longestStreak: newLongest,
-          lastActiveDate: data.lastActiveDate ?? null,
+          lastActiveDate: data.lastActiveDate,
           dailyGoal: resolvePersistedDailyGoal(data.dailyGoal, dailyGoalUserSet),
           dailyGoalUserSet,
           todayCount,
-          totalSwipes: data.totalSwipes || 0,
-          xp: data.xp || 0,
-          earnedBadges: data.earnedBadges || [],
+          totalSwipes: data.totalSwipes,
+          xp: data.xp,
+          earnedBadges: data.earnedBadges,
           isLoaded: true,
-          hasCompletedOnboarding: data.hasCompletedOnboarding ?? false,
-          displayName: data.displayName || '',
-          needsCloudHydration: data.needsCloudHydration ?? false,
-          themeMode: data.themeMode || 'system',
+          hasCompletedOnboarding: data.hasCompletedOnboarding,
+          displayName: data.displayName,
+          needsCloudHydration: data.needsCloudHydration,
+          themeMode: data.themeMode,
           speechRate: normalizeSpeechRate(data.speechRate),
           lastQuizMode: normalizeQuizMode(data.lastQuizMode),
           quizSize: normalizeQuizSize(data.quizSize),
           bookmarkedIds: normalizeBookmarkIds(data.bookmarkedIds),
           subscriptionTier: tier,
-          cancelAtPeriodEnd: data.cancelAtPeriodEnd || false,
-          currentPeriodEnd: data.currentPeriodEnd || null,
+          cancelAtPeriodEnd: (data.cancelAtPeriodEnd || false) as boolean,
+          currentPeriodEnd: (data.currentPeriodEnd || null) as number | null,
           energyLevel: energy,
           lastEnergyRefill: newLastRefill,
-          swipeQueue: (data.swipeQueue || []).map((item: SwipeQueueItem) => ({
+          swipeQueue: data.swipeQueue.map((item): SwipeQueueItem => ({
             ...item,
             id: item.id || createSwipeEventId(),
           })),
-          dailyStats: data.dailyStats || [],
+          dailyStats: data.dailyStats,
         });
         if (data.lastActiveDate !== today) {
           get().saveData();
@@ -403,43 +429,62 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 
-  saveData: async () => {
-    const s = get();
-    try {
-      await AsyncStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          progress: s.progress,
-          activePackId: s.activePackId,
-          selectedTags: s.selectedTags,
-          language: s.language,
-          streak: s.streak,
-          longestStreak: s.longestStreak,
-          lastActiveDate: s.lastActiveDate,
-          dailyGoal: s.dailyGoal,
-          dailyGoalUserSet: s.dailyGoalUserSet,
-          todayCount: s.todayCount,
-          totalSwipes: s.totalSwipes,
-          xp: s.xp,
-          earnedBadges: s.earnedBadges,
-          hasCompletedOnboarding: s.hasCompletedOnboarding,
-          displayName: s.displayName,
-          needsCloudHydration: s.needsCloudHydration,
-          themeMode: s.themeMode,
-          speechRate: s.speechRate,
-          lastQuizMode: s.lastQuizMode,
-          quizSize: s.quizSize,
-          bookmarkedIds: s.bookmarkedIds,
-          subscriptionTier: s.subscriptionTier,
-          cancelAtPeriodEnd: s.cancelAtPeriodEnd,
-          currentPeriodEnd: s.currentPeriodEnd,
-          energyLevel: s.energyLevel,
-          lastEnergyRefill: s.lastEnergyRefill,
-          swipeQueue: s.swipeQueue,
-          dailyStats: s.dailyStats,
-        })
-      );
-    } catch {}
+  saveData: () => {
+    if (_saveTimer !== undefined) {
+      clearTimeout(_saveTimer);
+      _saveTimer = undefined;
+    }
+    _saveDirty = true;
+    if (!_saveInFlight) {
+      const run = (async () => {
+        try {
+          while (_saveDirty) {
+            _saveDirty = false;
+            const s = get();
+            try {
+              await AsyncStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify({
+                  progress: s.progress,
+                  activePackId: s.activePackId,
+                  selectedTags: s.selectedTags,
+                  language: s.language,
+                  streak: s.streak,
+                  longestStreak: s.longestStreak,
+                  lastActiveDate: s.lastActiveDate,
+                  dailyGoal: s.dailyGoal,
+                  dailyGoalUserSet: s.dailyGoalUserSet,
+                  todayCount: s.todayCount,
+                  totalSwipes: s.totalSwipes,
+                  xp: s.xp,
+                  earnedBadges: s.earnedBadges,
+                  hasCompletedOnboarding: s.hasCompletedOnboarding,
+                  displayName: s.displayName,
+                  needsCloudHydration: s.needsCloudHydration,
+                  themeMode: s.themeMode,
+                  speechRate: s.speechRate,
+                  lastQuizMode: s.lastQuizMode,
+                  quizSize: s.quizSize,
+                  bookmarkedIds: s.bookmarkedIds,
+                  subscriptionTier: s.subscriptionTier,
+                  cancelAtPeriodEnd: s.cancelAtPeriodEnd,
+                  currentPeriodEnd: s.currentPeriodEnd,
+                  energyLevel: s.energyLevel,
+                  lastEnergyRefill: s.lastEnergyRefill,
+                  swipeQueue: s.swipeQueue,
+                  dailyStats: s.dailyStats,
+                })
+              );
+            } catch {}
+          }
+        } finally {
+          _saveInFlight = null;
+        }
+      })();
+      _saveInFlight = run;
+      return run;
+    }
+    return _saveInFlight;
   },
 
   setSelectedTags: (tags) => {
@@ -816,27 +861,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   getPackStudyTerms: (packId, includeAll = false) => {
     const { progress } = get();
     const packTerms = PACK_TERMS_MAP[packId] ?? [];
-    const pool = includeAll
-      ? [...packTerms]
-      : packTerms.filter((term) => {
-          const p = progress[term.id];
-          if (!p) return true;
-          return isDueForReview(p);
-        });
-
-    pool.sort((a, b) => {
-      const pa = progress[a.id];
-      const pb = progress[b.id];
-      if (pa && pb) {
-        if (pa.box !== pb.box) return pa.box - pb.box;
-        return pa.nextReview - pb.nextReview;
-      }
-      if (pa && !pb) return -1;
-      if (!pa && pb) return 1;
-      return (a.rank ?? a.order) - (b.rank ?? b.order);
-    });
-
-    return pool;
+    return selectPackStudyTerms(packTerms, progress, includeAll);
   },
 
   getPackReviewNeededTerms: (packId) => {
@@ -927,7 +952,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     get().saveData();
   },
 
-  undoSwipe: (termId, direction, previousProgress, energySpent) => {
+  undoSwipe: (termId, direction, previousProgress, energySpent, previousStreak) => {
     const s = get();
     const newProgress = { ...s.progress };
     if (previousProgress) {
@@ -941,6 +966,13 @@ export const useAppStore = create<AppState>((set, get) => ({
       energySpent,
       isPremium: get().hasActivePremium(),
     });
+    const nextTodayCount = Math.max(0, effectiveTodayCount(s.todayCount, s.lastActiveDate, today) - 1);
+    const nextStreakState = resolveStreakAfterUndo(
+      { streak: s.streak, longestStreak: s.longestStreak, lastActiveDate: s.lastActiveDate },
+      previousStreak,
+      today,
+      nextTodayCount,
+    );
 
     let nextDailyStats = decrementDailyStat(s.dailyStats, today, 'swipes', 1);
     if (!previousProgress) {
@@ -949,9 +981,12 @@ export const useAppStore = create<AppState>((set, get) => ({
 
     set({
       progress: newProgress,
-      todayCount: Math.max(0, effectiveTodayCount(s.todayCount, s.lastActiveDate, today) - 1),
+      todayCount: nextTodayCount,
       totalSwipes: Math.max(0, s.totalSwipes - 1),
       xp: Math.max(0, s.xp - XP_PER_SWIPE),
+      streak: nextStreakState.streak,
+      longestStreak: nextStreakState.longestStreak,
+      lastActiveDate: nextStreakState.lastActiveDate,
       energyLevel: newEnergy,
       dailyStats: nextDailyStats,
       swipeQueue: s.swipeQueue.length > 0 && s.swipeQueue[s.swipeQueue.length - 1].termId === termId
@@ -1032,14 +1067,19 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!Number.isFinite(requestedSize) || requestedSize <= 0) return [];
     const targetSize = Math.min(requestedSize, knownIds.length);
 
-    const unseenFirst = knownIds.filter(id => !quizSeenIds.has(id));
-    const pool = unseenFirst.length >= targetSize ? unseenFirst : knownIds;
-    const pickedIds = pickQuizTermIds(pool, progress, targetSize, Date.now(), Math.random);
+    const { pickedIds, nextSeenIds } = pickQuizCycleTermIds(
+      knownIds,
+      quizSeenIds,
+      progress,
+      targetSize,
+      Date.now(),
+      Math.random
+    );
     const selectedTerms = pickedIds
       .map(id => findLoadedTerm(id))
       .filter((t): t is Term => Boolean(t));
 
-    set({ quizSeenIds: new Set([...quizSeenIds, ...selectedTerms.map(t => t.id)]) });
+    set({ quizSeenIds: nextSeenIds });
 
     const allTermsPool = [...terms, ...Object.values(PACK_TERMS_MAP).flat()];
     const baseSeed = Math.floor(Math.random() * 0x7fffffff);
@@ -1131,14 +1171,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   recordDailyStat: (field, amount) => {
     const today = getTodayString();
-    const stats = [...get().dailyStats];
-    let entry = stats.find(s => s.date === today);
-    if (!entry) {
-      entry = { date: today, swipes: 0, quizCorrect: 0, newTerms: 0 };
-      stats.push(entry);
-    }
-    entry[field] += amount;
-    const cutoff = stats.length > 90 ? stats.slice(-90) : stats;
+    const cutoff = incrementDailyStat(get().dailyStats, today, field, amount);
     set({ dailyStats: cutoff });
     get().scheduleSave();
   },
@@ -1198,7 +1231,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       currentPeriodEnd: null,
       hasCompletedOnboarding: false,
     });
-    get().scheduleSave();
+    void get().saveData();
   },
 
   checkSyncConflict: async (userId: string) => {
