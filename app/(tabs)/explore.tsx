@@ -83,7 +83,7 @@ function CategoryCheckbox({
         style={[styles.nodeRow, { borderColor: t.border, flexDirection: rowDir }]}
         onPress={() => onToggle(category.id)}
         accessibilityRole="checkbox"
-        accessibilityState={{ checked: isSelected }}
+        aria-checked={isSelected}
         accessibilityLabel={categoryLabel}
       >
         {depth > 0 && (
@@ -156,7 +156,7 @@ function CategoryCheckbox({
             }}
             style={styles.expandBtn}
             accessibilityRole="button"
-            accessibilityState={{ expanded }}
+            aria-expanded={expanded}
             accessibilityLabel={tr('explore.toggleSubcategories', { category: categoryLabel })}
           >
             <ChevronRight
@@ -714,6 +714,7 @@ export default function ExploreScreen() {
                   onPress={() => toggleBookmark(item.term.id)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isBookmarked }}
+                  {...({ 'aria-pressed': isBookmarked } as object)}
                   accessibilityLabel={tr(isBookmarked ? 'term.unbookmarkTerm' : 'term.bookmarkTerm', {
                     term: item.term.term,
                   })}
@@ -934,6 +935,7 @@ export default function ExploreScreen() {
                             onPress={() => toggleBookmark(item.id)}
                             accessibilityRole="button"
                             accessibilityState={{ selected: isBookmarked }}
+                            {...({ 'aria-pressed': isBookmarked } as object)}
                             accessibilityLabel={tr(isBookmarked ? 'term.unbookmarkTerm' : 'term.bookmarkTerm', {
                               term: item.term,
                             })}
@@ -956,7 +958,7 @@ export default function ExploreScreen() {
                       disabled={!canStudySaved}
                       onPress={() => void handleStudySaved()}
                       accessibilityRole="button"
-                      accessibilityState={{ disabled: !canStudySaved, busy: isStartingSavedStudy }}
+                      aria-busy={isStartingSavedStudy}
                       style={[
                         styles.savedQuizBtn,
                         {
@@ -986,7 +988,6 @@ export default function ExploreScreen() {
                       disabled={!canQuizSaved}
                       onPress={handleQuizSaved}
                       accessibilityRole="button"
-                      accessibilityState={{ disabled: !canQuizSaved }}
                       style={[
                         styles.savedQuizBtn,
                         {
@@ -1048,7 +1049,6 @@ export default function ExploreScreen() {
                 disabled={!canQuizSelected}
                 onPress={handleQuizSelected}
                 accessibilityRole="button"
-                accessibilityState={{ disabled: !canQuizSelected }}
                 style={[
                   styles.mapQuizBtn,
                   {

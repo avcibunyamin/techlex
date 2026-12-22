@@ -738,7 +738,6 @@ export default function PacksScreen() {
                 hitSlop={4}
                 accessibilityRole="button"
                 accessibilityLabel={tr(packReviewMode ? 'learn.newTerms' : 'learn.reviewMode')}
-                accessibilityState={{ disabled: !canToggleReview }}
                 onPress={() => {
                   if (packReviewMode) {
                     handleStartPack(studyingPack, false);
@@ -894,7 +893,7 @@ export default function PacksScreen() {
                     key={String(filter)}
                     onPress={() => setWordFilter(filter)}
                     accessibilityRole="tab"
-                    accessibilityState={{ selected: active }}
+                    aria-selected={active}
                     style={[
                       styles.filterChip,
                       styles.tabChip,

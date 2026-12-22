@@ -342,7 +342,7 @@ export default function HomeScreen() {
                   ]}
                   onPress={() => setChartPeriod(p)}
                   accessibilityRole="tab"
-                  accessibilityState={{ selected }}
+                  aria-selected={selected}
                 >
                   <Text style={[typography.footnote, { color: selected ? accent : t.textTertiary, fontWeight: selected ? '600' : '400' }]}>
                     {tr(`home.chart_${p}`)}

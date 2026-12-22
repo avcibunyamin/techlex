@@ -603,7 +603,6 @@ export default function LearnScreen() {
               hitSlop={4}
               accessibilityRole="button"
               accessibilityLabel={tr(modeToggle.labelKey)}
-              accessibilityState={{ disabled: !modeToggle.canToggle }}
               onPress={() => {
                 if (!modeToggle.canToggle) return;
                 if (modeToggle.nextMode === 'new') {

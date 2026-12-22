@@ -293,6 +293,7 @@ export default function TermDetail() {
           hitSlop={12}
           accessibilityRole="button"
           accessibilityState={{ selected: isBookmarked }}
+          {...({ 'aria-pressed': isBookmarked } as object)}
           accessibilityLabel={tr(isBookmarked ? 'term.unbookmark' : 'term.bookmark')}
         >
           {isBookmarked ? (

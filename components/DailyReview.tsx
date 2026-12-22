@@ -132,7 +132,7 @@ export function DailyReviewCard({
       onPress={loading ? undefined : onStart}
       disabled={loading}
       accessibilityRole="button"
-      accessibilityState={{ busy: loading, disabled: loading }}
+      aria-busy={loading}
       style={[styles.card, { backgroundColor: colors.warningMuted, borderColor: colors.warning, opacity: loading ? 0.75 : 1 }]}
     >
       <View style={[styles.cardRow, { flexDirection: rowDir }]}>

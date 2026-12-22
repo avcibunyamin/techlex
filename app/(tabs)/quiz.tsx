@@ -143,6 +143,7 @@ export default function QuizScreen() {
         style={({ pressed }) => [styles.bookmarkBtn, pressed && { opacity: 0.7 }]}
         accessibilityRole="button"
         accessibilityState={{ selected: isBookmarked }}
+        {...({ 'aria-pressed': isBookmarked } as object)}
         accessibilityLabel={tr(isBookmarked ? 'term.unbookmark' : 'term.bookmark')}
       >
         {isBookmarked ? (
@@ -814,7 +815,7 @@ export default function QuizScreen() {
                 }}
                 disabled={!enabled}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: active, disabled: !enabled }}
+                aria-checked={active}
                 accessibilityHint={!enabled && m === 'listen'
                   ? tr(listenAvailability.reason === 'checking' ? 'quiz.listenChecking' : 'quiz.listenNoVoice')
                   : undefined}
@@ -866,7 +867,7 @@ export default function QuizScreen() {
                   ]}
                   onPress={() => setQuizSize(count)}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: active }}
+                  aria-checked={active}
                   accessibilityLabel={tr('quiz.sizeOptionA11y', { count })}
                 >
                   <Text
@@ -894,7 +895,7 @@ export default function QuizScreen() {
             onPressOut={() => { startBtnScale.value = withSpring(1, PRESS_SPRING); }}
             onPress={() => void startQuiz()}
             accessibilityRole="button"
-            accessibilityState={{ disabled: isStartingQuiz, busy: isStartingQuiz }}
+            aria-busy={isStartingQuiz}
           >
             {isStartingQuiz && <ActivityIndicator size="small" color="#fff" />}
             <Text style={[typography.headline, { color: '#fff' }]}>{tr('quiz.start')}</Text>
@@ -1018,7 +1019,7 @@ export default function QuizScreen() {
                           onPress={() => setSelectedQuickScope(option.id)}
                           disabled={option.disabled}
                           accessibilityRole="radio"
-                          accessibilityState={{ selected: active, disabled: option.disabled }}
+                          aria-checked={active}
                           accessibilityLabel={tr('quiz.scopeOptionA11y', {
                             label: optionLabel,
                             count: option.readyCount,
@@ -1218,7 +1219,7 @@ export default function QuizScreen() {
                     onPressOut={() => { retryMissedBtnScale.value = withSpring(1, PRESS_SPRING); }}
                     onPress={() => void handleRetryMissed()}
                     accessibilityRole="button"
-                    accessibilityState={{ disabled: isStartingQuiz, busy: isStartingQuiz }}
+                    aria-busy={isStartingQuiz}
                   >
                     {isStartingQuiz ? (
                       <ActivityIndicator size="small" color="#fff" />
@@ -1252,7 +1253,7 @@ export default function QuizScreen() {
                   onPressOut={() => { studyMissedBtnScale.value = withSpring(1, PRESS_SPRING); }}
                   onPress={() => void handleStudyMissed()}
                   accessibilityRole="button"
-                  accessibilityState={{ disabled: !canStudyMissed, busy: isStartingMissedStudy }}
+                  aria-busy={isStartingMissedStudy}
                 >
                   {isStartingMissedStudy ? (
                     <ActivityIndicator size="small" color={t.textMuted} />

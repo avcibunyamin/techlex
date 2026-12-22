@@ -555,7 +555,7 @@ export default function ProfileScreen() {
                       accessibilityRole="button"
                       accessibilityLabel={tr('profile.boxRowA11y', { box, count })}
                       accessibilityHint={tr('profile.boxDeckHint')}
-                      accessibilityState={{ busy: isStartingThisBox, disabled: startingBoxDeck !== null }}
+                      aria-busy={isStartingThisBox}
                       style={({ pressed }) => [
                         styles.boxDistRow,
                         styles.boxDistRowPressable,
@@ -1286,7 +1286,7 @@ export default function ProfileScreen() {
                     onPress={() => setDailyGoal(goal)}
                     accessibilityRole="radio"
                     accessibilityLabel={tr('profile.dailyGoalCards', { count: goal })}
-                    accessibilityState={{ selected: active, checked: active }}
+                    aria-checked={active}
                     style={[
                       styles.segmentOption,
                       active && { backgroundColor: t.bgElevated, borderColor: accent },
@@ -1333,7 +1333,7 @@ export default function ProfileScreen() {
                     onPress={() => setSpeechRate(rate)}
                     accessibilityRole="radio"
                     accessibilityLabel={label}
-                    accessibilityState={{ selected: active, checked: active }}
+                    aria-checked={active}
                     style={[
                       styles.segmentOption,
                       active && { backgroundColor: t.bgElevated, borderColor: accent },

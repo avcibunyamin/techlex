@@ -84,13 +84,18 @@ export default function SpeakButton({ text, accessibilityLabel, size = 18, onPre
     };
   }, [clearTimer]);
 
+  useEffect(() => {
+    doneRef.current?.();
+  }, [text]);
+
   const handlePress = useCallback(() => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
     // Finish any in-flight press on this button before starting the new one so
     // speech.ts calling prevDone() will see finished === true and not clear the new timer/highlight.
     doneRef.current?.();
     clearTimer();
-    const trimmed = text.trim();
-    if (trimmed && activeButtonDone) {
+    if (activeButtonDone) {
       activeButtonDone();
     }
     let finished = false;
@@ -114,9 +119,7 @@ export default function SpeakButton({ text, accessibilityLabel, size = 18, onPre
       }
     };
     doneRef.current = done;
-    if (trimmed) {
-      activeButtonDone = done;
-    }
+    activeButtonDone = done;
     setSpeaking(true);
     // Fallback timer fires only if onDone/onError never arrives.
     timerId = setTimeout(done, estimateFallbackTimeoutMs(trimmed, rate));
@@ -131,8 +134,9 @@ export default function SpeakButton({ text, accessibilityLabel, size = 18, onPre
     });
   }, [text, rate, onError, clearTimer]);
 
-  const disabled = available === false;
-  const Icon = disabled ? VolumeX : Volume2;
+  const noVoice = available === false;
+  const disabled = noVoice || text.trim().length === 0;
+  const Icon = noVoice ? VolumeX : Volume2;
   const color = disabled ? t.textMuted : speaking ? accent : t.textTertiary;
 
   return (
@@ -144,6 +148,7 @@ export default function SpeakButton({ text, accessibilityLabel, size = 18, onPre
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
+      aria-disabled={disabled}
       style={({ pressed }) => [
         styles.button,
         { borderColor: speaking ? accent : t.border, backgroundColor: t.bgSubtle },
@@ -178,7 +183,7 @@ export function SpeechRateToggle({ isArabic = false }: { isArabic?: boolean }) {
               key={r}
               onPress={() => setSpeechRate(r)}
               accessibilityRole="radio"
-              accessibilityState={{ selected: active }}
+              aria-checked={active}
               style={[styles.rateOption, active && { backgroundColor: t.bgElevated, borderColor: accent }]}
             >
               <Text style={[typography.footnote, { color: active ? accent : t.textSecondary, fontWeight: '600' }]}>
@@ -212,10 +217,13 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   rateOption: {
+    minHeight: 44,
     paddingVertical: spacing.xs,
     paddingHorizontal: spacing.md,
     borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
