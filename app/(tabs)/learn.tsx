@@ -46,6 +46,7 @@ export default function LearnScreen() {
   const [focusTick, setFocusTick] = useState(0);
   const [restartCount, setRestartCount] = useState(0);
   const [dailyLoadError, setDailyLoadError] = useState(false);
+  const [loadingDaily, setLoadingDaily] = useState(false);
   const phaseRef = useRef<LearnPhase>(phase);
   const lastBlurStateRef = useRef<{
     studyDeck: StudyDeck | null;
@@ -63,6 +64,9 @@ export default function LearnScreen() {
   const cancelPendingDailyLoad = useCallback(() => {
     dailyLoadRunRef.current += 1;
     loadingDailyRef.current = false;
+    if (mountedRef.current) {
+      setLoadingDaily(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -256,6 +260,7 @@ export default function LearnScreen() {
     }
 
     loadingDailyRef.current = true;
+    setLoadingDaily(true);
     const runId = ++dailyLoadRunRef.current;
     setDailyLoadError(false);
 
@@ -280,6 +285,9 @@ export default function LearnScreen() {
     } finally {
       if (dailyLoadRunRef.current === runId) {
         loadingDailyRef.current = false;
+        if (mountedRef.current) {
+          setLoadingDaily(false);
+        }
       }
     }
   }, [openDailySession]);
@@ -448,6 +456,7 @@ export default function LearnScreen() {
             totalDue={dailyDue}
             language={language}
             lastPackTitle={lastPackTitle}
+            loading={loadingDaily}
             onStart={() => {
               void startDailyReview();
             }}

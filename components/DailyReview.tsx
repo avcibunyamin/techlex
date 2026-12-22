@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View, Text, Pressable, TouchableOpacity, I18nManager } from 'react-native';
+import { StyleSheet, View, Text, Pressable, TouchableOpacity, ActivityIndicator, I18nManager } from 'react-native';
 import { RotateCcw, CheckCircle, ChevronRight, Flame, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/lib/store';
@@ -39,6 +39,7 @@ function ContinuePackButton({ language, lastPackTitle, onPress }: ContinuePackBu
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
       style={[styles.continueBtn, { flexDirection: rowDir, backgroundColor: accent, borderColor: accent }]}
     >
       <Text
@@ -66,6 +67,7 @@ interface DailyReviewCardProps {
   hasProgress?: boolean;
   language: Language;
   lastPackTitle: string | null;
+  loading?: boolean;
   onStart: () => void;
   onContinuePack: () => void;
 }
@@ -76,6 +78,7 @@ export function DailyReviewCard({
   hasProgress,
   language,
   lastPackTitle,
+  loading = false,
   onStart,
   onContinuePack,
 }: DailyReviewCardProps) {
@@ -126,9 +129,11 @@ export function DailyReviewCard({
   return (
     <TouchableOpacity
       activeOpacity={0.75}
-      onPress={onStart}
+      onPress={loading ? undefined : onStart}
+      disabled={loading}
       accessibilityRole="button"
-      style={[styles.card, { backgroundColor: colors.warningMuted, borderColor: colors.warning }]}
+      accessibilityState={{ busy: loading, disabled: loading }}
+      style={[styles.card, { backgroundColor: colors.warningMuted, borderColor: colors.warning, opacity: loading ? 0.75 : 1 }]}
     >
       <View style={[styles.cardRow, { flexDirection: rowDir }]}>
         <RotateCcw size={22} color={colors.warning} strokeWidth={2} />
@@ -141,12 +146,16 @@ export function DailyReviewCard({
         <View style={[styles.badge, { backgroundColor: colors.warning }]}>
           <Text style={[typography.subhead, { color: colors.dark.text, fontWeight: '700' }]}>{totalDue}</Text>
         </View>
-        <ChevronRight
-          size={16}
-          color={t.textTertiary}
-          strokeWidth={1.8}
-          style={isArabic ? { transform: [{ rotate: '180deg' }] } : undefined}
-        />
+        {loading ? (
+          <ActivityIndicator size="small" color={colors.warning} />
+        ) : (
+          <ChevronRight
+            size={16}
+            color={t.textTertiary}
+            strokeWidth={1.8}
+            style={isArabic ? { transform: [{ rotate: '180deg' }] } : undefined}
+          />
+        )}
       </View>
     </TouchableOpacity>
   );
@@ -188,7 +197,13 @@ export function DailyReviewSession({
   return (
     <View style={styles.session}>
       <View style={[styles.header, { flexDirection: rowDir }]}>
-        <Pressable onPress={onClose} hitSlop={12} style={styles.headerTitle}>
+        <Pressable
+          onPress={onClose}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityHint={tr('common.back')}
+          style={styles.headerTitle}
+        >
           <Text style={[typography.headline, { color: t.text }, textDirStyle]} numberOfLines={1}>
             {tr('dailyReview.title')}
           </Text>
@@ -205,7 +220,13 @@ export function DailyReviewSession({
               <Text style={[typography.subhead, { color: colors.warning, fontWeight: '600' }]}>{streak}</Text>
             </View>
           )}
-          <Pressable onPress={onClose} hitSlop={12} style={styles.closeBtn}>
+          <Pressable
+            onPress={onClose}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={tr('common.close')}
+            style={styles.closeBtn}
+          >
             <X size={22} color={t.textTertiary} strokeWidth={2} />
           </Pressable>
         </View>
