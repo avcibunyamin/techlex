@@ -303,6 +303,47 @@ check('all app/ and components/ TSX tags with accessibilityState include an aria
   }
 });
 
+/** Pressables with onPress but no role: screen readers do not call them buttons and Space does not press them on web. */
+function findPressablesWithoutRole(filePath: string, content: string): string[] {
+  const sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const found: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && isPressableTagName(node.tagName, sourceFile)) {
+      const names = node.attributes.properties.map((p) => (ts.isJsxAttribute(p) ? p.name.getText(sourceFile) : '...'));
+      if (names.includes('onPress') && !names.some((n) => n === 'accessibilityRole' || n === 'role' || n === '...')) {
+        found.push(`${filePath}:${sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1}`);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return found;
+}
+
+check('flags a Pressable with onPress and no role', () => {
+  const sample = [
+    'const Demo = () => (',
+    '  <View>',
+    '    <Pressable onPress={() => {}}>No role</Pressable>',
+    '    <Pressable onPress={() => {}} accessibilityRole="button">Role</Pressable>',
+    '    <Pressable style={{}}>Not pressable by the user</Pressable>',
+    '  </View>',
+    ');',
+  ].join('\n');
+  const found = findPressablesWithoutRole('demo.tsx', sample);
+  expectEqual(found.join(), 'demo.tsx:3', 'missing roles');
+});
+
+check('every Pressable has a role (account and payment screens are left as they are)', () => {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const left = ['login', 'paywall', 'profile', 'PaywallModal', 'ForgotPasswordModal', 'SyncConflictModal'];
+  const files = [...collectTsxFiles(path.join(rootDir, 'app')), ...collectTsxFiles(path.join(rootDir, 'components'))];
+  const found = files
+    .filter((file) => !left.includes(path.basename(file, '.tsx')))
+    .flatMap((file) => findPressablesWithoutRole(path.relative(rootDir, file), fs.readFileSync(file, 'utf8')));
+  expectEqual(found.join('\n'), '', 'pressables without a role');
+});
+
 check('flags direct nested Pressable inside Pressable', () => {
   const sample = [
     'const Demo = () => (',

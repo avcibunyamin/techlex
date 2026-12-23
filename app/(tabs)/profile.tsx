@@ -1185,6 +1185,8 @@ export default function ProfileScreen() {
           <Pressable
             style={[styles.settingRow, { borderColor: t.border, flexDirection: rowDir }]}
             onPress={() => { setShowLangPicker(!showLangPicker); setShowThemePicker(false); }}
+            accessibilityRole="button"
+            aria-expanded={showLangPicker}
           >
             <View style={[styles.settingLabelGroup, { flexDirection: rowDir }]}>
               <Globe size={14} color={accent} strokeWidth={1.5} />
@@ -1203,7 +1205,11 @@ export default function ProfileScreen() {
             </View>
           </Pressable>
           {showLangPicker && (
-            <View style={[styles.pickerList, { borderColor: t.border }]}>
+            <View
+              style={[styles.pickerList, { borderColor: t.border }]}
+              accessibilityRole="radiogroup"
+              accessibilityLabel={tr('profile.language')}
+            >
               {languageOptions.map(opt => {
                 const active = i18n.language === opt.code;
                 return (
@@ -1211,6 +1217,8 @@ export default function ProfileScreen() {
                     key={opt.code}
                     style={[styles.pickerItem, { backgroundColor: active ? accent + '12' : 'transparent' }]}
                     onPress={() => handleLanguageSelect(opt.code)}
+                    accessibilityRole="radio"
+                    aria-checked={active}
                   >
                     <Text style={[typography.subhead, { color: t.textTertiary, width: 28 }]}>{opt.flag}</Text>
                     <Text style={[typography.body, { color: t.text, flex: 1, textAlign: 'left' }]}>{opt.label}</Text>
@@ -1224,6 +1232,8 @@ export default function ProfileScreen() {
           <Pressable
             style={[styles.settingRow, { borderColor: t.border, flexDirection: rowDir }]}
             onPress={() => { setShowThemePicker(!showThemePicker); setShowLangPicker(false); }}
+            accessibilityRole="button"
+            aria-expanded={showThemePicker}
           >
             <View style={[styles.settingLabelGroup, { flexDirection: rowDir }]}>
               <ThemeIcon size={14} color={accent} strokeWidth={1.5} />
@@ -1242,7 +1252,11 @@ export default function ProfileScreen() {
             </View>
           </Pressable>
           {showThemePicker && (
-            <View style={[styles.pickerList, { borderColor: t.border }]}>
+            <View
+              style={[styles.pickerList, { borderColor: t.border }]}
+              accessibilityRole="radiogroup"
+              accessibilityLabel={tr('profile.theme')}
+            >
               {themeOptions.map(opt => {
                 const active = themeMode === opt.mode;
                 return (
@@ -1250,6 +1264,8 @@ export default function ProfileScreen() {
                     key={opt.mode}
                     style={[styles.pickerItem, { backgroundColor: active ? accent + '12' : 'transparent' }]}
                     onPress={() => handleThemeSelect(opt.mode)}
+                    accessibilityRole="radio"
+                    aria-checked={active}
                   >
                     <opt.Icon size={16} color={active ? accent : t.textTertiary} strokeWidth={1.5} />
                     <Text style={[typography.body, { color: t.text, flex: 1 }]}>{opt.label}</Text>

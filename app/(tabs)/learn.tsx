@@ -435,6 +435,7 @@ export default function LearnScreen() {
               ]}
               onPress={handleChooseReview}
               disabled={reviewCount === 0}
+              accessibilityRole="button"
             >
               <View style={[styles.chooseIconWrap, { backgroundColor: colors.warning + '20' }]}>
                 <RotateCcw size={28} color={colors.warning} strokeWidth={2} />
@@ -460,6 +461,7 @@ export default function LearnScreen() {
                 },
               ]}
               onPress={handleChooseNew}
+              accessibilityRole="button"
             >
               <View style={[styles.chooseIconWrap, { backgroundColor: accent + '20' }]}>
                 <BookOpen size={28} color={accent} strokeWidth={2} />
@@ -521,6 +523,7 @@ export default function LearnScreen() {
                 },
               ]}
               onPress={() => router.push('/packs' as unknown as Parameters<typeof router.push>[0])}
+              accessibilityRole="button"
             >
               <View style={{ flex: 1 }}>
                 <Text style={[typography.caption, { color: accent }, textDirStyle]}>
@@ -581,7 +584,12 @@ export default function LearnScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: t.bg }]} edges={['top']}>
       <View style={[styles.header, { flexDirection: rowDir }]}>
         <View style={[styles.headerLeft, shouldMirror ? { marginRight: 0, marginLeft: spacing.md } : undefined]}>
-          <Pressable onPress={handleBack} hitSlop={12}>
+          <Pressable
+            onPress={handleBack}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={`${studyDeck ? studyDeck.label : tr('learn.title')}, ${tr('common.back')}`}
+          >
             <Text style={[typography.title, { color: t.text }, textDirStyle]} numberOfLines={1}>
               {studyDeck ? studyDeck.label : tr('learn.title')}
             </Text>

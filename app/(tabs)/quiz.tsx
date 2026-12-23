@@ -952,6 +952,7 @@ export default function QuizScreen() {
                   setQuizScope(null);
                 }}
                 hitSlop={8}
+                accessibilityRole="button"
                 style={{ marginTop: spacing.lg }}
               >
                 <Text style={[typography.subhead, { color: accent, fontWeight: '600' }]}>
@@ -1126,6 +1127,7 @@ export default function QuizScreen() {
                   onPressIn={() => { retryBtnScale.value = withSpring(0.95, PRESS_SPRING); }}
                   onPressOut={() => { retryBtnScale.value = withSpring(1, PRESS_SPRING); }}
                   onPress={resetToIdle}
+                  accessibilityRole="button"
                 >
                   <RefreshCw size={16} color="#fff" strokeWidth={2} />
                   <Text style={[typography.headline, { color: '#fff' }]}>{tr('quiz.retry')}</Text>
@@ -1289,6 +1291,7 @@ export default function QuizScreen() {
                   onPressIn={() => { retryBtnScale.value = withSpring(0.95, PRESS_SPRING); }}
                   onPressOut={() => { retryBtnScale.value = withSpring(1, PRESS_SPRING); }}
                   onPress={resetToIdle}
+                  accessibilityRole="button"
                 >
                   <RefreshCw size={16} color={t.text} strokeWidth={2} />
                   <Text style={[typography.headline, { color: t.text }, textDirStyle]}>
@@ -1527,7 +1530,7 @@ export default function QuizScreen() {
                   {tr('quiz.definitionFrom', { term: q.sourceTerm.term })}
                 </Text>
               ) : (
-                <Pressable onPress={() => setShowPaywall(true)} style={[styles.unlockBox, { flexDirection: rowDir, backgroundColor: accent + '15', borderColor: accent + '40', marginTop: spacing.md }]}>
+                <Pressable accessibilityRole="button" onPress={() => setShowPaywall(true)} style={[styles.unlockBox, { flexDirection: rowDir, backgroundColor: accent + '15', borderColor: accent + '40', marginTop: spacing.md }]}>
                   <Lock size={14} color={accent} strokeWidth={2} />
                   <Text style={[typography.subhead, { color: accent, fontWeight: '600' }, textDirStyle]}>
                     {tr('quiz.unlockSource')}
@@ -1541,6 +1544,7 @@ export default function QuizScreen() {
                 onPressIn={() => { gotItBtnScale.value = withSpring(0.95, PRESS_SPRING); }}
                 onPressOut={() => { gotItBtnScale.value = withSpring(1, PRESS_SPRING); }}
                 onPress={handleGotIt}
+                accessibilityRole="button"
               >
                 <Text style={[typography.headline, { color: '#fff' }]}>{tr('quiz.gotIt')}</Text>
               </Pressable>
@@ -1619,6 +1623,7 @@ export default function QuizScreen() {
                 onPressIn={() => { gotItBtnScale.value = withSpring(0.95, PRESS_SPRING); }}
                 onPressOut={() => { gotItBtnScale.value = withSpring(1, PRESS_SPRING); }}
                 onPress={handleGotIt}
+                accessibilityRole="button"
               >
                 <Text style={[typography.headline, { color: '#fff' }]}>{tr('quiz.gotIt')}</Text>
               </Pressable>
@@ -1646,6 +1651,7 @@ export default function QuizScreen() {
               onPressIn={() => { falseBtnScale.value = withSpring(0.92, PRESS_SPRING); }}
               onPressOut={() => { falseBtnScale.value = withSpring(1, PRESS_SPRING); }}
               onPress={() => handleAnswer(false)}
+              accessibilityRole="button"
               disabled={answered}
             >
               <X size={24} color={colors.danger} strokeWidth={2} />
@@ -1659,6 +1665,7 @@ export default function QuizScreen() {
               onPressIn={() => { skipBtnScale.value = withSpring(0.92, PRESS_SPRING); }}
               onPressOut={() => { skipBtnScale.value = withSpring(1, PRESS_SPRING); }}
               onPress={handleSkip}
+              accessibilityRole="button"
               disabled={answered}
             >
               <HelpCircle size={24} color={colors.warning} strokeWidth={2} />
@@ -1672,6 +1679,7 @@ export default function QuizScreen() {
               onPressIn={() => { trueBtnScale.value = withSpring(0.92, PRESS_SPRING); }}
               onPressOut={() => { trueBtnScale.value = withSpring(1, PRESS_SPRING); }}
               onPress={() => handleAnswer(true)}
+              accessibilityRole="button"
               disabled={answered}
             >
               <Check size={24} color={colors.success} strokeWidth={2} />
