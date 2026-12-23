@@ -54,9 +54,11 @@ interface SpeakButtonProps {
   /** Fires on touch down, e.g. so a parent card can skip its flip tap. */
   onPressIn?: () => void;
   onError?: () => void;
+  /** Pass -1 to keep the button out of keyboard Tab order (e.g. on a hidden card face). */
+  tabIndex?: 0 | -1;
 }
 
-export default function SpeakButton({ text, accessibilityLabel, size = 18, onPressIn, onError }: SpeakButtonProps) {
+export default function SpeakButton({ text, accessibilityLabel, size = 18, onPressIn, onError, tabIndex }: SpeakButtonProps) {
   const { colors: t, accent } = useTheme();
   const rate = useAppStore((s) => s.speechRate);
   const available = useSpeechAvailability();
@@ -149,6 +151,8 @@ export default function SpeakButton({ text, accessibilityLabel, size = 18, onPre
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       aria-disabled={disabled}
+      tabIndex={tabIndex}
+      focusable={tabIndex === -1 ? false : undefined}
       style={({ pressed }) => [
         styles.button,
         { borderColor: speaking ? accent : t.border, backgroundColor: t.bgSubtle },

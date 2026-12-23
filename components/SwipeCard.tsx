@@ -207,6 +207,8 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
   }), [exiting, swipeLocked, swipeExitXShared, translateX, translateY, rotation, cardScale, cardOpacity, toggleFlip]);
 
   const isTopCard = stackIndex === 0;
+  const frontHidden = !isTopCard || isFlipped;
+  const backHidden = !isTopCard || !isFlipped;
 
   const pan = Gesture.Pan()
     .enabled(isTopCard)
@@ -370,7 +372,8 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
             isReviewMode && { borderWidth: 1.5 },
             frontStyle,
           ]}
-          pointerEvents={isFlipped ? 'none' : 'auto'}
+          pointerEvents={frontHidden ? 'none' : 'auto'}
+          aria-hidden={frontHidden}
         >
           <View style={styles.header} onLayout={handleFrontHeaderLayout}>
             {isReviewMode && (
@@ -394,6 +397,7 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
                     text={term.term}
                     accessibilityLabel={tr('speech.playTerm', { term: term.term })}
                     onPressIn={markSpeakPress}
+                    tabIndex={frontHidden ? -1 : undefined}
                   />
                 </View>
               )}
@@ -426,7 +430,8 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
             isReviewMode && { borderWidth: 1.5 },
             backAnimStyle,
           ]}
-          pointerEvents={isFlipped ? 'auto' : 'none'}
+          pointerEvents={backHidden ? 'none' : 'auto'}
+          aria-hidden={backHidden}
         >
           <View style={styles.backMeasure} onLayout={handleBackMeasureLayout}>
             <View style={styles.backTitleRow}>
@@ -438,6 +443,7 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
                   text={term.term}
                   accessibilityLabel={tr('speech.playTerm', { term: term.term })}
                   onPressIn={markSpeakPress}
+                  tabIndex={backHidden ? -1 : undefined}
                 />
               )}
             </View>
@@ -466,6 +472,7 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
                         accessibilityLabel={tr('speech.playExample')}
                         size={14}
                         onPressIn={markSpeakPress}
+                        tabIndex={backHidden ? -1 : undefined}
                       />
                     ) : null}
                   </View>
@@ -506,6 +513,7 @@ const SwipeCard = forwardRef<SwipeCardRef, SwipeCardProps>(function SwipeCard(
                 onPress={handleOpenTermDetail}
                 accessibilityRole="button"
                 accessibilityHint={tr('packs.openWordDetail', { term: term.term })}
+                tabIndex={backHidden ? -1 : undefined}
                 style={({ pressed }) => [
                   styles.showAllBtn,
                   pressed && { opacity: 0.7 },

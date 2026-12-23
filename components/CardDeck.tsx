@@ -12,7 +12,7 @@ import Animated, {
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import {
   RefreshCw, CheckCircle, AlertCircle,
-  Check, ArrowLeft, ArrowRight, Undo2,
+  Check, ArrowLeft, ArrowRight, Undo2, FlipHorizontal2,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Term, Language, UserProgress } from '@/types';
@@ -95,11 +95,15 @@ export default function CardDeck({
   const swipeLocked = useSharedValue(false);
 
   const leftBtnScale = useSharedValue(1);
+  const flipBtnScale = useSharedValue(1);
   const rightBtnScale = useSharedValue(1);
   const undoBtnScale = useSharedValue(1);
 
   const leftBtnStyle = useAnimatedStyle(() => ({
     transform: [{ scale: leftBtnScale.value }],
+  }));
+  const flipBtnStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: flipBtnScale.value }],
   }));
   const rightBtnStyle = useAnimatedStyle(() => ({
     transform: [{ scale: rightBtnScale.value }],
@@ -381,15 +385,18 @@ export default function CardDeck({
 
   const isMobile = Platform.OS !== 'web';
 
+  const handleFlip = useCallback(() => {
+    if (!canFlipCard(false, animatingRef.current)) return;
+    cardRef.current?.flip();
+  }, []);
+
   // Web only: Space flips, ArrowRight/1 = known, ArrowLeft/2 = unknown (same path as the buttons).
   useWebKeyboard((e) => {
     if (showPaywall || currentIndex >= deckTerms.length) return false;
     const action = mapDeckKey(e);
     if (!action) return false;
     if (action === 'flip') {
-      if (canFlipCard(false, animatingRef.current)) {
-        cardRef.current?.flip();
-      }
+      handleFlip();
     } else {
       handleButtonSwipe(action === 'known' ? 'right' : 'left');
     }
@@ -653,6 +660,19 @@ export default function CardDeck({
           </Pressable>
         </Animated.View>
 
+        <Animated.View style={flipBtnStyle}>
+          <Pressable
+            style={[styles.flipBtn, { borderColor: t.border, backgroundColor: t.bgElevated }]}
+            onPressIn={() => { flipBtnScale.value = withSpring(0.92, PRESS_SPRING); }}
+            onPressOut={() => { flipBtnScale.value = withSpring(1, PRESS_SPRING); }}
+            onPress={handleFlip}
+            accessibilityRole="button"
+            accessibilityLabel={tr('learn.flipCard')}
+          >
+            <FlipHorizontal2 size={20} color={t.textSecondary} strokeWidth={1.8} />
+          </Pressable>
+        </Animated.View>
+
         <Animated.View style={rightBtnStyle}>
           <Pressable
             style={[styles.actionBtn, { borderColor: colors.success + '40' }]}
@@ -842,6 +862,14 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
+    borderWidth: 1.5,
+  },
+  flipBtn: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     borderWidth: 1.5,
   },
   actionLabel: {

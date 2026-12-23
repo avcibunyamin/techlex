@@ -185,6 +185,194 @@ function findBareAccessibilityState(filePath: string, content: string): A11yViol
   return violations;
 }
 
+interface SwipeCardFaceAriaSummary {
+  frontFaces: number;
+  frontWithAriaHidden: number;
+  backFaces: number;
+  backWithAriaHidden: number;
+}
+
+function hasNamedAriaAttribute(
+  attributes: ts.JsxAttributes,
+  sourceFile: ts.SourceFile,
+  attrName: string,
+): boolean {
+  for (const prop of attributes.properties) {
+    if (ts.isJsxAttribute(prop)) {
+      if (prop.name.getText(sourceFile) === attrName) {
+        return true;
+      }
+      continue;
+    }
+    if (ts.isJsxSpreadAttribute(prop)) {
+      const expr = unwrapExpression(prop.expression);
+      if (!ts.isObjectLiteralExpression(expr)) continue;
+      for (const objProp of expr.properties) {
+        if (!ts.isPropertyAssignment(objProp)) continue;
+        if (propertyNameText(objProp.name) === attrName) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+function nodeContainsStyleProp(node: ts.Node, stylePropName: string): boolean {
+  let found = false;
+  const walk = (current: ts.Node): void => {
+    if (found) return;
+    if (
+      ts.isPropertyAccessExpression(current) &&
+      ts.isIdentifier(current.expression) &&
+      current.expression.text === 'styles' &&
+      current.name.text === stylePropName
+    ) {
+      found = true;
+      return;
+    }
+    ts.forEachChild(current, walk);
+  };
+  walk(node);
+  return found;
+}
+
+function inspectSwipeCardFaceAriaHidden(filePath: string, content: string): SwipeCardFaceAriaSummary {
+  const sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const summary: SwipeCardFaceAriaSummary = {
+    frontFaces: 0,
+    frontWithAriaHidden: 0,
+    backFaces: 0,
+    backWithAriaHidden: 0,
+  };
+
+  const visit = (node: ts.Node): void => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const styleAttr = node.attributes.properties.find(
+        (prop): prop is ts.JsxAttribute =>
+          ts.isJsxAttribute(prop) && prop.name.getText(sourceFile) === 'style',
+      );
+      if (styleAttr?.initializer) {
+        const hasAriaHidden = hasNamedAriaAttribute(node.attributes, sourceFile, 'aria-hidden');
+        if (nodeContainsStyleProp(styleAttr.initializer, 'frontFace')) {
+          summary.frontFaces += 1;
+          if (hasAriaHidden) summary.frontWithAriaHidden += 1;
+        }
+        if (nodeContainsStyleProp(styleAttr.initializer, 'backFace')) {
+          summary.backFaces += 1;
+          if (hasAriaHidden) summary.backWithAriaHidden += 1;
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sourceFile);
+  return summary;
+}
+
+function nodeContainsFlipCall(node: ts.Node): boolean {
+  let found = false;
+  const walk = (current: ts.Node): void => {
+    if (found) return;
+    if (ts.isCallExpression(current)) {
+      const callee = unwrapExpression(current.expression);
+      if (ts.isPropertyAccessExpression(callee) && callee.name.text === 'flip') {
+        found = true;
+        return;
+      }
+    }
+    ts.forEachChild(current, walk);
+  };
+  walk(node);
+  return found;
+}
+
+function hasButtonRole(attributes: ts.JsxAttributes, sourceFile: ts.SourceFile): boolean {
+  const roleAttr = attributes.properties.find(
+    (prop): prop is ts.JsxAttribute =>
+      ts.isJsxAttribute(prop) && prop.name.getText(sourceFile) === 'accessibilityRole',
+  );
+  if (!roleAttr?.initializer) return false;
+  if (ts.isStringLiteral(roleAttr.initializer)) {
+    return roleAttr.initializer.text === 'button';
+  }
+  if (ts.isJsxExpression(roleAttr.initializer) && roleAttr.initializer.expression) {
+    const expr = unwrapExpression(roleAttr.initializer.expression);
+    return ts.isStringLiteral(expr) && expr.text === 'button';
+  }
+  return false;
+}
+
+function hasNonEmptyAccessibilityLabel(attributes: ts.JsxAttributes, sourceFile: ts.SourceFile): boolean {
+  const labelAttr = attributes.properties.find(
+    (prop): prop is ts.JsxAttribute =>
+      ts.isJsxAttribute(prop) && prop.name.getText(sourceFile) === 'accessibilityLabel',
+  );
+  if (!labelAttr?.initializer) return false;
+  if (ts.isStringLiteral(labelAttr.initializer)) {
+    return labelAttr.initializer.text.trim().length > 0;
+  }
+  if (ts.isJsxExpression(labelAttr.initializer) && labelAttr.initializer.expression) {
+    const expr = unwrapExpression(labelAttr.initializer.expression);
+    if (ts.isStringLiteral(expr) || ts.isNoSubstitutionTemplateLiteral(expr)) {
+      return expr.text.trim().length > 0;
+    }
+    return true;
+  }
+  return false;
+}
+
+function countLabeledFlipPressables(filePath: string, content: string): number {
+  const sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const declarations = new Map<string, ts.Node[]>();
+
+  const collectDecls = (node: ts.Node): void => {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+      const list = declarations.get(node.name.text) ?? [];
+      list.push(node.initializer);
+      declarations.set(node.name.text, list);
+    } else if (ts.isFunctionDeclaration(node) && node.name) {
+      const list = declarations.get(node.name.text) ?? [];
+      list.push(node);
+      declarations.set(node.name.text, list);
+    }
+    ts.forEachChild(node, collectDecls);
+  };
+  collectDecls(sourceFile);
+
+  let count = 0;
+  const visit = (node: ts.Node): void => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      if (
+        isPressableTagName(node.tagName, sourceFile) &&
+        hasButtonRole(node.attributes, sourceFile) &&
+        hasNonEmptyAccessibilityLabel(node.attributes, sourceFile)
+      ) {
+        const onPressAttr = node.attributes.properties.find(
+          (prop): prop is ts.JsxAttribute =>
+            ts.isJsxAttribute(prop) && prop.name.getText(sourceFile) === 'onPress',
+        );
+        if (onPressAttr?.initializer && ts.isJsxExpression(onPressAttr.initializer) && onPressAttr.initializer.expression) {
+          const expr = unwrapExpression(onPressAttr.initializer.expression);
+          if (nodeContainsFlipCall(expr)) {
+            count += 1;
+          } else if (ts.isIdentifier(expr)) {
+            const matching = declarations.get(expr.text) ?? [];
+            if (matching.some(nodeContainsFlipCall)) {
+              count += 1;
+            }
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(sourceFile);
+  return count;
+}
+
 function collectTsxFiles(dir: string): string[] {
   const files: string[] = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -431,6 +619,87 @@ check('no nested Pressable/TouchableOpacity in app/ and components/', () => {
       )
       .join('\n');
     throw new Error(`Nested Pressable/TouchableOpacity found:\n${details}`);
+  }
+});
+
+check('detects aria-hidden on both SwipeCard faces and flags missing backFace aria-hidden', () => {
+  const valid = [
+    'const Demo = ({ frontHidden, backHidden }: { frontHidden: boolean; backHidden: boolean }) => (',
+    '  <View>',
+    '    <Animated.View style={[styles.card, styles.frontFace]} aria-hidden={frontHidden} />',
+    '    <Animated.View style={[styles.card, styles.backFace]} aria-hidden={backHidden} />',
+    '  </View>',
+    ');',
+  ].join('\n');
+  const ok = inspectSwipeCardFaceAriaHidden('demo.tsx', valid);
+  expectEqual(ok.frontFaces, 1, 'valid frontFaces');
+  expectEqual(ok.frontWithAriaHidden, 1, 'valid frontWithAriaHidden');
+  expectEqual(ok.backFaces, 1, 'valid backFaces');
+  expectEqual(ok.backWithAriaHidden, 1, 'valid backWithAriaHidden');
+
+  const missingBack = [
+    'const Demo = () => (',
+    '  <View>',
+    '    <Animated.View style={[styles.card, styles.frontFace]} aria-hidden={false} />',
+    '    <Animated.View style={[styles.card, styles.backFace]} />',
+    '  </View>',
+    ');',
+  ].join('\n');
+  const bad = inspectSwipeCardFaceAriaHidden('demo.tsx', missingBack);
+  expectEqual(bad.frontFaces, 1, 'bad frontFaces');
+  expectEqual(bad.frontWithAriaHidden, 1, 'bad frontWithAriaHidden');
+  expectEqual(bad.backFaces, 1, 'bad backFaces');
+  expectEqual(bad.backWithAriaHidden, 0, 'bad backWithAriaHidden');
+});
+
+check('components/SwipeCard.tsx sets aria-hidden on both frontFace and backFace', () => {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const swipeCardPath = path.join(rootDir, 'components', 'SwipeCard.tsx');
+  const content = fs.readFileSync(swipeCardPath, 'utf8');
+  const summary = inspectSwipeCardFaceAriaHidden(swipeCardPath, content);
+  if (summary.frontFaces < 1) throw new Error('expected at least one styles.frontFace in SwipeCard.tsx');
+  if (summary.backFaces < 1) throw new Error('expected at least one styles.backFace in SwipeCard.tsx');
+  expectEqual(summary.frontWithAriaHidden, summary.frontFaces, 'frontFace aria-hidden count');
+  expectEqual(summary.backWithAriaHidden, summary.backFaces, 'backFace aria-hidden count');
+});
+
+check('counts labeled button Pressable calling flip() via handler or inline', () => {
+  const viaHandler = [
+    'const Demo = () => {',
+    '  const handleFlip = useCallback(() => { cardRef.current?.flip(); }, []);',
+    '  return <Pressable onPress={handleFlip} accessibilityRole="button" accessibilityLabel={tr("learn.flipCard")} />;',
+    '};',
+  ].join('\n');
+  expectEqual(countLabeledFlipPressables('demo.tsx', viaHandler), 1, 'via handler count');
+
+  const viaInline = [
+    'const Demo = () => (',
+    '  <Pressable onPress={() => cardRef.current.flip()} accessibilityRole={"button"} accessibilityLabel="Flip card" />',
+    ');',
+  ].join('\n');
+  expectEqual(countLabeledFlipPressables('demo.tsx', viaInline), 1, 'via inline count');
+});
+
+check('ignores flip Pressable missing accessibilityLabel or accessibilityRole="button"', () => {
+  const sample = [
+    'const Demo = () => (',
+    '  <View>',
+    '    <Pressable onPress={() => cardRef.current?.flip()} accessibilityRole="button" />',
+    '    <Pressable onPress={() => cardRef.current?.flip()} accessibilityRole="button" accessibilityLabel="   " />',
+    '    <Pressable onPress={() => cardRef.current?.flip()} accessibilityLabel="Flip card" />',
+    '  </View>',
+    ');',
+  ].join('\n');
+  expectEqual(countLabeledFlipPressables('demo.tsx', sample), 0, 'invalid flip pressable count');
+});
+
+check('components/CardDeck.tsx has a labeled button Pressable calling flip()', () => {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const cardDeckPath = path.join(rootDir, 'components', 'CardDeck.tsx');
+  const content = fs.readFileSync(cardDeckPath, 'utf8');
+  const count = countLabeledFlipPressables(cardDeckPath, content);
+  if (count < 1) {
+    throw new Error('expected at least one labeled button Pressable calling flip() in CardDeck.tsx');
   }
 });
 
