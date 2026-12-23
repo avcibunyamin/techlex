@@ -566,5 +566,9 @@
       "nightOwl": "Estude entre 23:00 e 05:00",
       "earlyBird": "Estude entre 05:00 e 08:00"
     }
+  },
+  "pageNotFound": {
+      "title": "Esta página não existe.",
+      "goHome": "Ir para o início"
   }
 }

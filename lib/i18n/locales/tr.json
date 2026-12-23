@@ -555,5 +555,9 @@
       "nightOwl": "23:00 ile 05:00 arasında çalış",
       "earlyBird": "05:00 ile 08:00 arasında çalış"
     }
+  },
+  "pageNotFound": {
+      "title": "Bu sayfa mevcut değil.",
+      "goHome": "Ana sayfaya dön"
   }
 }
