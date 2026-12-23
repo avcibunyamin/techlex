@@ -757,7 +757,7 @@ const styles = StyleSheet.create({
   },
   categoryCard: {
     flex: 1,
-    minWidth: '44%',
+    minWidth: 210,
     minHeight: 44,
     padding: spacing.xl,
     borderRadius: radius.lg,
