@@ -15,10 +15,10 @@ import { toLocaleUpper } from '@/lib/text-utils';
 import { tokenizeQuery } from '@/lib/pack-filter';
 import {
   SAVED_WORDS_PREVIEW_LIMIT,
-  buildSavedWordsView,
   buildStudyDeckPlan,
   getFailedBookmarkPackIds,
   getUnloadedBookmarkPackIds,
+  resolveSavedWordsSection,
 } from '@/lib/bookmarks';
 import {
   GLOBAL_SEARCH_DEBOUNCE_MS,
@@ -79,13 +79,7 @@ function CategoryCheckbox({
 
   return (
     <View style={depth > 0 ? (shouldMirror ? { marginRight: spacing.xl } : { marginLeft: spacing.xl }) : undefined}>
-      <Pressable
-        style={[styles.nodeRow, { borderColor: t.border, flexDirection: rowDir }]}
-        onPress={() => onToggle(category.id)}
-        accessibilityRole="checkbox"
-        aria-checked={isSelected}
-        accessibilityLabel={categoryLabel}
-      >
+      <View style={[styles.nodeRow, { borderColor: t.border, flexDirection: rowDir }]}>
         {depth > 0 && (
           <View
             style={[
@@ -96,64 +90,70 @@ function CategoryCheckbox({
           />
         )}
 
-        <View style={[
-          styles.checkbox,
-          {
-            borderColor: isSelected ? accent : t.textTertiary,
-            backgroundColor: isSelected ? accent : 'transparent',
-          },
-        ]}>
-          {isSelected && <Check size={10} color="#fff" strokeWidth={3} />}
-        </View>
-
-        <View style={[styles.nodeDot, { backgroundColor: category.color }]} />
-        <Text style={[
-          depth === 0 ? typography.headline : typography.subhead,
-          { color: t.text, flex: 1 },
-          textDirStyle,
-        ]}>
-          {categoryLabel}
-        </Text>
-        <View
-          style={[
-            styles.catProgressBadge,
-            {
-              backgroundColor: isComplete
-                ? colors.successMuted
-                : hasProgress
-                  ? colors.accentMuted
-                  : t.bgSubtle,
-              borderColor: isComplete
-                ? colors.success + '40'
-                : hasProgress
-                  ? accent + '40'
-                  : t.border,
-            },
-          ]}
-          accessibilityLabel={tr('explore.categoryProgressA11y', {
-            learned: stats.learned,
-            total: stats.total,
-          })}
+        <Pressable
+          style={[styles.nodeRowMain, { flexDirection: rowDir }]}
+          onPress={() => onToggle(category.id)}
+          accessibilityRole="checkbox"
+          aria-checked={isSelected}
+          accessibilityLabel={categoryLabel}
         >
-          <Text
+          <View style={[
+            styles.checkbox,
+            {
+              borderColor: isSelected ? accent : t.textTertiary,
+              backgroundColor: isSelected ? accent : 'transparent',
+            },
+          ]}>
+            {isSelected && <Check size={10} color="#fff" strokeWidth={3} />}
+          </View>
+
+          <View style={[styles.nodeDot, { backgroundColor: category.color }]} />
+          <Text style={[
+            depth === 0 ? typography.headline : typography.subhead,
+            { color: t.text, flex: 1 },
+            textDirStyle,
+          ]}>
+            {categoryLabel}
+          </Text>
+          <View
             style={[
-              typography.footnote,
+              styles.catProgressBadge,
               {
-                color: isComplete ? colors.success : hasProgress ? accent : t.textTertiary,
-                fontWeight: '600',
-                writingDirection: 'ltr',
+                backgroundColor: isComplete
+                  ? colors.successMuted
+                  : hasProgress
+                    ? colors.accentMuted
+                    : t.bgSubtle,
+                borderColor: isComplete
+                  ? colors.success + '40'
+                  : hasProgress
+                    ? accent + '40'
+                    : t.border,
               },
             ]}
+            accessibilityLabel={tr('explore.categoryProgressA11y', {
+              learned: stats.learned,
+              total: stats.total,
+            })}
           >
-            {stats.learned}/{stats.total}
-          </Text>
-        </View>
+            <Text
+              style={[
+                typography.footnote,
+                {
+                  color: isComplete ? colors.success : hasProgress ? accent : t.textTertiary,
+                  fontWeight: '600',
+                  writingDirection: 'ltr',
+                },
+              ]}
+            >
+              {stats.learned}/{stats.total}
+            </Text>
+          </View>
+        </Pressable>
+
         {hasSubs && (
           <Pressable
-            onPress={(e) => {
-              e.stopPropagation();
-              setExpanded((prev) => !prev);
-            }}
+            onPress={() => setExpanded((prev) => !prev)}
             style={styles.expandBtn}
             accessibilityRole="button"
             aria-expanded={expanded}
@@ -167,7 +167,7 @@ function CategoryCheckbox({
             />
           </Pressable>
         )}
-      </Pressable>
+      </View>
       {expanded && hasSubs && category.subcategories!.map((sub: Category) => (
         <CategoryCheckbox
           key={sub.id}
@@ -227,6 +227,7 @@ export default function ExploreScreen() {
   const focusedRef = useRef(false);
   const mountedRef = useRef(true);
   const loadRunIdRef = useRef(0);
+  const shuffleSeqRef = useRef(0);
 
   useEffect(() => () => {
     mountedRef.current = false;
@@ -287,8 +288,15 @@ export default function ExploreScreen() {
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const savedWordsView = useMemo(
-    () => buildSavedWordsView(bookmarkedIds, getTermById, showAllSaved, SAVED_WORDS_PREVIEW_LIMIT),
-    [bookmarkedIds, getTermById, showAllSaved, terms, packsLoaded]
+    () =>
+      resolveSavedWordsSection(bookmarkedIds, {
+        getTermById,
+        packIdOfTerm,
+        isPackLoaded: (packId) => getPackTerms(packId).length > 0,
+        showAll: showAllSaved,
+        previewLimit: SAVED_WORDS_PREVIEW_LIMIT,
+      }),
+    [bookmarkedIds, getTermById, getPackTerms, showAllSaved, terms, packsLoaded]
   );
 
   useEffect(() => {
@@ -588,7 +596,13 @@ export default function ExploreScreen() {
     if (selectedTags.length === 0) {
       setSelectedTags(getAllTags());
     }
-    router.push('/(tabs)/learn');
+    setStudyDeck(null);
+    setReviewMode(false);
+    shuffleSeqRef.current += 1;
+    const token = `${Date.now()}-${shuffleSeqRef.current}`;
+    router.navigate(
+      `/(tabs)/learn?shuffle=${encodeURIComponent(token)}` as unknown as Parameters<typeof router.navigate>[0]
+    );
   };
 
   return (
@@ -741,11 +755,13 @@ export default function ExploreScreen() {
             ) : null
           }
           ListEmptyComponent={
-            <View style={styles.emptySearch}>
-              <Text style={[typography.body, { color: t.textTertiary }, textDirStyle]}>
-                {tr('home.noResults', { query: effectiveQuery.trim() })}
-              </Text>
-            </View>
+            isLoadingPacks ? null : (
+              <View style={styles.emptySearch}>
+                <Text style={[typography.body, { color: t.textTertiary }, textDirStyle]}>
+                  {tr('home.noResults', { query: effectiveQuery.trim() })}
+                </Text>
+              </View>
+            )
           }
         />
       ) : (
@@ -762,6 +778,7 @@ export default function ExploreScreen() {
                   </Text>
                   <Pressable
                     onPress={() => router.push('/packs' as unknown as Parameters<typeof router.push>[0])}
+                    accessibilityRole="button"
                   >
                     <Text style={[typography.caption, { color: accent }]}>
                       {tr('packs.seeAll')}
@@ -769,59 +786,64 @@ export default function ExploreScreen() {
                   </Pressable>
                 </View>
 
-                <Pressable
+                <View
                   style={[styles.packBanner, { backgroundColor: t.bgElevated, borderColor: t.border }]}
-                  onPress={() => router.push('/packs' as unknown as Parameters<typeof router.push>[0])}
                 >
-                  <View style={[styles.packBannerTop, { flexDirection: rowDir }]}>
-                    <Text
-                      style={[typography.headline, { color: t.text, flex: 1 }, textDirStyle]}
-                      numberOfLines={1}
-                    >
-                      {i18n.exists(`categories.${featuredPack.id}`)
-                        ? tr(`categories.${featuredPack.id}`)
-                        : featuredPack.title[getTermLanguage(language)]}
-                    </Text>
-                    <Text
+                  <Pressable
+                    style={styles.packBannerMain}
+                    onPress={() => router.push('/packs' as unknown as Parameters<typeof router.push>[0])}
+                    accessibilityRole="button"
+                  >
+                    <View style={[styles.packBannerTop, { flexDirection: rowDir }]}>
+                      <Text
+                        style={[typography.headline, { color: t.text, flex: 1 }, textDirStyle]}
+                        numberOfLines={1}
+                      >
+                        {i18n.exists(`categories.${featuredPack.id}`)
+                          ? tr(`categories.${featuredPack.id}`)
+                          : featuredPack.title[getTermLanguage(language)]}
+                      </Text>
+                      <Text
+                        style={[
+                          typography.mono,
+                          { color: featuredProgress.learned > 0 ? colors.success : t.textSecondary },
+                        ]}
+                      >
+                        {`${featuredProgress.learned}/${featuredProgress.total}`}
+                      </Text>
+                    </View>
+
+                    <View
                       style={[
-                        typography.mono,
-                        { color: featuredProgress.learned > 0 ? colors.success : t.textSecondary },
+                        styles.packProgressTrack,
+                        { backgroundColor: t.bgSubtle, flexDirection: rowDir },
                       ]}
                     >
-                      {`${featuredProgress.learned}/${featuredProgress.total}`}
-                    </Text>
-                  </View>
-
-                  <View
-                    style={[
-                      styles.packProgressTrack,
-                      { backgroundColor: t.bgSubtle, flexDirection: rowDir },
-                    ]}
-                  >
-                    {featuredProgress.seen > 0 && (
-                      <View
-                        style={[
-                          styles.packProgressSeen,
-                          shouldMirror ? { right: 0 } : { left: 0 },
-                          {
-                            width: `${Math.min(Math.max((featuredProgress.seen / featuredProgress.total) * 100, 1.5), 100)}%` as `${number}%`,
-                            backgroundColor: colors.accentMuted,
-                          },
-                        ]}
-                      />
-                    )}
-                    {featuredProgress.learned > 0 && (
-                      <View
-                        style={[
-                          styles.packProgressLearned,
-                          {
-                            width: `${Math.min(Math.max((featuredProgress.learned / featuredProgress.total) * 100, 1.5), 100)}%` as `${number}%`,
-                            backgroundColor: colors.success,
-                          },
-                        ]}
-                      />
-                    )}
-                  </View>
+                      {featuredProgress.seen > 0 && (
+                        <View
+                          style={[
+                            styles.packProgressSeen,
+                            shouldMirror ? { right: 0 } : { left: 0 },
+                            {
+                              width: `${Math.min(Math.max((featuredProgress.seen / featuredProgress.total) * 100, 1.5), 100)}%` as `${number}%`,
+                              backgroundColor: colors.accentMuted,
+                            },
+                          ]}
+                        />
+                      )}
+                      {featuredProgress.learned > 0 && (
+                        <View
+                          style={[
+                            styles.packProgressLearned,
+                            {
+                              width: `${Math.min(Math.max((featuredProgress.learned / featuredProgress.total) * 100, 1.5), 100)}%` as `${number}%`,
+                              backgroundColor: colors.success,
+                            },
+                          ]}
+                        />
+                      )}
+                    </View>
+                  </Pressable>
 
                   <View style={[styles.packBannerBottom, { flexDirection: rowDir }]}>
                     <Text
@@ -832,12 +854,12 @@ export default function ExploreScreen() {
                     </Text>
                     <Pressable
                       style={[styles.packContinueBtn, { backgroundColor: accent, flexDirection: rowDir }]}
-                      onPress={(e) => {
-                        e.stopPropagation();
+                      onPress={() => {
                         router.push(
                           `/packs?packId=${featuredPack.id}&autostart=1` as unknown as Parameters<typeof router.push>[0]
                         );
                       }}
+                      accessibilityRole="button"
                     >
                       <BookOpen size={13} color={colors.dark.text} strokeWidth={2} />
                       <Text style={[typography.subhead, { color: colors.dark.text, fontWeight: '600' }]}>
@@ -845,11 +867,11 @@ export default function ExploreScreen() {
                       </Text>
                     </Pressable>
                   </View>
-                </Pressable>
+                </View>
               </View>
             )}
 
-            {bookmarkedIds.length === 0 ? (
+            {savedWordsView.mode === 'empty' ? (
               <View
                 style={[
                   styles.savedEmptyRow,
@@ -873,7 +895,7 @@ export default function ExploreScreen() {
                     </Text>
                     <View style={[styles.savedCountBadge, { backgroundColor: t.bgSubtle, borderColor: t.border }]}>
                       <Text style={[typography.caption, { color: t.textSecondary }]}>
-                        {savedWordsView.totalCount}
+                        {savedWordsView.badgeCount}
                       </Text>
                     </View>
                   </View>
@@ -952,6 +974,31 @@ export default function ExploreScreen() {
                   </View>
                 )}
 
+                {savedWordsView.showLoadingRow && (
+                  <View
+                    style={[
+                      styles.loadingPacksRow,
+                      {
+                        backgroundColor: t.bgSubtle,
+                        borderColor: t.border,
+                        flexDirection: rowDir,
+                        marginBottom: 0,
+                        marginTop: savedWordsView.visibleTerms.length > 0 ? spacing.sm : 0,
+                      },
+                    ]}
+                    accessibilityLiveRegion="polite"
+                  >
+                    <ActivityIndicator size="small" color={accent} />
+                    <Text
+                      style={[typography.footnote, { color: t.textSecondary, flex: 1 }, textDirStyle]}
+                      numberOfLines={1}
+                    >
+                      {tr('explore.loadingPacks')}
+                    </Text>
+                  </View>
+                )}
+
+                {savedWordsView.showActions && (
                 <View style={styles.savedQuizWrap}>
                   <View style={[styles.savedActionsRow, { flexDirection: rowDir }]}>
                     <Pressable
@@ -1024,6 +1071,7 @@ export default function ExploreScreen() {
                     </Text>
                   )}
                 </View>
+                )}
               </View>
             )}
 
@@ -1031,11 +1079,14 @@ export default function ExploreScreen() {
               <Text style={[typography.caption, { color: t.textTertiary }]}>
                 {tr('explore.knowledgeMap')}
               </Text>
-              <Pressable onPress={() => {
-                const allIds = getAllTags();
-                const allSelected = allIds.every(id => selectedTags.includes(id));
-                setSelectedTags(allSelected ? [] : allIds);
-              }}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  const allIds = getAllTags();
+                  const allSelected = allIds.every(id => selectedTags.includes(id));
+                  setSelectedTags(allSelected ? [] : allIds);
+                }}
+              >
                 <Text style={[typography.caption, { color: accent }]}>
                   {getAllTags().every(id => selectedTags.includes(id))
                     ? tr('common.deselectAll')
@@ -1102,6 +1153,7 @@ export default function ExploreScreen() {
             <Pressable
               style={[styles.fab, { backgroundColor: accent }]}
               onPress={handleShuffle}
+              accessibilityRole="button"
             >
               <Shuffle size={18} color="#fff" strokeWidth={2} />
               <Text style={[typography.headline, { color: '#fff' }]}>
@@ -1207,6 +1259,9 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.md,
   },
+  packBannerMain: {
+    gap: spacing.md,
+  },
   packBannerTop: {
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -1257,13 +1312,18 @@ const styles = StyleSheet.create({
   nodeRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.xs,
+  },
+  nodeRowMain: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingVertical: spacing.lg,
     gap: spacing.md,
   },
   expandBtn: {
     minWidth: 44,
     minHeight: 44,
-    marginVertical: -10,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md,

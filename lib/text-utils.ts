@@ -1,6 +1,10 @@
 export function toLocaleUpper(text: string, lang: string): string {
-  if (lang === 'tr') return text.toLocaleUpperCase('tr-TR');
-  return text.toUpperCase();
+  if (lang !== 'tr') return text.toUpperCase();
+  // "Siber Güvenlik (Cybersecurity)": the English term in parentheses keeps its dotless capital I.
+  return text
+    .split(/(\([^)]*\))/)
+    .map((part) => (part.startsWith('(') ? part.toUpperCase() : part.toLocaleUpperCase('tr-TR')))
+    .join('');
 }
 
 export function shouldMirrorForwardChevron(

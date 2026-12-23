@@ -6,6 +6,7 @@ import {
   getFailedBookmarkPackIds,
   getUnloadedBookmarkPackIds,
   normalizeBookmarkIds,
+  resolveSavedWordsSection,
   selectBookmarkStudyDeck,
   toggleBookmarkIds,
 } from './bookmarks';
@@ -483,4 +484,179 @@ function assert(condition: boolean, message: string): void {
   );
 }
 
-console.log('bookmarks: 18 checks passed');
+// 19. resolveSavedWordsSection returns empty mode with no actions for empty list.
+{
+  const state = resolveSavedWordsSection([], {
+    getTermById: () => undefined,
+    packIdOfTerm: () => undefined,
+    isPackLoaded: () => false,
+  });
+  assert(
+    state.mode === 'empty' &&
+      state.totalCount === 0 &&
+      state.pendingCount === 0 &&
+      state.badgeCount === 0 &&
+      state.hasPendingPacks === false &&
+      state.showActions === false &&
+      state.showLoadingRow === false &&
+      state.visibleTerms.length === 0,
+    'empty bookmark list should produce empty section with no actions or loading row'
+  );
+}
+
+// 20. resolveSavedWordsSection returns empty mode with no actions when only deleted/unknown IDs remain.
+{
+  const loadedPacks = new Set<string>(['ngsl-1']);
+  const state = resolveSavedWordsSection(['unknown-id', 'ngsl-9999'], {
+    getTermById: () => undefined,
+    packIdOfTerm: (id) => (id.startsWith('ngsl-') ? 'ngsl-1' : undefined),
+    isPackLoaded: (packId) => loadedPacks.has(packId),
+  });
+  assert(
+    state.mode === 'empty' &&
+      state.totalCount === 0 &&
+      state.pendingCount === 0 &&
+      state.badgeCount === 0 &&
+      state.showActions === false &&
+      state.showLoadingRow === false,
+    'deleted/unknown bookmarks only should produce empty mode with no buttons'
+  );
+}
+
+// 21. resolveSavedWordsSection returns loading mode with pending badge count when only unloaded-pack bookmarks exist.
+{
+  const state = resolveSavedWordsSection(
+    ['ngsl-0001', 'ngsl-0001', 'bsl-0010', 'deleted-id'],
+    {
+      getTermById: () => undefined,
+      packIdOfTerm: (id) => {
+        if (id.startsWith('ngsl-')) return 'ngsl-1';
+        if (id.startsWith('bsl-')) return 'bsl-1';
+        return undefined;
+      },
+      isPackLoaded: () => false,
+    }
+  );
+  assert(
+    state.mode === 'loading' &&
+      state.totalCount === 0 &&
+      state.pendingCount === 2 &&
+      state.badgeCount === 2 &&
+      state.hasPendingPacks === true &&
+      state.showLoadingRow === true &&
+      state.showActions === true &&
+      state.visibleTerms.length === 0,
+    'unloaded-pack bookmarks should show loading row and pending badge count (deduped, ignoring deleted)'
+  );
+}
+
+// 22. resolveSavedWordsSection handles mixed loaded, unloaded-pack, and deleted bookmarks.
+{
+  const catalog = new Map<string, { id: string }>([['it-api', { id: 'it-api' }]]);
+  const state = resolveSavedWordsSection(
+    ['it-api', 'ngsl-0001', 'bsl-0010', 'gone-1'],
+    {
+      getTermById: (id) => catalog.get(id),
+      packIdOfTerm: (id) => {
+        if (id.startsWith('ngsl-')) return 'ngsl-1';
+        if (id.startsWith('bsl-')) return 'bsl-1';
+        return undefined;
+      },
+      isPackLoaded: () => false,
+    }
+  );
+  assert(
+    state.mode === 'ready' &&
+      state.totalCount === 1 &&
+      state.pendingCount === 2 &&
+      state.badgeCount === 3 &&
+      state.hasPendingPacks === true &&
+      state.showLoadingRow === true &&
+      state.showActions === true &&
+      state.visibleTerms.map((t) => t.id).join(',') === 'it-api',
+    'mixed state should count loaded + pending in badge and keep loading row visible'
+  );
+}
+
+// 23. resolveSavedWordsSection handles all loaded terms across preview limit and showAll=true.
+{
+  const catalog = new Map<string, { id: string }>([
+    ['w1', { id: 'w1' }],
+    ['w2', { id: 'w2' }],
+    ['w3', { id: 'w3' }],
+    ['w4', { id: 'w4' }],
+    ['w5', { id: 'w5' }],
+    ['w6', { id: 'w6' }],
+  ]);
+  const ids = ['w1', 'w2', 'w3', 'w4', 'w5', 'w6'];
+  const preview = resolveSavedWordsSection(ids, {
+    getTermById: (id) => catalog.get(id),
+    packIdOfTerm: () => undefined,
+    isPackLoaded: () => true,
+    showAll: false,
+    previewLimit: SAVED_WORDS_PREVIEW_LIMIT,
+  });
+  assert(
+    preview.mode === 'ready' &&
+      preview.totalCount === 6 &&
+      preview.badgeCount === 6 &&
+      preview.pendingCount === 0 &&
+      preview.hasPendingPacks === false &&
+      preview.showLoadingRow === false &&
+      preview.showActions === true &&
+      preview.hasMore === true &&
+      preview.visibleTerms.length === SAVED_WORDS_PREVIEW_LIMIT,
+    'preview mode should cap visibleTerms and show ready state with no loading row'
+  );
+
+  const expanded = resolveSavedWordsSection(ids, {
+    getTermById: (id) => catalog.get(id),
+    packIdOfTerm: () => undefined,
+    isPackLoaded: () => true,
+    showAll: true,
+    previewLimit: SAVED_WORDS_PREVIEW_LIMIT,
+  });
+  assert(
+    expanded.hasMore === false && expanded.visibleTerms.length === 6,
+    'showAll=true should reveal all loaded saved words'
+  );
+}
+
+// 24. resolveSavedWordsSection transitions from loading to empty if loaded pack lacks the bookmarked ID.
+{
+  const loadedPacks = new Set<string>();
+  const options = {
+    getTermById: () => undefined,
+    packIdOfTerm: (id: string) => (id.startsWith('ngsl-') ? 'ngsl-1' : undefined),
+    isPackLoaded: (packId: string) => loadedPacks.has(packId),
+  };
+  const before = resolveSavedWordsSection(['ngsl-9999'], options);
+  assert(
+    before.mode === 'loading' && before.badgeCount === 1 && before.showActions === true,
+    'before pack loads, unknown pack ID should be treated as pending'
+  );
+
+  loadedPacks.add('ngsl-1');
+  const after = resolveSavedWordsSection(['ngsl-9999'], options);
+  assert(
+    after.mode === 'empty' && after.badgeCount === 0 && after.showActions === false,
+    'after pack loads without the ID, section should transition to empty with no actions'
+  );
+}
+
+// 25. resolveSavedWordsSection does not mutate the input array.
+{
+  const input = ['ngsl-0001', 'it-api', 'ngsl-0001'];
+  const snapshot = [...input];
+  resolveSavedWordsSection(input, {
+    getTermById: () => undefined,
+    packIdOfTerm: (id) => (id.startsWith('ngsl-') ? 'ngsl-1' : undefined),
+    isPackLoaded: () => false,
+  });
+  assert(
+    input.length === snapshot.length && input.every((v, i) => v === snapshot[i]),
+    'resolveSavedWordsSection must not mutate the input array'
+  );
+}
+
+console.log('bookmarks: 25 checks passed');

@@ -2,7 +2,7 @@ import React, { useMemo, useEffect, useState, useCallback, useRef } from 'react'
 import { StyleSheet, View, Text, Pressable, TouchableOpacity, I18nManager } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { X, RotateCcw, BookOpen, Zap, Infinity, Flame, ChevronRight } from 'lucide-react-native';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StudyDeck, useAppStore } from '@/lib/store';
 import { packIdOfTerm } from '@/data/packs';
@@ -13,6 +13,7 @@ import {
 } from '@/lib/daily-review-load';
 import {
   LearnPhase,
+  isNewShuffleToken,
   resolveLearnFocusPhase,
   resolveLearnModeToggle,
   resolveLearnRefocus,
@@ -38,8 +39,19 @@ export default function LearnScreen() {
   const { t: tr, i18n } = useTranslation();
   const { language, getTermsForReview, getReviewNeededTerms, selectedTags, setSelectedTags, todayCount, lastActiveDate, dailyGoal, energyLevel, hasActivePremium, streak, reviewMode, setReviewMode, studyDeck, setStudyDeck, progress, packs, activePackId, getPackProgress, packsLoaded, getDailyReviewQueue, refillEnergy, refreshStreak } = useAppStore();
 
+  const { shuffle: shuffleParamRaw } = useLocalSearchParams<{ shuffle?: string | string[] }>();
+  const shuffleToken =
+    (Array.isArray(shuffleParamRaw) ? shuffleParamRaw[0] : shuffleParamRaw)?.trim() || null;
+  const shuffleTokenRef = useRef<string | null>(shuffleToken);
+  shuffleTokenRef.current = shuffleToken;
+  const consumedShuffleTokenRef = useRef<string | null>(null);
+
   const [phase, setPhase] = useState<LearnPhase>(() =>
-    resolveLearnFocusPhase({ hasStudyDeck: Boolean(studyDeck), reviewMode })
+    resolveLearnFocusPhase({
+      hasStudyDeck: Boolean(studyDeck),
+      reviewMode,
+      forceDeck: isNewShuffleToken(shuffleToken, null),
+    })
   );
   const [dailyTerms, setDailyTerms] = useState<Term[]>([]);
   const [dailyTotal, setDailyTotal] = useState(0);
@@ -196,11 +208,18 @@ export default function LearnScreen() {
       refreshStreak();
       setFocusTick((n) => n + 1);
       const { studyDeck: activeStudyDeck, reviewMode: activeReviewMode } = useAppStore.getState();
+      const activeShuffleToken = shuffleTokenRef.current;
+      const forceDeck = isNewShuffleToken(activeShuffleToken, consumedShuffleTokenRef.current);
+      if (forceDeck) {
+        consumedShuffleTokenRef.current = activeShuffleToken;
+      }
       if (lastBlurStateRef.current === null) {
         const initialPhase = resolveLearnFocusPhase({
           hasStudyDeck: activeStudyDeck !== null,
           reviewMode: activeReviewMode,
+          forceDeck,
         });
+        phaseRef.current = initialPhase;
         setPhase(initialPhase);
       } else {
         const refocus = resolveLearnRefocus({
@@ -209,7 +228,9 @@ export default function LearnScreen() {
           nextStudyDeck: activeStudyDeck,
           previousReviewMode: lastBlurStateRef.current.reviewMode,
           nextReviewMode: activeReviewMode,
+          forceDeck,
         });
+        phaseRef.current = refocus.phase;
         setPhase(refocus.phase);
         if (refocus.shouldRestart) {
           setRestartCount((n) => n + 1);

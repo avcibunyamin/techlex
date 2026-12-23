@@ -240,3 +240,80 @@ export function buildStudyDeckPlan<T>(
     needsPackLoad,
   };
 }
+
+export type SavedWordsSectionMode = 'empty' | 'loading' | 'ready';
+
+export interface SavedWordsSectionOptions<T> {
+  getTermById: (termId: string) => T | undefined;
+  packIdOfTerm: (termId: string) => string | undefined;
+  isPackLoaded?: (packId: string) => boolean;
+  showAll?: boolean;
+  previewLimit?: number;
+}
+
+export interface SavedWordsSectionState<T> extends SavedWordsView<T> {
+  mode: SavedWordsSectionMode;
+  pendingCount: number;
+  badgeCount: number;
+  hasPendingPacks: boolean;
+  showActions: boolean;
+  showLoadingRow: boolean;
+}
+
+/**
+ * Computes the Explore "Saved words" section state from raw bookmark IDs:
+ * - Resolves loaded terms into `allTerms`/`visibleTerms` (preserving newest-first order).
+ * - Counts unfound IDs whose pack is not yet loaded as `pendingCount`.
+ * - Ignores deleted/unknown IDs (no pack or pack already loaded).
+ * - Shows `badgeCount = totalCount + pendingCount`, loading row whenever packs are pending,
+ *   and empty state (with no action buttons) when only deleted/unknown IDs remain.
+ */
+export function resolveSavedWordsSection<T>(
+  bookmarkedIds: readonly string[],
+  options: SavedWordsSectionOptions<T>
+): SavedWordsSectionState<T> {
+  const {
+    getTermById,
+    packIdOfTerm,
+    isPackLoaded,
+    showAll = false,
+    previewLimit = SAVED_WORDS_PREVIEW_LIMIT,
+  } = options;
+  const normalizedIds = normalizeBookmarkIds(bookmarkedIds, Infinity);
+  const allTerms: T[] = [];
+  let pendingCount = 0;
+
+  for (const id of normalizedIds) {
+    const term = getTermById(id);
+    if (term !== undefined) {
+      allTerms.push(term);
+      continue;
+    }
+    const packId = packIdOfTerm(id);
+    if (packId && !isPackLoaded?.(packId)) {
+      pendingCount += 1;
+    }
+  }
+
+  const totalCount = allTerms.length;
+  const badgeCount = totalCount + pendingCount;
+  const hasPendingPacks = pendingCount > 0;
+  const mode: SavedWordsSectionMode =
+    totalCount > 0 ? 'ready' : hasPendingPacks ? 'loading' : 'empty';
+  const limit = Math.max(0, Math.floor(previewLimit));
+  const hasMore = !showAll && totalCount > limit;
+  const visibleTerms = showAll ? allTerms : allTerms.slice(0, limit);
+
+  return {
+    allTerms,
+    visibleTerms,
+    totalCount,
+    hasMore,
+    mode,
+    pendingCount,
+    badgeCount,
+    hasPendingPacks,
+    showActions: mode !== 'empty',
+    showLoadingRow: hasPendingPacks,
+  };
+}

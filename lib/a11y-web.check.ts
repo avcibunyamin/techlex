@@ -14,6 +14,93 @@ interface A11yViolation {
   tag: string;
 }
 
+interface NestedPressableViolation {
+  file: string;
+  line: number;
+  tag: string;
+  parentTag: string;
+  parentLine: number;
+}
+
+const PRESSABLE_TAGS = new Set([
+  'Pressable',
+  'TouchableOpacity',
+  'TouchableHighlight',
+  'TouchableWithoutFeedback',
+  'GesturePressable',
+  'AnimatedPressable',
+]);
+
+function isPressableTagName(tagName: ts.JsxTagNameExpression, sourceFile: ts.SourceFile): boolean {
+  const fullName = tagName.getText(sourceFile);
+  if (PRESSABLE_TAGS.has(fullName)) return true;
+  if (ts.isPropertyAccessExpression(tagName)) {
+    return PRESSABLE_TAGS.has(tagName.name.text);
+  }
+  return false;
+}
+
+function findNestedPressables(filePath: string, content: string): NestedPressableViolation[] {
+  const sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const violations: NestedPressableViolation[] = [];
+
+  const visit = (node: ts.Node, enclosing: { tag: string; line: number } | null): void => {
+    if (ts.isJsxElement(node)) {
+      const tagName = node.openingElement.tagName;
+      const tag = tagName.getText(sourceFile);
+      const isPressable = isPressableTagName(tagName, sourceFile);
+      const line = sourceFile.getLineAndCharacterOfPosition(node.openingElement.getStart(sourceFile)).line + 1;
+
+      if (isPressable && enclosing) {
+        violations.push({
+          file: filePath,
+          line,
+          tag,
+          parentTag: enclosing.tag,
+          parentLine: enclosing.line,
+        });
+      }
+
+      // Do not propagate enclosing pressable into JSX attributes; only walk children subtree.
+      for (const prop of node.openingElement.attributes.properties) {
+        visit(prop, null);
+      }
+
+      const nextEnclosing = isPressable ? { tag, line } : enclosing;
+      for (const child of node.children) {
+        visit(child, nextEnclosing);
+      }
+      return;
+    }
+
+    if (ts.isJsxSelfClosingElement(node)) {
+      const tag = node.tagName.getText(sourceFile);
+      const isPressable = isPressableTagName(node.tagName, sourceFile);
+      const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
+
+      if (isPressable && enclosing) {
+        violations.push({
+          file: filePath,
+          line,
+          tag,
+          parentTag: enclosing.tag,
+          parentLine: enclosing.line,
+        });
+      }
+
+      for (const prop of node.attributes.properties) {
+        visit(prop, null);
+      }
+      return;
+    }
+
+    ts.forEachChild(node, (child) => visit(child, enclosing));
+  };
+
+  visit(sourceFile, null);
+  return violations;
+}
+
 function expectEqual(actual: unknown, expected: unknown, name: string): void {
   if (actual !== expected) {
     throw new Error(`${name}: expected ${String(expected)}, got ${String(actual)}`);
@@ -213,6 +300,96 @@ check('all app/ and components/ TSX tags with accessibilityState include an aria
       .map((v) => `${path.relative(rootDir, v.file)}:${v.line} (<${v.tag}>)`)
       .join('\n');
     throw new Error(`accessibilityState without aria-* found:\n${details}`);
+  }
+});
+
+check('flags direct nested Pressable inside Pressable', () => {
+  const sample = [
+    'const Demo = () => (',
+    '  <Pressable onPress={() => {}}>',
+    '    <Pressable onPress={() => {}} />',
+    '  </Pressable>',
+    ');',
+  ].join('\n');
+  const found = findNestedPressables('demo.tsx', sample);
+  expectEqual(found.length, 1, 'violation count');
+  expectEqual(found[0]?.line, 3, 'violation line');
+  expectEqual(found[0]?.tag, 'Pressable', 'violation tag');
+  expectEqual(found[0]?.parentTag, 'Pressable', 'parent tag');
+  expectEqual(found[0]?.parentLine, 2, 'parent line');
+});
+
+check('flags nested TouchableOpacity inside Pressable through View and conditional', () => {
+  const sample = [
+    'const Demo = ({ show }: { show: boolean }) => (',
+    '  <Pressable onPress={() => {}}>',
+    '    <View>',
+    '      {show && (',
+    '        <TouchableOpacity onPress={() => {}}>Inner</TouchableOpacity>',
+    '      )}',
+    '    </View>',
+    '  </Pressable>',
+    ');',
+  ].join('\n');
+  const found = findNestedPressables('demo.tsx', sample);
+  expectEqual(found.length, 1, 'violation count');
+  expectEqual(found[0]?.line, 5, 'violation line');
+  expectEqual(found[0]?.tag, 'TouchableOpacity', 'violation tag');
+  expectEqual(found[0]?.parentTag, 'Pressable', 'parent tag');
+});
+
+check('flags nested Pressable inside TouchableOpacity', () => {
+  const sample = [
+    'const Demo = () => (',
+    '  <TouchableOpacity onPress={() => {}}>',
+    '    <Pressable onPress={() => {}} />',
+    '  </TouchableOpacity>',
+    ');',
+  ].join('\n');
+  const found = findNestedPressables('demo.tsx', sample);
+  expectEqual(found.length, 1, 'violation count');
+  expectEqual(found[0]?.line, 3, 'violation line');
+  expectEqual(found[0]?.parentTag, 'TouchableOpacity', 'parent tag');
+});
+
+check('passes sibling Pressables inside View and commented nested Pressable', () => {
+  const sample = [
+    'const Demo = () => (',
+    '  <View>',
+    '    <Pressable onPress={() => {}}>First</Pressable>',
+    '    <Pressable onPress={() => {}}>Second</Pressable>',
+    '    <TouchableOpacity onPress={() => {}}>',
+    '      {/* <Pressable onPress={() => {}} /> */}',
+    '      <Text>Valid</Text>',
+    '    </TouchableOpacity>',
+    '  </View>',
+    ');',
+  ].join('\n');
+  expectEqual(findNestedPressables('demo.tsx', sample).length, 0, 'violation count');
+});
+
+check('no nested Pressable/TouchableOpacity in app/ and components/', () => {
+  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const appFiles = collectTsxFiles(path.join(rootDir, 'app'));
+  const componentFiles = collectTsxFiles(path.join(rootDir, 'components'));
+
+  // The sign-in page is left as it is: its language picker keeps the options inside the backdrop.
+  const signInPage = path.join(rootDir, 'app', '(auth)', 'login.tsx');
+  const violations: NestedPressableViolation[] = [];
+  for (const filePath of [...appFiles, ...componentFiles]) {
+    if (filePath === signInPage) continue;
+    const content = fs.readFileSync(filePath, 'utf8');
+    violations.push(...findNestedPressables(filePath, content));
+  }
+
+  if (violations.length > 0) {
+    const details = violations
+      .map(
+        (v) =>
+          `${path.relative(rootDir, v.file)}:${v.line} (<${v.tag}> inside <${v.parentTag}> at line ${v.parentLine})`,
+      )
+      .join('\n');
+    throw new Error(`Nested Pressable/TouchableOpacity found:\n${details}`);
   }
 });
 

@@ -71,6 +71,10 @@ assert(
 
 // toLocaleUpper sanity checks
 assert(toLocaleUpper('istanbul', 'tr') === 'İSTANBUL', 'Turkish dotted I uppercasing');
+assert(
+  toLocaleUpper('Siber Güvenlik (Cybersecurity)', 'tr') === 'SİBER GÜVENLİK (CYBERSECURITY)',
+  'the English term in parentheses keeps the English capital I'
+);
 assert(toLocaleUpper('i', 'en') === 'I', 'English uppercasing');
 
 console.log(`text-utils: ${passed} checks passed`);

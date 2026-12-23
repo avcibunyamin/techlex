@@ -28,6 +28,11 @@ const resources = {
   ko: { translation: ko },
 };
 
+// Web: capitals made by CSS (İ or I), hyphenation and screen readers follow the page language.
+i18n.on('languageChanged', (lang) => {
+  if (typeof document !== 'undefined') document.documentElement.lang = lang;
+});
+
 i18n.use(initReactI18next).init({
   resources,
   lng: 'tr',

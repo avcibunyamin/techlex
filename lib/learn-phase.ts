@@ -3,13 +3,25 @@ export type LearnPhase = 'choose' | 'deck' | 'daily';
 export type LearnFocusPhaseInput = {
   readonly hasStudyDeck: boolean;
   readonly reviewMode: boolean;
+  readonly forceDeck?: boolean;
 };
 
-/** Resolve initial/focus phase for the Learn tab: open deck when a study deck or review mode is active. */
+/** Returns true when a non-empty shuffle route token differs from the last consumed token. */
+export function isNewShuffleToken(
+  token: string | null | undefined,
+  lastConsumedToken: string | null | undefined
+): boolean {
+  const normalized = typeof token === 'string' ? token.trim() : '';
+  if (!normalized) return false;
+  const last = typeof lastConsumedToken === 'string' ? lastConsumedToken.trim() : '';
+  return normalized !== last;
+}
+
+/** Resolve initial/focus phase for the Learn tab: open deck when forced by shuffle, a study deck, or review mode. */
 export function resolveLearnFocusPhase(
   input: LearnFocusPhaseInput
 ): Extract<LearnPhase, 'choose' | 'deck'> {
-  return input.hasStudyDeck || input.reviewMode ? 'deck' : 'choose';
+  return input.forceDeck || input.hasStudyDeck || input.reviewMode ? 'deck' : 'choose';
 }
 
 export type LearnModeToggleTarget = 'new' | 'review';
@@ -62,6 +74,7 @@ export type LearnRefocusInput = {
   readonly nextStudyDeck: object | null;
   readonly previousReviewMode: boolean;
   readonly nextReviewMode: boolean;
+  readonly forceDeck?: boolean;
 };
 
 export type LearnRefocusResult = {
@@ -81,6 +94,13 @@ function normalizeStudyDeckRef(deck: object | null | undefined): object | null {
 export function resolveLearnRefocus(
   input: LearnRefocusInput
 ): LearnRefocusResult {
+  if (input.forceDeck) {
+    return {
+      phase: 'deck',
+      shouldRestart: true,
+    };
+  }
+
   const prevStudyDeck = normalizeStudyDeckRef(input.previousStudyDeck);
   const nextStudyDeck = normalizeStudyDeckRef(input.nextStudyDeck);
   const studyDeckChanged = prevStudyDeck !== nextStudyDeck;

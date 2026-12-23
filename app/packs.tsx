@@ -112,6 +112,10 @@ export default function PacksScreen() {
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const packListScrollRef = useRef<ScrollView | null>(null);
   const packListOffsetRef = useRef(0);
+  const wordFilterScrollRef = useRef<ScrollView | null>(null);
+  const wordFilterScrolledForRef = useRef<string | null>(null);
+  const wordFilterViewportWidthRef = useRef(0);
+  const wordFilterContentWidthRef = useRef(0);
   const loadingPackRef = useRef(false);
   const mountedRef = useRef(true);
 
@@ -376,6 +380,23 @@ export default function PacksScreen() {
     setQuery('');
     setWordFilter('all');
   }, []);
+
+  const maybeScrollWordFiltersToEnd = useCallback(() => {
+    if (!shouldMirror || !browsingPackId) return;
+    if (wordFilterViewportWidthRef.current <= 0 || wordFilterContentWidthRef.current <= 0) return;
+    const key = `${browsingPackId}:${language}`;
+    if (wordFilterScrolledForRef.current === key) return;
+    wordFilterScrolledForRef.current = key;
+    wordFilterScrollRef.current?.scrollToEnd({ animated: false });
+  }, [shouldMirror, browsingPackId, language]);
+
+  useEffect(() => {
+    if (!browsingPackId || studyingPackId !== null || dailySession !== null || !shouldMirror) {
+      wordFilterScrolledForRef.current = null;
+      wordFilterViewportWidthRef.current = 0;
+      wordFilterContentWidthRef.current = 0;
+    }
+  }, [browsingPackId, studyingPackId, dailySession, shouldMirror]);
 
   const browsingPack = useMemo(
     () => (browsingPackId ? packs.find((p) => p.id === browsingPackId) ?? null : null),
@@ -821,6 +842,7 @@ export default function PacksScreen() {
                 onPress={handleCloseBrowse}
                 hitSlop={12}
                 accessibilityRole="button"
+                accessibilityLabel={tr('common.back')}
                 style={[styles.backBtn, { backgroundColor: t.bgElevated, borderColor: t.border }]}
               >
                 {isArabic ? (
@@ -879,10 +901,19 @@ export default function PacksScreen() {
             </View>
 
             <ScrollView
+              ref={wordFilterScrollRef}
               horizontal
               showsHorizontalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={[styles.tabRow, rowStyle]}
+              onLayout={(e) => {
+                wordFilterViewportWidthRef.current = e.nativeEvent.layout.width;
+                maybeScrollWordFiltersToEnd();
+              }}
+              onContentSizeChange={(w) => {
+                wordFilterContentWidthRef.current = w;
+                maybeScrollWordFiltersToEnd();
+              }}
             >
               {PACK_FILTERS.map((filter) => {
                 const active = wordFilter === filter;
@@ -1037,6 +1068,8 @@ export default function PacksScreen() {
           <Pressable
             onPress={handleNavigateBack}
             hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={tr('common.back')}
             style={[styles.backBtn, { backgroundColor: t.bgElevated, borderColor: t.border }]}
           >
             {isArabic ? (
@@ -1059,6 +1092,8 @@ export default function PacksScreen() {
         <View style={[styles.filterRow, rowStyle]}>
           <Pressable
             onPress={() => setSelectedGroup('all')}
+            accessibilityRole="tab"
+            aria-selected={selectedGroup === 'all'}
             style={[
               styles.filterChip,
               {
@@ -1083,6 +1118,8 @@ export default function PacksScreen() {
               <Pressable
                 key={group}
                 onPress={() => setSelectedGroup(group)}
+                accessibilityRole="tab"
+                aria-selected={active}
                 style={[
                   styles.filterChip,
                   {
@@ -1121,7 +1158,12 @@ export default function PacksScreen() {
             >
               {tr('packs.loadError')}
             </Text>
-            <Pressable onPress={() => setLoadErrorPackId(null)} hitSlop={8}>
+            <Pressable
+              onPress={() => setLoadErrorPackId(null)}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={tr('common.close')}
+            >
               <X size={16} color={t.textTertiary} strokeWidth={2} />
             </Pressable>
           </View>
@@ -1144,6 +1186,7 @@ export default function PacksScreen() {
             hasProgress={hasProgress}
             language={language}
             lastPackTitle={lastPackTitle}
+            loading={loadingPackId === DAILY_REVIEW_LOAD_KEY}
             onStart={() => {
               void openDailyReview();
             }}
@@ -1329,6 +1372,7 @@ export default function PacksScreen() {
                 <View style={styles.sourceTextCol}>
                   <Pressable
                     onPress={() => handleOpenExternal(pack.source.url)}
+                    accessibilityRole="link"
                     style={[styles.sourceNameRow, rowStyle]}
                     hitSlop={4}
                   >
@@ -1342,6 +1386,7 @@ export default function PacksScreen() {
                   </Pressable>
                   <Pressable
                     onPress={() => handleOpenExternal(pack.source.licenseUrl)}
+                    accessibilityRole="link"
                     style={[styles.licenseRow, rowStyle]}
                     hitSlop={4}
                   >
@@ -1381,6 +1426,7 @@ export default function PacksScreen() {
                   onPress={() => {
                     void handleStartPack(pack, false);
                   }}
+                  accessibilityRole="button"
                   style={[
                     styles.ctaBtn,
                     rowStyle,
@@ -1444,13 +1490,18 @@ export default function PacksScreen() {
                 style={[styles.sourceRow, rowStyle, { borderColor: t.borderSubtle }]}
               >
                 <View style={styles.sourceRowInfo}>
-                  <Pressable onPress={() => handleOpenExternal(src.url)} hitSlop={4}>
+                  <Pressable
+                    onPress={() => handleOpenExternal(src.url)}
+                    accessibilityRole="link"
+                    hitSlop={4}
+                  >
                     <Text style={[typography.subhead, { color: t.text }, textDirStyle]}>
                       {src.name}
                     </Text>
                   </Pressable>
                   <Pressable
                     onPress={() => handleOpenExternal(src.licenseUrl)}
+                    accessibilityRole="link"
                     style={[styles.licenseRow, rowStyle]}
                     hitSlop={4}
                   >
@@ -1462,6 +1513,7 @@ export default function PacksScreen() {
                 </View>
                 <Pressable
                   onPress={() => handleOpenExternal(src.url)}
+                  accessibilityRole="link"
                   style={[styles.openSourceBadge, rowStyle]}
                   hitSlop={6}
                 >

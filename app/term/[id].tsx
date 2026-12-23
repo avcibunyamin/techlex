@@ -9,11 +9,12 @@ import {
   I18nManager,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { X, ArrowUpRight, ChevronDown, Bookmark, BookmarkCheck } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/lib/store';
 import { useTheme } from '@/lib/useTheme';
+import { stop as stopSpeech } from '@/lib/speech';
 import { colors, spacing, radius, typography } from '@/constants/theme';
 import { Term, getTermLanguage } from '@/types';
 import { toLocaleUpper } from '@/lib/text-utils';
@@ -111,7 +112,20 @@ export default function TermDetail() {
     [term, packsLoaded, getTermById]
   );
 
+  useFocusEffect(
+    useCallback(() => () => stopSpeech(), [])
+  );
+
+  useEffect(() => {
+    stopSpeech();
+  }, [termId]);
+
+  useEffect(() => () => {
+    stopSpeech();
+  }, []);
+
   const handleClose = useCallback(() => {
+    stopSpeech();
     if (router.canGoBack()) {
       router.back();
     } else {
@@ -439,7 +453,10 @@ export default function TermDetail() {
                   { borderColor: t.border },
                   pressed && { opacity: 0.7 },
                 ]}
-                onPress={() => router.push(`/term/${rel.id}`)}
+                onPress={() => {
+                  stopSpeech();
+                  router.push(`/term/${rel.id}`);
+                }}
                 accessibilityRole="button"
                 accessibilityLabel={tr('packs.openWordDetail', { term: rel.term })}
               >

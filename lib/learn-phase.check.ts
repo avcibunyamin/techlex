@@ -2,6 +2,7 @@ import {
   LearnPhase,
   LearnModeToggleState,
   LearnRefocusResult,
+  isNewShuffleToken,
   resolveLearnFocusPhase,
   resolveLearnModeToggle,
   resolveLearnRefocus,
@@ -567,6 +568,126 @@ assertRefocus(
   blur();
   sim.reviewMode = false;
   refocus('sim review -> external clear reviewMode', { phase: 'choose', shouldRestart: true }, 3);
+}
+
+// isNewShuffleToken: ignores empty/whitespace tokens and detects new distinct tokens.
+assertEqual(isNewShuffleToken(null, null), false, 'null token is not new');
+assertEqual(isNewShuffleToken(undefined, null), false, 'undefined token is not new');
+assertEqual(isNewShuffleToken('', null), false, 'empty token is not new');
+assertEqual(isNewShuffleToken('   ', null), false, 'whitespace token is not new');
+assertEqual(isNewShuffleToken('100-1', null), true, 'non-empty token vs null is new');
+assertEqual(isNewShuffleToken('100-1', '100-1'), false, 'same token is already consumed');
+assertEqual(isNewShuffleToken('  100-1  ', '100-1'), false, 'whitespace-equal token is already consumed');
+assertEqual(isNewShuffleToken('100-2', '100-1'), true, 'distinct token is new');
+
+// resolveLearnFocusPhase: forceDeck overrides default choose state.
+assertEqual(
+  resolveLearnFocusPhase({ hasStudyDeck: false, reviewMode: false, forceDeck: true }),
+  'deck',
+  'forceDeck true opens deck even with no study deck and reviewMode off'
+);
+assertEqual(
+  resolveLearnFocusPhase({ hasStudyDeck: false, reviewMode: false, forceDeck: false }),
+  'choose',
+  'forceDeck false keeps choose when no study deck and reviewMode off'
+);
+
+// resolveLearnRefocus: forceDeck true always opens/restarts the category deck from all 5 states.
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'choose',
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: false,
+    forceDeck: true,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'shuffle forceDeck from choose opens and restarts deck'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: false,
+    forceDeck: true,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'shuffle forceDeck from normal deck restarts deck'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'daily',
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: false,
+    forceDeck: true,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'shuffle forceDeck from daily opens and restarts deck'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: true,
+    nextReviewMode: false,
+    forceDeck: true,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'shuffle forceDeck from review deck opens and restarts category deck'
+);
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'deck',
+    previousStudyDeck: savedDeck1,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: false,
+    forceDeck: true,
+  }),
+  { phase: 'deck', shouldRestart: true },
+  'shuffle forceDeck from saved studyDeck opens and restarts category deck'
+);
+
+// resolveLearnRefocus: forceDeck false preserves existing phase without restart.
+assertRefocus(
+  resolveLearnRefocus({
+    currentPhase: 'daily',
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: false,
+    forceDeck: false,
+  }),
+  { phase: 'daily', shouldRestart: false },
+  'forceDeck false preserves daily without restart'
+);
+
+// Input immutability check with forceDeck: true
+{
+  const frozenForceInput = Object.freeze({
+    currentPhase: 'choose' as const,
+    previousStudyDeck: null,
+    nextStudyDeck: null,
+    previousReviewMode: false,
+    nextReviewMode: false,
+    forceDeck: true,
+  });
+  const result = resolveLearnRefocus(frozenForceInput);
+  if (
+    result.phase !== 'deck' ||
+    !result.shouldRestart ||
+    frozenForceInput.currentPhase !== 'choose' ||
+    frozenForceInput.forceDeck !== true
+  ) {
+    throw new Error('resolveLearnRefocus forceDeck immutability check failed');
+  }
+  passed += 1;
 }
 
 console.log(`learn-phase: ${passed} checks passed`);
