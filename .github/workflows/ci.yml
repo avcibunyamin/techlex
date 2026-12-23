@@ -43,7 +43,12 @@ jobs:
           node -e '
             const fs = require("fs"), dir = "lib/i18n/locales";
             const flat = (o, p = "") => Object.entries(o).flatMap(([k, v]) => v && typeof v === "object" ? flat(v, p + k + ".") : [p + k]);
-            const keys = (f) => new Set(flat(JSON.parse(fs.readFileSync(dir + "/" + f, "utf8"))));
+            // Plural forms (x_one, x_few) differ by language; each of them needs its plain key x, and those are compared.
+            const plural = /_(zero|one|two|few|many|other)$/;
+            const keys = (f) => {
+              const all = flat(JSON.parse(fs.readFileSync(dir + "/" + f, "utf8"))), set = new Set(all);
+              return new Set(all.filter((x) => !plural.test(x) || !set.has(x.replace(plural, ""))));
+            };
             const en = keys("en.json");
             let bad = 0;
             for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
