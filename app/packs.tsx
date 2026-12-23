@@ -1021,9 +1021,9 @@ export default function PacksScreen() {
                 <Text
                   style={[
                     typography.subhead,
-                    { color: canStudy ? colors.dark.text : t.textMuted, fontWeight: '600' },
+                    { color: canStudy ? colors.dark.text : t.textMuted, fontWeight: '600', flexShrink: 1, textAlign: 'center' },
                   ]}
-                  numberOfLines={1}
+                  numberOfLines={2}
                 >
                   {tr('packs.studyFiltered', { count: filteredWords.length })}
                 </Text>
@@ -1045,9 +1045,9 @@ export default function PacksScreen() {
                 <Text
                   style={[
                     typography.subhead,
-                    { color: canQuiz ? accent : t.textMuted, fontWeight: '600' },
+                    { color: canQuiz ? accent : t.textMuted, fontWeight: '600', flexShrink: 1, textAlign: 'center' },
                   ]}
-                  numberOfLines={1}
+                  numberOfLines={2}
                 >
                   {tr('packs.quizFiltered', { count: filteredQuizReady })}
                 </Text>
