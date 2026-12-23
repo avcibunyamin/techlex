@@ -392,7 +392,7 @@ export default function TermDetail() {
               style={[
                 typography.footnote,
                 {
-                  color: !p ? t.textTertiary : isLearnedBox ? colors.success : accent,
+                  color: !p ? t.textTertiary : isLearnedBox ? t.successText : accent,
                   fontWeight: '600',
                 },
                 textDirStyle,
@@ -403,7 +403,7 @@ export default function TermDetail() {
           </View>
 
           {isMasteredBox && (
-            <Text style={[typography.footnote, { color: colors.success, fontWeight: '600' }, textDirStyle]}>
+            <Text style={[typography.footnote, { color: t.successText, fontWeight: '600' }, textDirStyle]}>
               {tr('term.mastered')}
             </Text>
           )}

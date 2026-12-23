@@ -20,8 +20,9 @@ export default function TabLayout() {
           borderTopColor: t.border,
           borderTopWidth: 0.5,
           height: Platform.OS === 'ios' ? 84 : 60,
-          paddingBottom: Platform.OS === 'ios' ? 28 : 8,
-          paddingTop: 8,
+          // Each tab adds 5 px of its own; with more padding the labels are cut off.
+          paddingBottom: Platform.OS === 'ios' ? 28 : 2,
+          paddingTop: 2,
         },
         tabBarItemStyle: {
           justifyContent: 'center',

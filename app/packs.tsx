@@ -526,7 +526,7 @@ export default function PacksScreen() {
               <Text
                 style={[
                   typography.caption,
-                  { color: !p ? t.textTertiary : isLearnedBox ? colors.success : accent },
+                  { color: !p ? t.textTertiary : isLearnedBox ? t.successText : accent },
                 ]}
               >
                 {p ? tr('packs.boxShort', { box: p.box }) : tr('packs.filterNew')}
@@ -536,7 +536,7 @@ export default function PacksScreen() {
               <Text
                 style={[
                   typography.caption,
-                  { color: isStruggling(p) ? colors.danger : t.textTertiary },
+                  { color: isStruggling(p) ? t.dangerText : t.textTertiary },
                 ]}
               >
                 {tr('packs.missedCount', { count: wrong })}
@@ -722,7 +722,7 @@ export default function PacksScreen() {
             {streak > 0 && (
               <View style={[styles.statChip, rowStyle, { backgroundColor: t.bgElevated, borderColor: t.border }]}>
                 <Flame size={14} color={colors.warning} strokeWidth={1.8} />
-                <Text style={[typography.subhead, { color: colors.warning, fontWeight: '600' }]}>
+                <Text style={[typography.subhead, { color: t.warningText, fontWeight: '600' }]}>
                   {streak}
                 </Text>
               </View>
@@ -743,7 +743,7 @@ export default function PacksScreen() {
                   style={[
                     typography.subhead,
                     {
-                      color: energyLevel > 0 ? t.text : colors.danger,
+                      color: energyLevel > 0 ? t.text : t.dangerText,
                       fontWeight: '600',
                     },
                   ]}
@@ -1152,7 +1152,7 @@ export default function PacksScreen() {
             <Text
               style={[
                 typography.footnote,
-                { color: colors.danger, flex: 1 },
+                { color: t.dangerText, flex: 1 },
                 textDirStyle,
               ]}
             >
@@ -1236,14 +1236,14 @@ export default function PacksScreen() {
                   {isActive && (
                     <View style={[styles.groupBadge, rowStyle, { backgroundColor: colors.successMuted }]}>
                       <CheckCircle size={11} color={colors.success} strokeWidth={2} />
-                      <Text style={[typography.caption, { color: colors.success }]}>
+                      <Text style={[typography.caption, { color: t.successText }]}>
                         {tr('packs.active')}
                       </Text>
                     </View>
                   )}
                 </View>
 
-                <Text style={[typography.mono, { color: prog.learned > 0 ? colors.success : t.textSecondary }]}>
+                <Text style={[typography.mono, { color: prog.learned > 0 ? t.successText : t.textSecondary }]}>
                   {`${prog.learned}/${prog.total}`}
                 </Text>
               </View>
@@ -1344,7 +1344,7 @@ export default function PacksScreen() {
                           style={[
                             typography.caption,
                             {
-                              color: isLearnedBox ? colors.success : t.textTertiary,
+                              color: isLearnedBox ? t.successText : t.textTertiary,
                             },
                           ]}
                         >

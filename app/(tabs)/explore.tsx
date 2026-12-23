@@ -140,7 +140,7 @@ function CategoryCheckbox({
               style={[
                 typography.footnote,
                 {
-                  color: isComplete ? colors.success : hasProgress ? accent : t.textTertiary,
+                  color: isComplete ? t.successText : hasProgress ? accent : t.textTertiary,
                   fontWeight: '600',
                   writingDirection: 'ltr',
                 },
@@ -806,7 +806,7 @@ export default function ExploreScreen() {
                       <Text
                         style={[
                           typography.mono,
-                          { color: featuredProgress.learned > 0 ? colors.success : t.textSecondary },
+                          { color: featuredProgress.learned > 0 ? t.successText : t.textSecondary },
                         ]}
                       >
                         {`${featuredProgress.learned}/${featuredProgress.total}`}
@@ -1060,7 +1060,7 @@ export default function ExploreScreen() {
                     <Text
                       accessibilityRole="alert"
                       accessibilityLiveRegion="polite"
-                      style={[typography.footnote, { color: colors.danger }, textDirStyle]}
+                      style={[typography.footnote, { color: t.dangerText }, textDirStyle]}
                     >
                       {savedStudyError}
                     </Text>

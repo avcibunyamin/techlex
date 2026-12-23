@@ -144,7 +144,7 @@ export function DailyReviewCard({
           </Text>
         </View>
         <View style={[styles.badge, { backgroundColor: colors.warning }]}>
-          <Text style={[typography.subhead, { color: colors.dark.text, fontWeight: '700' }]}>{totalDue}</Text>
+          <Text style={[typography.subhead, { color: colors.light.text, fontWeight: '700' }]}>{totalDue}</Text>
         </View>
         {loading ? (
           <ActivityIndicator size="small" color={colors.warning} />
@@ -217,7 +217,7 @@ export function DailyReviewSession({
           {streak > 0 && (
             <View style={[styles.chip, { flexDirection: rowDir, backgroundColor: t.bgElevated, borderColor: t.border }]}>
               <Flame size={14} color={colors.warning} strokeWidth={1.8} />
-              <Text style={[typography.subhead, { color: colors.warning, fontWeight: '600' }]}>{streak}</Text>
+              <Text style={[typography.subhead, { color: t.warningText, fontWeight: '600' }]}>{streak}</Text>
             </View>
           )}
           <Pressable

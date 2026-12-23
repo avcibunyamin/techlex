@@ -440,7 +440,7 @@ export default function LearnScreen() {
               <View style={[styles.chooseIconWrap, { backgroundColor: colors.warning + '20' }]}>
                 <RotateCcw size={28} color={colors.warning} strokeWidth={2} />
               </View>
-              <Text style={[typography.headline, { color: reviewCount > 0 ? colors.warning : t.textTertiary, marginTop: spacing.lg }]}>
+              <Text style={[typography.headline, { color: reviewCount > 0 ? t.warningText : t.textTertiary, marginTop: spacing.lg, textAlign: 'center' }]}>
                 {tr('learn.reviewMode')}
               </Text>
               <Text style={[typography.footnote, { color: t.textTertiary, marginTop: spacing.xs, textAlign: 'center' }]}>
@@ -466,7 +466,7 @@ export default function LearnScreen() {
               <View style={[styles.chooseIconWrap, { backgroundColor: accent + '20' }]}>
                 <BookOpen size={28} color={accent} strokeWidth={2} />
               </View>
-              <Text style={[typography.headline, { color: accent, marginTop: spacing.lg }]}>
+              <Text style={[typography.headline, { color: accent, marginTop: spacing.lg, textAlign: 'center' }]}>
                 {tr('learn.newTerms')}
               </Text>
               <Text style={[typography.footnote, { color: t.textTertiary, marginTop: spacing.xs, textAlign: 'center' }]}>
@@ -502,7 +502,7 @@ export default function LearnScreen() {
               <Text
                 style={[
                   typography.footnote,
-                  { color: colors.danger, flex: 1 },
+                  { color: t.dangerText, flex: 1 },
                   textDirStyle,
                 ]}
               >
@@ -542,7 +542,7 @@ export default function LearnScreen() {
                 <Text
                   style={[
                     typography.mono,
-                    { color: activePackProgress.learned > 0 ? colors.success : t.textSecondary },
+                    { color: activePackProgress.learned > 0 ? t.successText : t.textSecondary },
                   ]}
                 >
                   {`${activePackProgress.learned}/${activePackProgress.total}`}
@@ -570,7 +570,7 @@ export default function LearnScreen() {
               {isPremium
                 ? <Infinity size={14} color={accent} strokeWidth={1.8} />
                 : <Zap size={14} color={energyLevel > 0 ? colors.warning : colors.danger} strokeWidth={2} />}
-              <Text style={[typography.subhead, { color: energyLevel > 0 || isPremium ? t.text : colors.danger }]}>
+              <Text style={[typography.subhead, { color: energyLevel > 0 || isPremium ? t.text : t.dangerText }]}>
                 {isPremium ? tr('profile.unlimited') : `${energyLevel}/30`}
               </Text>
             </View>
@@ -608,7 +608,7 @@ export default function LearnScreen() {
           {streak > 0 && (
             <View style={[styles.energyChip, { backgroundColor: t.bgElevated, borderColor: t.border }]}>
               <Flame size={14} color={colors.warning} strokeWidth={1.8} />
-              <Text style={[typography.subhead, { color: colors.warning, fontWeight: '600' }]}>
+              <Text style={[typography.subhead, { color: t.warningText, fontWeight: '600' }]}>
                 {streak}
               </Text>
             </View>
@@ -619,7 +619,7 @@ export default function LearnScreen() {
               ? <Infinity size={14} color={accent} strokeWidth={1.8} />
               : <Zap size={14} color={energyLevel > 0 ? colors.warning : colors.danger} strokeWidth={1.8} />}
             <Text style={[typography.subhead, {
-              color: energyLevel > 0 || isPremium ? t.text : colors.danger,
+              color: energyLevel > 0 || isPremium ? t.text : t.dangerText,
               fontWeight: '600',
             }]}>
               {isPremium ? '' : `${energyLevel}/30`}

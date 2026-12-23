@@ -20,8 +20,11 @@ export const colors = {
     borderSubtle: 'rgba(255, 255, 255, 0.04)',
     text: '#FAFAFA',
     textSecondary: '#A1A1AA',
-    textTertiary: '#71717A',
+    textTertiary: '#8E8E98',
     textMuted: '#52525B',
+    warningText: '#EAB308',
+    successText: '#22C55E',
+    dangerText: '#EF4444',
   },
   light: {
     bg: '#FAFAFA',
@@ -33,6 +36,10 @@ export const colors = {
     textSecondary: '#52525B',
     textTertiary: '#71717A',
     textMuted: '#A1A1AA',
+    // The status colors above are for fills and icons; as text on a light page they are too pale to read.
+    warningText: '#854D0E',
+    successText: '#15803D',
+    dangerText: '#DC2626',
   },
 } as const;
 

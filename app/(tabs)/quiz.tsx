@@ -906,7 +906,7 @@ export default function QuizScreen() {
             style={[
               typography.footnote,
               styles.startErrorText,
-              { color: colors.danger },
+              { color: t.dangerText },
               isArabic && { writingDirection: 'rtl' },
             ]}
             accessibilityRole="alert"
@@ -1237,7 +1237,7 @@ export default function QuizScreen() {
                   style={[
                     typography.footnote,
                     styles.startErrorText,
-                    { color: colors.danger },
+                    { color: t.dangerText },
                     isArabic && { writingDirection: 'rtl' },
                   ]}
                   accessibilityRole="alert"
@@ -1272,7 +1272,7 @@ export default function QuizScreen() {
                   style={[
                     typography.footnote,
                     styles.startErrorText,
-                    { color: colors.danger },
+                    { color: t.dangerText },
                     isArabic && { writingDirection: 'rtl' },
                   ]}
                   accessibilityRole="alert"
@@ -1318,8 +1318,8 @@ export default function QuizScreen() {
   const skipHeaderColor = q.listen || q.cloze
     ? accent
     : q.isCorrect
-      ? colors.success
-      : colors.warning;
+      ? t.successText
+      : t.warningText;
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: t.bg }]} edges={['top']}>
@@ -1479,7 +1479,7 @@ export default function QuizScreen() {
               accessibilityRole="button"
             >
               <HelpCircle size={18} color={colors.warning} strokeWidth={2} />
-              <Text style={[typography.subhead, { color: colors.warning, fontWeight: '600' }]}>{tr('quiz.skip')}</Text>
+              <Text style={[typography.subhead, { color: t.warningText, fontWeight: '600' }]}>{tr('quiz.skip')}</Text>
             </Pressable>
           </View>
         )}
@@ -1490,7 +1490,7 @@ export default function QuizScreen() {
             style={[styles.correctionBox, { borderColor: colors.danger, backgroundColor: colors.dangerMuted }]}
           >
             <View style={[styles.correctionHeader, { flexDirection: rowDir }]}>
-              <Text style={[typography.subhead, styles.correctionHeaderLabel, { color: colors.danger }, textDirStyle]}>
+              <Text style={[typography.subhead, styles.correctionHeaderLabel, { color: t.dangerText }, textDirStyle]}>
                 {q.listen || q.cloze ? tr('quiz.correctAnswerLabel') : tr('quiz.correctDefinitionLabel')}
               </Text>
               {renderBookmarkButton(q.term.id)}
@@ -1635,7 +1635,7 @@ export default function QuizScreen() {
       {/* Answer feedback */}
       {answered && lastCorrect !== null && !showCorrection && (
         <Animated.View entering={FadeIn.duration(150)} style={[styles.feedbackRow, { flexDirection: rowDir }]}>
-          <Text style={[typography.subhead, { color: lastCorrect ? colors.success : colors.danger }, textDirStyle]}>
+          <Text style={[typography.subhead, { color: lastCorrect ? t.successText : t.dangerText }, textDirStyle]}>
             {lastCorrect ? tr('quiz.correct') : tr('quiz.wrong')}
           </Text>
           {renderBookmarkButton(q.term.id)}
@@ -1655,7 +1655,7 @@ export default function QuizScreen() {
               disabled={answered}
             >
               <X size={24} color={colors.danger} strokeWidth={2} />
-              <Text style={[styles.answerLabel, { color: colors.danger }]}>{tr('quiz.false')}</Text>
+              <Text style={[styles.answerLabel, { color: t.dangerText }]}>{tr('quiz.false')}</Text>
             </Pressable>
           </Animated.View>
 
@@ -1669,7 +1669,7 @@ export default function QuizScreen() {
               disabled={answered}
             >
               <HelpCircle size={24} color={colors.warning} strokeWidth={2} />
-              <Text style={[styles.answerLabel, { color: colors.warning }]}>{tr('quiz.skip')}</Text>
+              <Text style={[styles.answerLabel, { color: t.warningText }]}>{tr('quiz.skip')}</Text>
             </Pressable>
           </Animated.View>
 
@@ -1683,14 +1683,14 @@ export default function QuizScreen() {
               disabled={answered}
             >
               <Check size={24} color={colors.success} strokeWidth={2} />
-              <Text style={[styles.answerLabel, { color: colors.success }]}>{tr('quiz.true')}</Text>
+              <Text style={[styles.answerLabel, { color: t.successText }]}>{tr('quiz.true')}</Text>
             </Pressable>
           </Animated.View>
         </View>
       )}
 
       {Platform.OS === 'web' && (
-        <Text style={[styles.shortcutHint, { color: t.textMuted }]}>
+        <Text style={[styles.shortcutHint, { color: t.textTertiary }]}>
           {choice
             ? tr('shortcuts.quizChoiceHint', { max: choice.options.length })
             : tr('shortcuts.quizTrueFalseHint', { no: tr('quiz.false'), skip: tr('quiz.skip'), yes: tr('quiz.true') })}

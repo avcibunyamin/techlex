@@ -139,7 +139,7 @@ export default function HomeScreen() {
             {isPremium
               ? <Infinity size={14} color={accent} strokeWidth={1.8} />
               : <Zap size={14} color={energyLevel > 0 ? colors.warning : colors.danger} strokeWidth={2} />}
-            <Text style={[typography.subhead, { color: energyLevel > 0 || isPremium ? t.text : colors.danger }, shortcutText]}>
+            <Text style={[typography.subhead, { color: energyLevel > 0 || isPremium ? t.text : t.dangerText }, shortcutText]}>
               {isPremium ? tr('profile.unlimited') : `${energyLevel}/30`}
             </Text>
           </View>
@@ -156,7 +156,7 @@ export default function HomeScreen() {
             {goalComplete && (
               <View style={[styles.goalCompleteBadge, shortcutRow]}>
                 <CheckCircle size={12} color={colors.success} strokeWidth={2} />
-                <Text style={[typography.footnote, { color: colors.success }, shortcutText]}>
+                <Text style={[typography.footnote, { color: t.successText }, shortcutText]}>
                   {tr('home.dailyGoalComplete')}
                 </Text>
               </View>
@@ -182,7 +182,7 @@ export default function HomeScreen() {
                 ]}
               />
             </View>
-            <Text style={[typography.subhead, { color: goalComplete ? colors.success : t.text, fontWeight: '600' }, shortcutText]}>
+            <Text style={[typography.subhead, { color: goalComplete ? t.successText : t.text, fontWeight: '600' }, shortcutText]}>
               {displayTodayCount}/{dailyGoal}
             </Text>
           </View>
@@ -236,7 +236,7 @@ export default function HomeScreen() {
             >
               <RotateCcw size={16} color={colors.warning} strokeWidth={2} />
               <View style={{ flex: 1 }}>
-                <Text style={[typography.headline, { color: colors.warning }, shortcutText]}>
+                <Text style={[typography.headline, { color: t.warningText }, shortcutText]}>
                   {tr('home.reviewCta')}
                 </Text>
                 <Text style={[typography.footnote, { color: t.textTertiary, marginTop: 2 }, shortcutText]}>
@@ -318,11 +318,11 @@ export default function HomeScreen() {
               <Text style={[typography.footnote, { color: t.textTertiary }]}>{tr('home.seen')}</Text>
             </View>
             <View style={[styles.statItem, { backgroundColor: t.bgElevated, borderColor: t.border }]}>
-              <Text style={[typography.title, { color: colors.success }]}>{stats.mastered}</Text>
+              <Text style={[typography.title, { color: t.successText }]}>{stats.mastered}</Text>
               <Text style={[typography.footnote, { color: t.textTertiary }]}>{tr('home.mastered')}</Text>
             </View>
             <View style={[styles.statItem, { backgroundColor: t.bgElevated, borderColor: t.border }]}>
-              <Text style={[typography.title, { color: colors.warning }]}>{stats.learning}</Text>
+              <Text style={[typography.title, { color: t.warningText }]}>{stats.learning}</Text>
               <Text style={[typography.footnote, { color: t.textTertiary }]}>{tr('home.learning')}</Text>
             </View>
           </View>

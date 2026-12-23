@@ -603,7 +603,7 @@ export default function OnboardingScreen() {
           <Text
             style={[
               typography.footnote,
-              { color: colors.warning, textAlign: 'center', marginBottom: spacing.sm },
+              { color: t.warningText, textAlign: 'center', marginBottom: spacing.sm },
               isArabic && { writingDirection: 'rtl' },
             ]}
           >

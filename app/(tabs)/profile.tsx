@@ -440,7 +440,7 @@ export default function ProfileScreen() {
           <View style={[styles.levelBar, { backgroundColor: t.bgSubtle }]}>
             <View style={[styles.levelBarFill, { backgroundColor: league.color, width: `${levelProgress * 100}%` }]} />
           </View>
-          <Text style={[typography.footnote, { color: t.textMuted, marginTop: spacing.sm, textAlign: 'right' }]}>
+          <Text style={[typography.footnote, { color: t.textTertiary, marginTop: spacing.sm, textAlign: 'right' }]}>
             {levelInfo.currentXp} / {levelInfo.nextLevelXp} XP
           </Text>
         </View>
@@ -591,7 +591,7 @@ export default function ProfileScreen() {
               style={[styles.boxDeckErrorRow, { flexDirection: rowDir }]}
             >
               <AlertCircle size={14} color={colors.danger} strokeWidth={2} />
-              <Text style={[typography.footnote, { color: colors.danger, flex: 1 }, textDirStyle]}>
+              <Text style={[typography.footnote, { color: t.dangerText, flex: 1 }, textDirStyle]}>
                 {tr('packs.loadError')}
               </Text>
             </View>

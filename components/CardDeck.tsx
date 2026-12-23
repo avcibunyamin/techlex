@@ -427,7 +427,7 @@ export default function CardDeck({
               style={[styles.reviewTransition, { backgroundColor: t.bgElevated, borderColor: colors.warning + '30' }]}
             >
               <RefreshCw size={24} color={colors.warning} strokeWidth={1.5} />
-              <Text style={[typography.largeTitle, { color: colors.warning, marginTop: spacing.md }]}>
+              <Text style={[typography.largeTitle, { color: t.warningText, marginTop: spacing.md }]}>
                 {reviewQueue.length}
               </Text>
               <Text style={[typography.callout, { color: t.textTertiary, marginTop: spacing.xs }]}>
@@ -442,8 +442,8 @@ export default function CardDeck({
     const summary = summarizeSession(sessionLog, isPracticeMode ? 0 : XP_PER_SWIPE);
     const summaryItems = [
       { key: 'seen', value: summary.seenIds.length, label: tr('learn.sessionSeen'), color: t.text },
-      { key: 'known', value: summary.knownCount, label: tr('learn.swipeRight'), color: colors.success },
-      { key: 'review', value: summary.reviewCount, label: tr('learn.sessionReview'), color: colors.warning },
+      { key: 'known', value: summary.knownCount, label: tr('learn.swipeRight'), color: t.successText },
+      { key: 'review', value: summary.reviewCount, label: tr('learn.sessionReview'), color: t.warningText },
       { key: 'xp', value: summary.xpEarned, label: tr('learn.sessionXp'), color: accent },
     ];
 
@@ -576,10 +576,10 @@ export default function CardDeck({
           <>
             <Animated.View style={[styles.hintLeft, leftHintStyle]} pointerEvents="none">
               <ArrowLeft size={14} color={colors.warning} strokeWidth={1.5} />
-              <Text style={[styles.hintText, { color: colors.warning }]}>{tr('learn.swipeLeft')}</Text>
+              <Text style={[styles.hintText, { color: t.warningText }]}>{tr('learn.swipeLeft')}</Text>
             </Animated.View>
             <Animated.View style={[styles.hintRight, rightHintStyle]} pointerEvents="none">
-              <Text style={[styles.hintText, { color: colors.success }]}>{tr('learn.swipeRight')}</Text>
+              <Text style={[styles.hintText, { color: t.successText }]}>{tr('learn.swipeRight')}</Text>
               <ArrowRight size={14} color={colors.success} strokeWidth={1.5} />
             </Animated.View>
           </>
@@ -614,7 +614,7 @@ export default function CardDeck({
           style={[styles.reviewStack, { backgroundColor: t.bgElevated, borderColor: colors.warning + '30' }]}
         >
           <RefreshCw size={14} color={colors.warning} strokeWidth={1.5} />
-          <Text style={[styles.reviewStackText, { color: colors.warning }]}>
+          <Text style={[styles.reviewStackText, { color: t.warningText }]}>
             {reviewQueue.length}
           </Text>
         </Animated.View>
@@ -649,7 +649,7 @@ export default function CardDeck({
             accessibilityRole="button"
           >
             <RefreshCw size={20} color={colors.warning} strokeWidth={2} />
-            <Text style={[styles.actionLabel, { color: colors.warning }]}>{tr('learn.swipeLeft')}</Text>
+            <Text style={[styles.actionLabel, { color: t.warningText }]}>{tr('learn.swipeLeft')}</Text>
           </Pressable>
         </Animated.View>
 
@@ -662,13 +662,13 @@ export default function CardDeck({
             accessibilityRole="button"
           >
             <Check size={20} color={colors.success} strokeWidth={2} />
-            <Text style={[styles.actionLabel, { color: colors.success }]}>{tr('learn.swipeRight')}</Text>
+            <Text style={[styles.actionLabel, { color: t.successText }]}>{tr('learn.swipeRight')}</Text>
           </Pressable>
         </Animated.View>
       </View>
 
       {!isMobile && (
-        <Text style={[styles.shortcutHint, { color: t.textMuted }]}>
+        <Text style={[styles.shortcutHint, { color: t.textTertiary }]}>
           {tr('shortcuts.deckHint', { known: tr('learn.swipeRight'), unknown: tr('learn.swipeLeft') })}
         </Text>
       )}
