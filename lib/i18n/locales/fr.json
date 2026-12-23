@@ -18,9 +18,11 @@
     "mastered": "Maîtrisés",
     "learning": "En cours",
     "streak": "{{count}} jours consécutifs",
+    "streak_one": "{{count}} jour consécutif",
     "today": "{{done}}/{{goal}} aujourd'hui",
     "continueLearning": "CONTINUER À APPRENDRE",
     "conceptsToReview": "{{count}} concepts à réviser",
+    "conceptsToReview_one": "{{count}} concept à réviser",
     "conceptsMastered": "{{count}} concepts maîtrisés",
     "noResults": "Aucun concept trouvé pour \"{{query}}\"",
     "greeting_name": "{{greeting}}, {{name}}",
@@ -37,8 +39,11 @@
     "reviewCta": "Réviser les concepts à revoir",
     "longestStreak": "Record : {{count}}",
     "todaySwipes": "{{count}} balayages",
+    "todaySwipes_one": "{{count}} balayage",
     "todayNewTerms": "{{count}} nouveaux mots",
-    "todayQuizCorrect": "{{count}} réponses justes"
+    "todayNewTerms_one": "{{count}} nouveau mot",
+    "todayQuizCorrect": "{{count}} réponses justes",
+    "todayQuizCorrect_one": "{{count}} réponse juste"
   },
   "learn": {
     "title": "Apprendre",
@@ -60,6 +65,7 @@
     "reviewMode": "Réviser",
     "newTerms": "Apprendre de nouveaux termes",
     "newTermsSub": "{{count}} termes prêts",
+    "newTermsSub_one": "{{count}} terme prêt",
     "noReview": "Aucun terme à réviser",
     "categoryFilter": "Catégorie : {{category}}",
     "clearCategoryFilter": "Effacer le filtre de catégorie"
@@ -171,6 +177,7 @@
     "boxDistributionEmpty": "Aucun mot vu pour l'instant. Commence à étudier des cartes dans l'onglet Apprendre.",
     "boxLabel": "Boîte {{box}}",
     "boxRowA11y": "Boîte {{box}} : {{count}} mots",
+    "boxRowA11y_one": "Boîte {{box}} : {{count}} mot",
     "reviewBox1": "Réviser la boîte 1 ({{count}})",
     "boxDeckTitle": "Paquet boîte {{box}}",
     "boxDeckHint": "Étudier les mots de cette boîte avec des cartes"
@@ -455,7 +462,9 @@
     "device": "Appareil",
     "cloud": "Cloud",
     "terms": "{{count}} termes",
+    "terms_one": "{{count}} terme",
     "swipes": "{{count}} études",
+    "swipes_one": "{{count}} étude",
     "warning": "Choisir le cloud remplacera ta progression locale.",
     "useCloud": "Utiliser le cloud",
     "cancel": "Annuler"
@@ -491,6 +500,7 @@
     "searchPlaceholder": "Chercher un mot ou son sens",
     "clearSearch": "Effacer la recherche",
     "resultCount": "{{count}} mots",
+    "resultCount_one": "{{count}} mot",
     "filterNew": "Nouveaux",
     "filterBox": "Boîte {{box}}",
     "filterStruggling": "Mots difficiles",
@@ -506,6 +516,7 @@
     "title": "Révision du jour",
     "subtitle": "Cartes à réviser aujourd'hui : {{count}} (tous les packs + termes IT)",
     "sessionInfo": "{{count}} cartes dans cette session · {{total}} à réviser",
+    "sessionInfo_one": "{{count}} carte dans cette session · {{total}} à réviser",
     "allDoneTitle": "Tout est à jour !",
     "allDoneSub": "Aucune carte à réviser aujourd'hui. Continue avec de nouveaux mots.",
     "emptyTitle": "Aucune carte à réviser pour l'instant",

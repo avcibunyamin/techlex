@@ -25,6 +25,7 @@
     "energyLabel": "Energy",
     "continueLearning": "CONTINUE LEARNING",
     "conceptsToReview": "{{count}} concepts to review",
+    "conceptsToReview_one": "{{count}} concept to review",
     "conceptsMastered": "{{count}} concepts mastered",
     "noResults": "No concepts found for \"{{query}}\"",
     "continueStudying": "Continue Studying",
@@ -37,7 +38,9 @@
     "reviewCta": "Study Review-Needed Concepts",
     "longestStreak": "Best: {{count}}",
     "todaySwipes": "{{count}} swipes",
+    "todaySwipes_one": "{{count}} swipe",
     "todayNewTerms": "{{count}} new words",
+    "todayNewTerms_one": "{{count}} new word",
     "todayQuizCorrect": "{{count}} quiz correct"
   },
   "learn": {
@@ -60,6 +63,7 @@
     "reviewMode": "Review",
     "newTerms": "Learn New Terms",
     "newTermsSub": "{{count}} terms ready",
+    "newTermsSub_one": "{{count}} term ready",
     "noReview": "No terms to review",
     "categoryFilter": "Category: {{category}}",
     "clearCategoryFilter": "Clear category filter"
@@ -171,6 +175,7 @@
     "boxDistributionEmpty": "No seen words yet. Start studying cards in the Learn tab.",
     "boxLabel": "Box {{box}}",
     "boxRowA11y": "Box {{box}}: {{count}} words",
+    "boxRowA11y_one": "Box {{box}}: {{count}} word",
     "reviewBox1": "Review Box 1 ({{count}})",
     "boxDeckTitle": "Box {{box}} deck",
     "boxDeckHint": "Study words in this box as flashcards"
@@ -455,7 +460,9 @@
     "device": "Device",
     "cloud": "Cloud",
     "terms": "{{count}} terms",
+    "terms_one": "{{count}} term",
     "swipes": "{{count}} studies",
+    "swipes_one": "{{count}} study",
     "warning": "Choosing cloud will replace your local progress.",
     "useCloud": "Use Cloud",
     "cancel": "Cancel"
@@ -491,6 +498,7 @@
     "searchPlaceholder": "Search a word or its meaning",
     "clearSearch": "Clear search",
     "resultCount": "{{count}} words",
+    "resultCount_one": "{{count}} word",
     "filterNew": "New",
     "filterBox": "Box {{box}}",
     "filterStruggling": "Struggling",
@@ -506,6 +514,7 @@
     "title": "Daily review",
     "subtitle": "Cards due today: {{count}} (all packs + IT terms)",
     "sessionInfo": "{{count}} cards in this session · {{total}} due",
+    "sessionInfo_one": "{{count}} card in this session · {{total}} due",
     "allDoneTitle": "All caught up!",
     "allDoneSub": "No cards are due for review today. Keep going with new words.",
     "emptyTitle": "No cards to review yet",

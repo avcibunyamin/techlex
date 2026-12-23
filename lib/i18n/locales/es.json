@@ -18,9 +18,11 @@
     "mastered": "Dominados",
     "learning": "Aprendiendo",
     "streak": "{{count}} días seguidos",
+    "streak_one": "{{count}} día seguido",
     "today": "{{done}}/{{goal}} hoy",
     "continueLearning": "SEGUIR APRENDIENDO",
     "conceptsToReview": "{{count}} conceptos por repasar",
+    "conceptsToReview_one": "{{count}} concepto por repasar",
     "conceptsMastered": "{{count}} conceptos dominados",
     "noResults": "No se encontraron conceptos para \"{{query}}\"",
     "greeting_name": "{{greeting}}, {{name}}",
@@ -37,8 +39,11 @@
     "reviewCta": "Estudiar conceptos a repasar",
     "longestStreak": "Récord: {{count}}",
     "todaySwipes": "{{count}} deslizamientos",
+    "todaySwipes_one": "{{count}} deslizamiento",
     "todayNewTerms": "{{count}} palabras nuevas",
-    "todayQuizCorrect": "{{count}} aciertos en test"
+    "todayNewTerms_one": "{{count}} palabra nueva",
+    "todayQuizCorrect": "{{count}} aciertos en test",
+    "todayQuizCorrect_one": "{{count}} acierto en test"
   },
   "learn": {
     "title": "Aprender",
@@ -60,6 +65,7 @@
     "reviewMode": "Repasar",
     "newTerms": "Aprender nuevos términos",
     "newTermsSub": "{{count}} términos listos",
+    "newTermsSub_one": "{{count}} término listo",
     "noReview": "No hay términos para repasar",
     "categoryFilter": "Categoría: {{category}}",
     "clearCategoryFilter": "Quitar filtro de categoría"
@@ -171,6 +177,7 @@
     "boxDistributionEmpty": "Aún no hay palabras vistas. Empieza a estudiar tarjetas en la pestaña Aprender.",
     "boxLabel": "Caja {{box}}",
     "boxRowA11y": "Caja {{box}}: {{count}} palabras",
+    "boxRowA11y_one": "Caja {{box}}: {{count}} palabra",
     "reviewBox1": "Repasar caja 1 ({{count}})",
     "boxDeckTitle": "Mazo de caja {{box}}",
     "boxDeckHint": "Estudiar las palabras de esta caja con tarjetas"
@@ -455,7 +462,9 @@
     "device": "Dispositivo",
     "cloud": "Nube",
     "terms": "{{count}} términos",
+    "terms_one": "{{count}} término",
     "swipes": "{{count}} estudios",
+    "swipes_one": "{{count}} estudio",
     "warning": "Elegir la nube reemplazará tu progreso local.",
     "useCloud": "Usar la nube",
     "cancel": "Cancelar"
@@ -491,6 +500,7 @@
     "searchPlaceholder": "Busca una palabra o su significado",
     "clearSearch": "Borrar búsqueda",
     "resultCount": "{{count}} palabras",
+    "resultCount_one": "{{count}} palabra",
     "filterNew": "Nuevas",
     "filterBox": "Caja {{box}}",
     "filterStruggling": "Difíciles",
@@ -506,6 +516,7 @@
     "title": "Repaso diario",
     "subtitle": "Tarjetas pendientes hoy: {{count}} (todos los paquetes + términos de TI)",
     "sessionInfo": "{{count}} tarjetas en esta sesión · {{total}} pendientes",
+    "sessionInfo_one": "{{count}} tarjeta en esta sesión · {{total}} pendientes",
     "allDoneTitle": "¡Todo al día!",
     "allDoneSub": "Hoy no hay tarjetas pendientes de repaso. Sigue con palabras nuevas.",
     "emptyTitle": "Aún no hay tarjetas para repasar",

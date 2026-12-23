@@ -18,9 +18,11 @@
     "mastered": "Dominados",
     "learning": "Aprendendo",
     "streak": "{{count}} dias seguidos",
+    "streak_one": "{{count}} dia seguido",
     "today": "{{done}}/{{goal}} hoje",
     "continueLearning": "CONTINUAR APRENDENDO",
     "conceptsToReview": "{{count}} conceitos para revisar",
+    "conceptsToReview_one": "{{count}} conceito para revisar",
     "conceptsMastered": "{{count}} conceitos dominados",
     "noResults": "Nenhum conceito encontrado para \"{{query}}\"",
     "greeting_name": "{{greeting}}, {{name}}",
@@ -37,8 +39,11 @@
     "reviewCta": "Estudar conceitos para revisão",
     "longestStreak": "Recorde: {{count}}",
     "todaySwipes": "{{count}} deslizamentos",
+    "todaySwipes_one": "{{count}} deslizamento",
     "todayNewTerms": "{{count}} palavras novas",
-    "todayQuizCorrect": "{{count}} acertos no quiz"
+    "todayNewTerms_one": "{{count}} palavra nova",
+    "todayQuizCorrect": "{{count}} acertos no quiz",
+    "todayQuizCorrect_one": "{{count}} acerto no quiz"
   },
   "learn": {
     "title": "Aprender",
@@ -60,6 +65,7 @@
     "reviewMode": "Revisar",
     "newTerms": "Aprender novos termos",
     "newTermsSub": "{{count}} termos prontos",
+    "newTermsSub_one": "{{count}} termo pronto",
     "noReview": "Nenhum termo para revisar",
     "categoryFilter": "Categoria: {{category}}",
     "clearCategoryFilter": "Limpar filtro de categoria"
@@ -171,6 +177,7 @@
     "boxDistributionEmpty": "Nenhuma palavra vista ainda. Comece a estudar cartões na aba Aprender.",
     "boxLabel": "Caixa {{box}}",
     "boxRowA11y": "Caixa {{box}}: {{count}} palavras",
+    "boxRowA11y_one": "Caixa {{box}}: {{count}} palavra",
     "reviewBox1": "Revisar caixa 1 ({{count}})",
     "boxDeckTitle": "Baralho da caixa {{box}}",
     "boxDeckHint": "Estudar as palavras desta caixa com cartões"
@@ -455,7 +462,9 @@
     "device": "Dispositivo",
     "cloud": "Nuvem",
     "terms": "{{count}} termos",
+    "terms_one": "{{count}} termo",
     "swipes": "{{count}} estudos",
+    "swipes_one": "{{count}} estudo",
     "warning": "Escolher a nuvem substituirá seu progresso local.",
     "useCloud": "Usar a nuvem",
     "cancel": "Cancelar"
@@ -491,6 +500,7 @@
     "searchPlaceholder": "Busque uma palavra ou o significado",
     "clearSearch": "Limpar busca",
     "resultCount": "{{count}} palavras",
+    "resultCount_one": "{{count}} palavra",
     "filterNew": "Novas",
     "filterBox": "Caixa {{box}}",
     "filterStruggling": "Difíceis",
@@ -506,6 +516,7 @@
     "title": "Revisão diária",
     "subtitle": "Cartões para revisar hoje: {{count}} (todos os pacotes + termos de TI)",
     "sessionInfo": "{{count}} cartões nesta sessão · {{total}} pendentes",
+    "sessionInfo_one": "{{count}} cartão nesta sessão · {{total}} pendentes",
     "allDoneTitle": "Tudo em dia!",
     "allDoneSub": "Nenhum cartão para revisar hoje. Continue com palavras novas.",
     "emptyTitle": "Ainda não há cartões para revisar",

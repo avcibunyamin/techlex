@@ -18,9 +18,11 @@
     "mastered": "Gemeistert",
     "learning": "Am Lernen",
     "streak": "{{count}} Tage in Folge",
+    "streak_one": "{{count}} Tag in Folge",
     "today": "{{done}}/{{goal}} heute",
     "continueLearning": "WEITERLERNEN",
     "conceptsToReview": "{{count}} Begriffe zur Wiederholung",
+    "conceptsToReview_one": "{{count}} Begriff zur Wiederholung",
     "conceptsMastered": "{{count}} Begriffe gemeistert",
     "noResults": "Keine Begriffe gefunden für \"{{query}}\"",
     "greeting_name": "{{greeting}}, {{name}}",
@@ -38,6 +40,7 @@
     "longestStreak": "Rekord: {{count}}",
     "todaySwipes": "{{count}} Wischer",
     "todayNewTerms": "{{count}} neue Wörter",
+    "todayNewTerms_one": "{{count}} neues Wort",
     "todayQuizCorrect": "{{count}} Quiz richtig"
   },
   "learn": {
@@ -60,6 +63,7 @@
     "reviewMode": "Wiederholen",
     "newTerms": "Neue Begriffe lernen",
     "newTermsSub": "{{count}} Begriffe bereit",
+    "newTermsSub_one": "{{count}} Begriff bereit",
     "noReview": "Keine Begriffe zum Wiederholen",
     "categoryFilter": "Kategorie: {{category}}",
     "clearCategoryFilter": "Kategoriefilter zurücksetzen"
@@ -171,6 +175,7 @@
     "boxDistributionEmpty": "Noch keine gesehenen Wörter. Beginne im Lernen-Tab mit den Karten.",
     "boxLabel": "Box {{box}}",
     "boxRowA11y": "Box {{box}}: {{count}} Wörter",
+    "boxRowA11y_one": "Box {{box}}: {{count}} Wort",
     "reviewBox1": "Box 1 wiederholen ({{count}})",
     "boxDeckTitle": "Box-{{box}}-Stapel",
     "boxDeckHint": "Wörter in dieser Box mit Karten lernen"
@@ -455,7 +460,9 @@
     "device": "Gerät",
     "cloud": "Cloud",
     "terms": "{{count}} Begriffe",
+    "terms_one": "{{count}} Begriff",
     "swipes": "{{count}} Übungen",
+    "swipes_one": "{{count}} Übung",
     "warning": "Wenn du die Cloud wählst, wird dein lokaler Fortschritt ersetzt.",
     "useCloud": "Cloud verwenden",
     "cancel": "Abbrechen"
@@ -491,6 +498,7 @@
     "searchPlaceholder": "Wort oder Bedeutung suchen",
     "clearSearch": "Suche löschen",
     "resultCount": "{{count}} Wörter",
+    "resultCount_one": "{{count}} Wort",
     "filterNew": "Neu",
     "filterBox": "Box {{box}}",
     "filterStruggling": "Schwierige Wörter",
@@ -506,6 +514,7 @@
     "title": "Tägliche Wiederholung",
     "subtitle": "Heute fällige Karten: {{count}} (alle Pakete + IT-Begriffe)",
     "sessionInfo": "{{count}} Karten in dieser Runde · {{total}} fällig",
+    "sessionInfo_one": "{{count}} Karte in dieser Runde · {{total}} fällig",
     "allDoneTitle": "Alles erledigt!",
     "allDoneSub": "Heute sind keine Karten zur Wiederholung fällig. Mach mit neuen Wörtern weiter.",
     "emptyTitle": "Noch keine Karten zur Wiederholung",
