@@ -473,7 +473,7 @@
     "seenCount": "확인함: {{count}}",
     "dueCount": "복습 예정: {{count}}",
     "sampleNote": "처음 {{loaded}}개 단어 준비 완료, 새 단어 곧 추가 예정",
-    "boxesLabel": "박스 분포 (박스 3+ = 학습 완료)",
+    "boxesLabel": "상자 분포 (상자 3+ = 학습 완료)",
     "boxShort": "B{{box}}",
     "continue": "이어하기",
     "start": "시작",

@@ -51,4 +51,12 @@ for (const [lang, key, count, expected] of counted) {
   assert.strictEqual(i18n.t(key, { lng: lang, count }), expected);
 }
 
+// The Leitner box keeps one name inside a language.
+for (const [lang, locale, name, other] of [['de', de, /box/i, /fach|^F\{/i], ['ko', ko, /상자/, /박스/]] as const) {
+  const { boxLabel } = locale.profile;
+  const { boxesLabel, boxShort, filterBox } = locale.packs;
+  assert.match(boxLabel, name, lang);
+  for (const value of [boxLabel, boxesLabel, boxShort, filterBox]) assert.doesNotMatch(value, other, lang);
+}
+
 console.log('locale ok');
