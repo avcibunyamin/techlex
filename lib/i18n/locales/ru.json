@@ -258,7 +258,7 @@
       "unlimitedEnergy": "Безлимитная энергия",
       "basicCategories": "2 категории",
       "allCategories": "Все категории",
-      "cloudSync": "Cloud sync",
+      "cloudSync": "Облачная синхронизация",
       "prioritySupport": "Приоритетная поддержка",
       "shareWith": "Делитесь с {{count}} людьми",
       "familySharing": "Семейный доступ (до 6 чел.)",
@@ -284,7 +284,7 @@
     "familyPrice": "₺99.90/мес",
     "unlimitedEnergy": "Безлимитная энергия",
     "allCategories": "Все категории",
-    "cloudSync": "Cloud sync",
+    "cloudSync": "Облачная синхронизация",
     "maybeLater": "Может, позже",
     "connectionError": "Ошибка подключения. Попробуйте ещё раз."
   },

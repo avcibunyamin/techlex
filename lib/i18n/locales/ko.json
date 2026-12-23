@@ -258,7 +258,7 @@
       "unlimitedEnergy": "무제한 에너지",
       "basicCategories": "2개 카테고리",
       "allCategories": "모든 카테고리",
-      "cloudSync": "Cloud sync",
+      "cloudSync": "클라우드 동기화",
       "prioritySupport": "우선 지원",
       "shareWith": "{{count}}명과 공유",
       "familySharing": "가족 공유 (최대 6명)",
@@ -284,7 +284,7 @@
     "familyPrice": "₺99.90/월",
     "unlimitedEnergy": "무제한 에너지",
     "allCategories": "모든 카테고리",
-    "cloudSync": "Cloud sync",
+    "cloudSync": "클라우드 동기화",
     "maybeLater": "나중에 할게요",
     "connectionError": "연결 오류입니다. 다시 시도해 주세요."
   },

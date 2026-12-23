@@ -258,7 +258,7 @@
       "unlimitedEnergy": "طاقة غير محدودة",
       "basicCategories": "فئتان",
       "allCategories": "جميع الفئات",
-      "cloudSync": "Cloud sync",
+      "cloudSync": "المزامنة السحابية",
       "prioritySupport": "دعم ذو أولوية",
       "shareWith": "شارك مع {{count}} أشخاص",
       "familySharing": "مشاركة عائلية (حتى 6)",
@@ -284,7 +284,7 @@
     "familyPrice": "₺99.90/شهر",
     "unlimitedEnergy": "طاقة غير محدودة",
     "allCategories": "جميع الفئات",
-    "cloudSync": "Cloud sync",
+    "cloudSync": "المزامنة السحابية",
     "maybeLater": "ربما لاحقاً",
     "connectionError": "خطأ في الاتصال. يرجى المحاولة مرة أخرى."
   },

@@ -258,7 +258,7 @@
       "unlimitedEnergy": "Energía ilimitada",
       "basicCategories": "2 categorías",
       "allCategories": "Todas las categorías",
-      "cloudSync": "Cloud Sync",
+      "cloudSync": "Sincronización en la nube",
       "prioritySupport": "Soporte prioritario",
       "shareWith": "Compartir con {{count}} personas",
       "familySharing": "Compartir en familia (hasta 6)",
@@ -284,7 +284,7 @@
     "familyPrice": "₺99,90/mes",
     "unlimitedEnergy": "Energía ilimitada",
     "allCategories": "Todas las categorías",
-    "cloudSync": "Cloud Sync",
+    "cloudSync": "Sincronización en la nube",
     "maybeLater": "Quizás después",
     "connectionError": "Error de conexión. Por favor, inténtalo de nuevo."
   },
