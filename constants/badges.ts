@@ -121,8 +121,8 @@ export const BADGES: BadgeDefinition[] = [
     icon: 'Code',
     category: 'sector',
     xpReward: 200,
-    display: { cond: 'tag', count: 50, tag: 'frontend' },
-    condition: (s) => (s.tagCounts['frontend'] ?? 0) >= 50,
+    display: { cond: 'tag', count: 50, tag: 'web-frontend' },
+    condition: (s) => (s.tagCounts['web-frontend'] ?? 0) >= 50,
   },
   {
     id: 'ai-architect',

@@ -4,6 +4,7 @@ import assert from 'node:assert';
 
 import { categories } from '../data/categories';
 import { computeCategoryNodeStats, type CategoryTreeNode } from './category-quiz';
+import { BADGES } from '../constants/badges';
 import type { Term } from '../types';
 import cybersecurity from '../data/terms/cybersecurity.json';
 import softwareDev from '../data/terms/software-dev.json';
@@ -32,6 +33,12 @@ const empty: string[] = [];
 })(categories);
 // "General Terms" has no words yet; which ones belong there is the owner's call.
 assert.deepStrictEqual(empty, ['cybersecurity-general'], 'categories without words');
+
+// A badge that counts reviews of a tag can only be earned if some word carries the tag.
+for (const badge of BADGES) {
+  const tag = badge.display.tag;
+  if (tag) assert(terms.some((t) => t.tags.includes(tag)), `badge ${badge.id} counts a tag no word has: ${tag}`);
+}
 
 // The term screen prints `pos` as it is, so each part of speech has one spelling.
 const PARTS_OF_SPEECH = new Set([
