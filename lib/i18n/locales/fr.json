@@ -157,11 +157,11 @@
     },
     "tierFree": "Gratuit",
     "tierPremium": "Premium",
-    "usernameLimit": "Vous ne pouvez changer votre nom qu'une fois tous les 7 jours",
+    "usernameLimit": "Tu ne peux changer ton nom qu'une fois tous les 7 jours",
     "thisWeek": "CETTE SEMAINE",
     "signUpToSync": "S'inscrire pour synchroniser",
     "deleteAccount": "Supprimer le compte",
-    "deleteAccountConfirm": "Votre compte et toutes vos données de progression seront supprimés définitivement. Cette action est irréversible.",
+    "deleteAccountConfirm": "Ton compte et toutes tes données de progression seront supprimés définitivement. Cette action est irréversible.",
     "dailyGoal": "Objectif quotidien",
     "dailyGoalCards": "{{count}} cartes",
     "packProgress": "Progression des packs",
@@ -219,27 +219,27 @@
       "dobRange": "Date de naissance invalide"
     },
     "errors": {
-      "alreadyRegistered": "Cet e-mail est déjà enregistré. Veuillez vous connecter.",
+      "alreadyRegistered": "Cet e-mail est déjà enregistré. Connecte-toi.",
       "invalidCredentials": "E-mail ou mot de passe invalide.",
-      "emailNotConfirmed": "Veuillez confirmer votre e-mail avant de vous connecter.",
-      "tooManyRequests": "Trop de tentatives. Veuillez réessayer plus tard.",
+      "emailNotConfirmed": "Confirme ton e-mail avant de te connecter.",
+      "tooManyRequests": "Trop de tentatives. Réessaie plus tard.",
       "passwordTooShort": "Le mot de passe doit comporter au moins 6 caractères.",
       "emailInvalid": "Format d'e-mail invalide."
     },
     "forgotPassword": {
       "forgotPassword": "Mot de passe oublié ?",
       "sendCode": "Envoyer le code",
-      "enterOtp": "Entrez le code de vérification",
+      "enterOtp": "Entre le code de vérification",
       "newPassword": "Nouveau mot de passe",
       "updatePassword": "Mettre à jour",
-      "otpSentSuccess": "Le code de vérification a été envoyé à votre e-mail.",
+      "otpSentSuccess": "Le code de vérification a été envoyé à ton e-mail.",
       "otpInvalid": "Code invalide ou expiré.",
-      "passwordUpdated": "Votre mot de passe a été mis à jour !",
-      "enterEmail": "Entrez votre adresse e-mail",
+      "passwordUpdated": "Ton mot de passe a été mis à jour !",
+      "enterEmail": "Entre ton adresse e-mail",
       "step1Title": "Réinitialiser le mot de passe",
-      "step1Subtitle": "Entrez l'e-mail associé à votre compte. Nous vous enverrons un code.",
+      "step1Subtitle": "Entre l'e-mail associé à ton compte. Nous t'enverrons un code.",
       "step2Title": "Définir un nouveau mot de passe",
-      "step2Subtitle": "Entrez le code de vérification et votre nouveau mot de passe."
+      "step2Subtitle": "Entre le code de vérification et ton nouveau mot de passe."
     }
   },
   "paywall": {
@@ -270,7 +270,7 @@
     "terms": "Conditions d'utilisation",
     "privacy": "Politique de confidentialité",
     "comingSoon": "Bientôt disponible",
-    "comingSoonDesc": "Le système d'abonnement sera bientôt disponible. Restez à l'écoute !"
+    "comingSoonDesc": "Le système d'abonnement sera bientôt disponible. Reste à l'écoute !"
   },
   "energyModal": {
     "title": "Plus d'énergie !",
@@ -330,7 +330,7 @@
     "continue": "Continuer",
     "skip": "Passer",
     "startLearning": "Commencer",
-    "selectAtLeast": "Sélectionnez au moins 1 catégorie"
+    "selectAtLeast": "Sélectionne au moins 1 catégorie"
   },
   "categories": {
     "cybersecurity": "Cybersécurité (Cybersecurity)",
@@ -390,7 +390,7 @@
     "title": "Test",
     "start": "Commencer le quiz",
     "empty": "Aucun concept appris",
-    "emptySub": "Commencez par apprendre des concepts.",
+    "emptySub": "Commence par apprendre des concepts.",
     "termsReady": "termes prêts",
     "true": "Vrai",
     "false": "Faux",
@@ -402,7 +402,7 @@
     "retry": "Réessayer",
     "perfect": "Parfait !",
     "great": "Excellent !",
-    "tryAgain": "Continuez à pratiquer !",
+    "tryAgain": "Continue à pratiquer !",
     "notEnoughTitle": "Pas assez de termes",
     "notEnoughSub": "Tu dois apprendre au moins 10 termes pour commencer le quiz. (Actuellement : {{current}}/10)",
     "correctDefinitionLabel": "Bonne définition :",
@@ -444,25 +444,25 @@
   },
   "premiumModal": {
     "title": "Fonctionnalité Premium",
-    "subtitle": "Passez à Premium pour accéder à cette fonctionnalité.",
-    "subtitleRelated": "Passez à Premium pour voir les termes liés et les analyses approfondies.",
-    "subtitleQuiz": "Passez à Premium pour révéler le terme source et débloquer des extras."
+    "subtitle": "Passe à Premium pour accéder à cette fonctionnalité.",
+    "subtitleRelated": "Passe à Premium pour voir les termes liés et les analyses approfondies.",
+    "subtitleQuiz": "Passe à Premium pour révéler le terme source et débloquer des extras."
   },
   "syncConflict": {
     "title": "Conflit de données",
-    "description": "Des progrès enregistrés existent sur cet appareil. Le compte auquel vous vous connectez a des données de progression différentes.",
+    "description": "Des progrès enregistrés existent sur cet appareil. Le compte auquel tu te connectes a des données de progression différentes.",
     "device": "Appareil",
     "cloud": "Cloud",
     "terms": "{{count}} termes",
     "swipes": "{{count}} études",
-    "warning": "Choisir le cloud remplacera votre progression locale.",
+    "warning": "Choisir le cloud remplacera ta progression locale.",
     "useCloud": "Utiliser le cloud",
     "cancel": "Annuler"
   },
   "packs": {
     "title": "Packs de vocabulaire",
     "sectionLabel": "PACKS DE VOCABULAIRE",
-    "subtitle": "Étudiez des packs de 1000 mots classés par fréquence et reprenez là où vous vous êtes arrêté.",
+    "subtitle": "Étudie des packs de 1000 mots classés par fréquence et reprends là où tu t'es arrêté.",
     "seeAll": "Tous les packs",
     "filterAll": "Tous",
     "group_english": "Anglais",
@@ -485,7 +485,7 @@
     "openSource": "Ouvrir la source",
     "attributionTitle": "ATTRIBUTION DE LA SOURCE ET LICENCE",
     "attributionNote": "Les listes de mots sont sous licence {{license}} et divisées en packs de 1000 mots ; les définitions et phrases d'exemple sont rédigées de façon originale pour TechLex.",
-    "loadError": "Impossible de charger le pack. Veuillez réessayer.",
+    "loadError": "Impossible de charger le pack. Réessaie.",
     "browseWords": "Mots",
     "searchPlaceholder": "Chercher un mot ou son sens",
     "clearSearch": "Effacer la recherche",
@@ -506,9 +506,9 @@
     "subtitle": "Cartes à réviser aujourd'hui : {{count}} (tous les packs + termes IT)",
     "sessionInfo": "{{count}} cartes dans cette session · {{total}} à réviser",
     "allDoneTitle": "Tout est à jour !",
-    "allDoneSub": "Aucune carte à réviser aujourd'hui. Continuez avec de nouveaux mots.",
+    "allDoneSub": "Aucune carte à réviser aujourd'hui. Continue avec de nouveaux mots.",
     "emptyTitle": "Aucune carte à réviser pour l'instant",
-    "emptySub": "Apprenez vos premiers mots dans un pack pour lancer la révision quotidienne.",
+    "emptySub": "Apprends tes premiers mots dans un pack pour lancer la révision quotidienne.",
     "continuePack": "Continuer : {{pack}}",
     "browsePacks": "Voir les packs"
   },
