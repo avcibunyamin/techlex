@@ -16,7 +16,8 @@
     "tags": [
       "cybersecurity",
       "network-security",
-      "defense"
+      "defense",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-044",
@@ -94,7 +95,8 @@
     "tags": [
       "cybersecurity",
       "defense",
-      "endpoint-security"
+      "endpoint-security",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-002",
@@ -119,7 +121,8 @@
     "tags": [
       "cybersecurity",
       "network-security",
-      "privacy"
+      "privacy",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-003",
@@ -144,7 +147,8 @@
     "tags": [
       "cybersecurity",
       "identity-access",
-      "authentication"
+      "authentication",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-007",
@@ -170,7 +174,8 @@
     "tags": [
       "cybersecurity",
       "identity-access",
-      "authorization"
+      "authorization",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-006",
@@ -245,7 +250,8 @@
     "tags": [
       "cybersecurity",
       "identity-access",
-      "authentication"
+      "authentication",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-006",
@@ -270,7 +276,8 @@
     "difficulty": 1,
     "tags": [
       "cybersecurity",
-      "vulnerability-management"
+      "vulnerability-management",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-012",
@@ -322,7 +329,8 @@
     "tags": [
       "cybersecurity",
       "vulnerability-management",
-      "defense"
+      "defense",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-011",
@@ -347,7 +355,8 @@
     "tags": [
       "cybersecurity",
       "vulnerability-management",
-      "threat"
+      "threat",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-011",
@@ -373,7 +382,8 @@
     "tags": [
       "cybersecurity",
       "vulnerability-management",
-      "standards"
+      "standards",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-011",
@@ -398,7 +408,8 @@
     "tags": [
       "cybersecurity",
       "risk-management",
-      "threat"
+      "threat",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-017",
@@ -422,7 +433,8 @@
     "difficulty": 1,
     "tags": [
       "cybersecurity",
-      "risk-management"
+      "risk-management",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-016",
@@ -447,7 +459,8 @@
     "tags": [
       "cybersecurity",
       "compliance",
-      "governance"
+      "governance",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-082",
@@ -497,7 +510,8 @@
     "tags": [
       "cybersecurity",
       "defense",
-      "system-security"
+      "system-security",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-001",
@@ -548,7 +562,8 @@
     "tags": [
       "cybersecurity",
       "identity-access",
-      "authentication"
+      "authentication",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-006",
@@ -573,7 +588,8 @@
     "tags": [
       "cybersecurity",
       "network-security",
-      "privacy"
+      "privacy",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-005",
@@ -598,7 +614,8 @@
     "tags": [
       "cybersecurity",
       "identity-access",
-      "authentication"
+      "authentication",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-006",
@@ -673,7 +690,8 @@
     "tags": [
       "cybersecurity",
       "identity-access",
-      "authentication"
+      "authentication",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-006",
@@ -2164,7 +2182,8 @@
     "tags": [
       "cybersecurity",
       "standards-frameworks",
-      "compliance"
+      "compliance",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-087",
@@ -2189,7 +2208,8 @@
     "tags": [
       "cybersecurity",
       "standards-frameworks",
-      "compliance"
+      "compliance",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-086",
@@ -2215,7 +2235,8 @@
       "cybersecurity",
       "standards-frameworks",
       "compliance",
-      "privacy"
+      "privacy",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-018",
@@ -2240,7 +2261,8 @@
     "tags": [
       "cybersecurity",
       "standards-frameworks",
-      "compliance"
+      "compliance",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-018",
@@ -2265,7 +2287,8 @@
     "tags": [
       "cybersecurity",
       "standards-frameworks",
-      "hardening"
+      "hardening",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-020",
@@ -2290,7 +2313,8 @@
     "tags": [
       "cybersecurity",
       "standards-frameworks",
-      "threat-modeling"
+      "threat-modeling",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-085",
@@ -2315,7 +2339,8 @@
     "tags": [
       "cybersecurity",
       "standards-frameworks",
-      "threat-modeling"
+      "threat-modeling",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-091",
@@ -2340,7 +2365,8 @@
     "tags": [
       "cybersecurity",
       "standards-frameworks",
-      "threat-modeling"
+      "threat-modeling",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-091",
@@ -2390,7 +2416,8 @@
     "tags": [
       "cybersecurity",
       "vulnerability-management",
-      "offensive-security"
+      "offensive-security",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-011",
@@ -2465,7 +2492,8 @@
     "tags": [
       "cybersecurity",
       "purple-team",
-      "collaboration"
+      "collaboration",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-096",
@@ -2490,7 +2518,8 @@
     "tags": [
       "cybersecurity",
       "training",
-      "competition"
+      "competition",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-096",
@@ -2515,7 +2544,8 @@
     "tags": [
       "cybersecurity",
       "architecture",
-      "zero-trust"
+      "zero-trust",
+      "cybersecurity-general"
     ],
     "relatedTerms": [
       "cyber-006",

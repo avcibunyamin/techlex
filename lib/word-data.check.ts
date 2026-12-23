@@ -31,8 +31,8 @@ const empty: string[] = [];
     walk(node.subcategories ?? []);
   }
 })(categories);
-// "General Terms" has no words yet; which ones belong there is the owner's call.
-assert.deepStrictEqual(empty, ['cybersecurity-general'], 'categories without words');
+// Every category a reader can open lists words; basic security words without a narrower topic belong to "General Terms".
+assert.deepStrictEqual(empty, [], 'categories without words');
 
 // A badge that counts reviews of a tag can only be earned if some word carries the tag.
 for (const badge of BADGES) {
