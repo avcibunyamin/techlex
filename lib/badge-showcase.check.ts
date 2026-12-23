@@ -57,8 +57,8 @@ function assert(condition: boolean, message: string): void {
   assert(list[0].id === 'dom-bender' && list[0].earned === true, 'dom-bender should be first and earned');
   assert(list[0].icon === 'Code' && list[0].xpReward === 200, 'icon and xpReward should match badge definition');
   assert(
-    list[0].display.cond === 'tag' && list[0].display.count === 50 && list[0].display.tag === 'frontend',
-    'display metadata for dom-bender should have cond=tag, count=50, tag=frontend'
+    list[0].display.cond === 'tag' && list[0].display.count === 50 && list[0].display.tag === 'web-frontend',
+    'display metadata for dom-bender should have cond=tag, count=50, tag=web-frontend'
   );
   assert(list.filter((b) => b.earned).length === 1, 'only known unique badge should be marked earned');
 }
