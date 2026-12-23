@@ -1466,7 +1466,7 @@ export default function QuizScreen() {
                   disabled={answered}
                   accessibilityRole="button"
                 >
-                  <Text style={[typography.headline, { color: isPicked ? pickedColor : t.text, textAlign: 'center', writingDirection: 'ltr' }]}>
+                  <Text style={[typography.headline, { color: !isPicked ? t.text : lastCorrect ? t.successText : t.dangerText, textAlign: 'center', writingDirection: 'ltr' }]}>
                     {option.term}
                   </Text>
                 </Pressable>
