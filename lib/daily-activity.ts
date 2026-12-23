@@ -73,7 +73,8 @@ export function decrementDailyStat(
   );
 }
 
-export const MAX_DAILY_STATS_DAYS = 90;
+/** The monthly chart shows this month and the five before it: at most 184 days. */
+export const MAX_DAILY_STATS_DAYS = 184;
 
 /**
  * Increment a stat field on `today`'s entry without mutating the input array or entries.

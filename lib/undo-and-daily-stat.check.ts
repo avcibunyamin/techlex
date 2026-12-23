@@ -3,6 +3,8 @@
 
 import { resolveStreakAfterUndo, streakAfterStudy, type StreakSnapshot } from './date-utils';
 import { incrementDailyStat, MAX_DAILY_STATS_DAYS, type DailyStatEntry } from './daily-activity';
+import { getLocalDateString } from './date-utils';
+import { buildChartStatsMap, getChartDateRange } from './weekly-chart';
 
 let passed = 0;
 
@@ -154,7 +156,7 @@ check('incrementDailyStat appends new day entry without mutating frozen inputs',
   expectEqual(result[1].newTerms, 0, 'new newTerms 0');
 });
 
-check('incrementDailyStat caps history at 90 days keeping most recent entries', () => {
+check('incrementDailyStat caps history at MAX_DAILY_STATS_DAYS keeping most recent entries', () => {
   const existing: DailyStatEntry[] = Array.from({ length: MAX_DAILY_STATS_DAYS }, (_, i) =>
     Object.freeze({
       date: `day-${String(i + 1).padStart(3, '0')}`,
@@ -165,11 +167,26 @@ check('incrementDailyStat caps history at 90 days keeping most recent entries', 
   );
   const frozen = Object.freeze(existing);
 
-  const result = incrementDailyStat(frozen, 'day-091', 'newTerms', 1);
-  expectEqual(result.length, MAX_DAILY_STATS_DAYS, 'capped at 90 entries');
+  const result = incrementDailyStat(frozen, 'day-new', 'newTerms', 1);
+  expectEqual(result.length, MAX_DAILY_STATS_DAYS, 'capped at MAX_DAILY_STATS_DAYS entries');
   expectEqual(result[0].date, 'day-002', 'oldest entry dropped');
-  expectEqual(result[result.length - 1].date, 'day-091', 'newest entry kept');
+  expectEqual(result[result.length - 1].date, 'day-new', 'newest entry kept');
   expectEqual(result[result.length - 1].newTerms, 1, 'newest entry field set');
+});
+
+check('every month of the monthly chart keeps its full total for someone who studies every day', () => {
+  let stats: DailyStatEntry[] = [];
+  const studied: Record<string, number> = {};
+  for (let i = 0; i < 760; i += 1) {
+    const now = new Date(2026, 0, 1 + i, 12);
+    const day = getLocalDateString(now.getTime());
+    stats = incrementDailyStat(stats, day, 'swipes', 10);
+    studied[day.slice(0, 7)] = (studied[day.slice(0, 7)] ?? 0) + 10;
+    const shown = buildChartStatsMap(stats, 'monthly');
+    for (const month of getChartDateRange('monthly', now)) {
+      expectEqual(shown[month]?.swipes ?? 0, studied[month] ?? 0, `${month} seen on ${day}`);
+    }
+  }
 });
 
 check('incrementDailyStat ignores non-finite amount without introducing NaN', () => {
