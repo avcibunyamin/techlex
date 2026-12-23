@@ -684,7 +684,7 @@ export default function ProfileScreen() {
                     { color: badge.earned ? t.text : t.textSecondary, fontWeight: '600' },
                     textDirStyle,
                   ]}
-                  numberOfLines={1}
+                  numberOfLines={2}
                 >
                   {badgeName}
                 </Text>
