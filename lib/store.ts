@@ -1321,3 +1321,12 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ isSyncConflict: false, isCheckingSync: false, pendingCloudData: null });
   },
 }));
+
+// Web: another tab of the app saved. Take its state over, or this tab's next save would put an older one back.
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY && event.newValue && _saveTimer === undefined) {
+      void useAppStore.getState().loadData();
+    }
+  });
+}

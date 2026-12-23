@@ -19,6 +19,11 @@ const loader = Module as unknown as { _load: (request: string, ...rest: unknown[
 const load = loader._load;
 loader._load = (request, ...rest) => stubs[request] ?? load.call(Module, request, ...rest);
 
+let onStorage: (event: { key: string; newValue: string }) => void = () => {};
+Object.assign(globalThis, {
+  window: { addEventListener: (_type: string, listener: typeof onStorage) => void (onStorage = listener) },
+});
+
 let now = 0;
 const RealDate = Date;
 globalThis.Date = class extends RealDate {
@@ -92,5 +97,26 @@ fresh(at(20, 12));
 swipe(first)();
 expectEqual([store().todayCount, store().streak, store().lastActiveDate, store().dailyStats[0].swipes], [0, 0, null, 0], 'undoing the first swipe of the day');
 
-console.log(`store: ${passed} checks passed`);
-process.exit(0);
+void (async () => {
+  // Another browser tab studied and saved; this tab must not write its older state back.
+  fresh(at(20, 12));
+  swipe(first);
+  await store().saveData();
+  const [[key, own]] = stored;
+  swipe(second);
+  await store().saveData();
+  const fromOtherTab = stored.get(key)!;
+  stored.set(key, own);
+  await store().loadData();
+  expectEqual(store().totalSwipes, 1, 'this tab knows only its own card');
+  stored.set(key, fromOtherTab);
+  onStorage({ key, newValue: fromOtherTab });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  store().toggleBookmark(first);
+  await store().saveData();
+  const kept = JSON.parse(stored.get(key)!);
+  expectEqual([Object.keys(kept.progress), kept.totalSwipes, kept.bookmarkedIds], [[first, second], 2, [first]], 'both tabs keep their work');
+
+  console.log(`store: ${passed} checks passed`);
+  process.exit(0);
+})();
