@@ -1003,13 +1003,15 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   // "Learned" uses the pack rule (box >= 3) across IT terms and every pack word.
   getShareSummaryInput: () => {
-    const { progress, language, streak, xp, earnedBadges, packs } = get();
+    const { progress, language, streak, lastActiveDate, xp, earnedBadges, packs } = get();
     const titleLang = getTermLanguage(language);
     const packsProgress = get().getAllPacksProgress();
     return {
       language,
       learnedCount: Object.values(progress).filter(p => p.box >= 3).length,
       streak,
+      lastActiveDate,
+      today: getTodayString(),
       xp,
       badgeCount: earnedBadges.length,
       packs: packs.map(pack => ({

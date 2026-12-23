@@ -3,6 +3,7 @@
 // and the function stays deterministic and checkable with `npx tsx`.
 
 import type { Language } from '../types';
+import { getLocalDateString, streakAfterLoad } from './date-utils';
 
 export const SHARE_SUMMARY_MAX_LENGTH = 280;
 export const SHARE_SUMMARY_TOP_PACKS = 3;
@@ -18,6 +19,8 @@ export interface ShareSummaryInput {
   language: Language | string;
   learnedCount: number;
   streak: number;
+  lastActiveDate?: string | null;
+  today?: string;
   xp: number;
   badgeCount: number;
   packs: ShareSummaryPack[];
@@ -193,18 +196,44 @@ function plural(language: Language, forms: PluralForms, n: number): string {
   return template.replace('{n}', String(n));
 }
 
+function clampedPackCounts(p: ShareSummaryPack): { learned: number; total: number } {
+  const total = count(p.total);
+  const learned = Math.min(count(p.learned), total);
+  return { learned, total };
+}
+
+function resolveMaxLength(maxLength: number): number {
+  if (!Number.isFinite(maxLength)) return SHARE_SUMMARY_MAX_LENGTH;
+  const floored = Math.floor(maxLength);
+  return floored > 0 ? floored : SHARE_SUMMARY_MAX_LENGTH;
+}
+
+/** Resolves the shareable streak against `today` using `streakAfterLoad` so stale streaks become 0. */
+export function resolveShareStreak(
+  streak: number,
+  lastActiveDate?: string | null,
+  today: string = getLocalDateString(),
+): number {
+  const base = count(streak);
+  if (base === 0) return 0;
+  if (!lastActiveDate) return base;
+  return count(streakAfterLoad(base, lastActiveDate, today));
+}
+
 /** Packs with at least one learned word: most learned first, then highest share, then id. */
 export function rankSharePacks(packs: ShareSummaryPack[], limit = SHARE_SUMMARY_TOP_PACKS): ShareSummaryPack[] {
-  const learnedOf = (p: ShareSummaryPack) => count(p.learned);
-  const ratio = (p: ShareSummaryPack) => {
-    const total = count(p.total);
-    return total > 0 ? learnedOf(p) / total : 0;
-  };
   const cap = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : SHARE_SUMMARY_TOP_PACKS;
   return packs
-    .filter((p) => learnedOf(p) > 0)
-    .slice()
-    .sort((a, b) => learnedOf(b) - learnedOf(a) || ratio(b) - ratio(a) || a.id.localeCompare(b.id))
+    .map((p) => {
+      const { learned, total } = clampedPackCounts(p);
+      return { ...p, learned, total };
+    })
+    .filter((p) => p.learned > 0)
+    .sort((a, b) => {
+      const ratioA = a.total > 0 ? a.learned / a.total : 0;
+      const ratioB = b.total > 0 ? b.learned / b.total : 0;
+      return b.learned - a.learned || ratioB - ratioA || a.id.localeCompare(b.id);
+    })
     .slice(0, cap);
 }
 
@@ -213,10 +242,11 @@ export function rankSharePacks(packs: ShareSummaryPack[], limit = SHARE_SUMMARY_
  * packs are dropped from the end first, and only then is the text cut with an ellipsis.
  */
 export function buildShareSummary(input: ShareSummaryInput, maxLength = SHARE_SUMMARY_MAX_LENGTH): string {
+  const safeMaxLength = resolveMaxLength(maxLength);
   const language = resolveLanguage(input.language);
   const p = PHRASES[language];
   const learned = count(input.learnedCount);
-  const streak = count(input.streak);
+  const streak = resolveShareStreak(input.streak, input.lastActiveDate, input.today);
   const xp = count(input.xp);
   const badges = count(input.badgeCount);
   const rankedPacks = rankSharePacks(input.packs);
@@ -231,19 +261,25 @@ export function buildShareSummary(input: ShareSummaryInput, maxLength = SHARE_SU
     if (badges > 0) stats.push(plural(language, p.badges, badges));
     const head = `${p.header} ${stats.join(p.sep)}${p.end}`;
 
-    const packParts = rankedPacks.map((pk) => `${pk.title} ${count(pk.learned)}/${count(pk.total)}`);
+    const packParts = rankedPacks.map((pk) => {
+      const { learned: pkLearned, total: pkTotal } = clampedPackCounts(pk);
+      return `${pk.title} ${pkLearned}/${pkTotal}`;
+    });
     text = head;
     for (let n = packParts.length; n > 0; n--) {
       const candidate = `${head} ${p.topPacks} ${packParts.slice(0, n).join(p.sep)}${p.end}`;
-      if (candidate.length <= maxLength) {
+      if (candidate.length <= safeMaxLength) {
         text = candidate;
         break;
       }
     }
   }
 
-  if (text.length > maxLength) {
-    text = maxLength > 1 ? `${text.slice(0, maxLength - 1).trimEnd()}…` : text.slice(0, Math.max(0, maxLength));
+  if (text.length > safeMaxLength) {
+    text =
+      safeMaxLength > 1
+        ? `${text.slice(0, safeMaxLength - 1).trimEnd()}…`
+        : text.slice(0, safeMaxLength);
   }
   return text;
 }

@@ -229,7 +229,13 @@ export interface GlobalSearchResult<T extends GlobalSearchTerm = GlobalSearchTer
 }
 
 export function normalizeSearchBox(p: GlobalSearchProgress | undefined): LeitnerBox | null {
-  if (!p) return null;
+  if (!p || typeof p !== 'object') return null;
+  if (
+    p.timesSeen !== undefined &&
+    (typeof p.timesSeen !== 'number' || !Number.isFinite(p.timesSeen) || p.timesSeen <= 0)
+  ) {
+    return null;
+  }
   const raw = typeof p.box === 'number' && Number.isFinite(p.box) ? Math.floor(p.box) : 1;
   if (raw < 1 || raw > 5) return 1;
   return raw as LeitnerBox;
@@ -286,7 +292,11 @@ export function searchGlobalTerms<T extends GlobalSearchTerm>(
       const primaryTag = term.tags && term.tags.length > 0 ? term.tags[0] : '';
       const sourceKey = packId ?? primaryTag;
       const sourceLabel = source.label ?? sourceKey;
-      const box = normalizeSearchBox(progress[term.id]);
+      const termProgress =
+        progress && Object.prototype.hasOwnProperty.call(progress, term.id)
+          ? progress[term.id]
+          : undefined;
+      const box = normalizeSearchBox(termProgress);
       const tier = scoreTermMatch(term, foldedQuery, tokens);
 
       scored.push({

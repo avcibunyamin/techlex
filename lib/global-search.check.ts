@@ -239,6 +239,48 @@ let passed = 0;
   passed += 1;
 }
 
+// 6b. Unseen words (timesSeen <= 0 / NaN) return null and progress uses hasOwnProperty
+{
+  assert(normalizeSearchBox({ box: 1, timesSeen: 0 }) === null, 'timesSeen 0 box 1 -> null');
+  assert(normalizeSearchBox({ box: 3, timesSeen: 0 }) === null, 'timesSeen 0 box 3 -> null');
+  assert(normalizeSearchBox({ box: 2, timesSeen: -1 }) === null, 'negative timesSeen -> null');
+  assert(normalizeSearchBox({ box: 2, timesSeen: Number.NaN }) === null, 'NaN timesSeen -> null');
+  assert(normalizeSearchBox({ box: 3, timesSeen: 1 }) === 3, 'timesSeen 1 box 3 -> 3');
+
+  const protoTerms = [
+    makeTerm('toString', 'alpha', 'Birinci', 'First term', { rank: 1 }),
+    makeTerm('constructor', 'beta', 'İkinci', 'Second term', { rank: 2 }),
+    makeTerm('valueOf', 'gamma', 'Üçüncü', 'Third term', { rank: 3 }),
+    makeTerm('unseen-1', 'delta', 'Dördüncü', 'Fourth term', { rank: 4 }),
+  ];
+
+  const protoProgress: GlobalSearchProgressMap = {
+    'unseen-1': { box: 1, timesSeen: 0, timesCorrect: 0 },
+  };
+  const protoRes = searchGlobalTerms([{ packId: null, terms: protoTerms }], protoProgress, 'term');
+  for (const item of protoRes.items) {
+    assert(item.box === null, `expected null box for ${item.term.id}, got ${String(item.box)}`);
+  }
+
+  const ownProtoRes = searchGlobalTerms(
+    [{ packId: null, terms: [protoTerms[1]] }],
+    { constructor: { box: 3, timesSeen: 2, timesCorrect: 2 } },
+    'beta'
+  );
+  assert(ownProtoRes.items[0].box === 3, 'own property named constructor with timesSeen>0 should return box 3');
+
+  const nullProtoProgress = Object.create(null) as GlobalSearchProgressMap;
+  nullProtoProgress['toString'] = { box: 4, timesSeen: 3, timesCorrect: 3 };
+  const nullProtoRes = searchGlobalTerms(
+    [{ packId: null, terms: [protoTerms[0], protoTerms[2]] }],
+    nullProtoProgress,
+    'term'
+  );
+  assert(nullProtoRes.items[0].box === 4, 'null-prototype map should read own entry');
+  assert(nullProtoRes.items[1].box === null, 'null-prototype map should return null for missing entry');
+  passed += 1;
+}
+
 // 7. shouldLoadPacksForQuery requires >= 2 letters/chars; getUnloadedPackIds and chunkPackIds batch unloaded packs
 {
   assert(GLOBAL_SEARCH_MIN_PACK_LOAD_CHARS === 2, 'default min chars should be 2');

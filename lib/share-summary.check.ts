@@ -4,6 +4,7 @@
 import {
   buildShareSummary,
   rankSharePacks,
+  resolveShareStreak,
   SHARE_SUMMARY_MAX_LENGTH,
   type ShareSummaryInput,
   type ShareSummaryPack,
@@ -149,6 +150,73 @@ check('rankSharePacks uses integer count() values, defaults non-finite limit, an
   );
   includes(withPackOnly, 'Top packs: NGSL 1 5/1000.');
   excludes(withPackOnly, 'I just started');
+});
+
+check('stale streak is zeroed via streakAfterLoad against today', () => {
+  assert(resolveShareStreak(5, '2026-12-23', '2026-12-23') === 5, 'same day keeps streak');
+  assert(resolveShareStreak(5, '2026-12-22', '2026-12-23') === 5, 'yesterday keeps streak');
+  assert(resolveShareStreak(5, '2026-12-21', '2026-12-23') === 0, '2 days ago zeroes streak');
+  assert(resolveShareStreak(5, '2026-12-01', '2026-12-23') === 0, 'old date zeroes streak');
+
+  const stale = buildShareSummary(
+    input({ learnedCount: 4, streak: 7, lastActiveDate: '2026-12-20', today: '2026-12-23', xp: 40 }),
+  );
+  excludes(stale, 'streak');
+
+  const active = buildShareSummary(
+    input({ learnedCount: 4, streak: 7, lastActiveDate: '2026-12-22', today: '2026-12-23', xp: 40 }),
+  );
+  includes(active, '7-day streak');
+
+  const staleOnly = buildShareSummary(
+    input({ streak: 7, lastActiveDate: '2026-12-20', today: '2026-12-23' }),
+  );
+  assert(staleOnly === 'I just started learning words with TechLex.', `got ${JSON.stringify(staleOnly)}`);
+});
+
+check('learned count never exceeds pack total and zero-total packs are excluded', () => {
+  const ranked = rankSharePacks([
+    pack('over', 1200, 1000, 'Over'),
+    pack('zero', 5, 0, 'Zero'),
+    pack('ok', 150, 1000, 'OK'),
+  ]);
+  assert(ranked.map((p) => p.id).join(',') === 'over,ok', `got ${ranked.map((p) => p.id).join(',')}`);
+  assert(ranked[0].learned === 1000 && ranked[0].total === 1000, 'over pack should clamp learned to total');
+
+  const text = buildShareSummary(
+    input({
+      learnedCount: 1000,
+      xp: 10,
+      packs: [pack('over', 1200, 1000, 'Over'), pack('zero', 5, 0, 'Zero')],
+    }),
+  );
+  includes(text, 'Over 1000/1000');
+  excludes(text, '1200/1000');
+  excludes(text, '5/0');
+
+  const clampedOrder = rankSharePacks([pack('small', 500, 100), pack('big', 150, 1000)])
+    .map((p) => p.id)
+    .join(',');
+  assert(clampedOrder === 'big,small', `expected big,small, got ${clampedOrder}`);
+});
+
+check('invalid maxLength falls back to default SHARE_SUMMARY_MAX_LENGTH', () => {
+  const long = 'L'.repeat(120);
+  const packs = [pack('p1', 30, 1000, long), pack('p2', 20, 1000, long), pack('p3', 10, 1000, long)];
+  const base = input({ learnedCount: 60, streak: 5, xp: 600, badgeCount: 3, packs });
+  const expected = buildShareSummary(base);
+
+  for (const invalid of [Number.NaN, 0, -10, 0.5, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+    const actual = buildShareSummary(base, invalid);
+    assert(actual === expected, `maxLength=${String(invalid)}: expected default-capped summary`);
+    assert(
+      actual.length > 0 && actual.length <= SHARE_SUMMARY_MAX_LENGTH,
+      `maxLength=${String(invalid)}: unexpected length ${actual.length}`,
+    );
+  }
+
+  const floored = buildShareSummary(base, 30.9);
+  assert(floored.length <= 30 && floored.endsWith('…'), `got ${JSON.stringify(floored)}`);
 });
 
 console.log(`share-summary: ${passed} checks passed`);

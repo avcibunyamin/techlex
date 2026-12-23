@@ -30,7 +30,17 @@ import { useTheme } from '@/lib/useTheme';
 import { ThemeMode } from '@/lib/useTheme';
 import { colors, spacing, radius, typography } from '@/constants/theme';
 import { categories } from '@/data/categories';
-import { pageFromOffset, offsetForPage } from '@/lib/onboarding-page';
+import {
+  ONBOARDING_CATEGORIES_PAGE,
+  ONBOARDING_TOTAL_PAGES,
+  evaluatePendingNavScroll,
+  isRecentArrivalOnLastPage,
+  maxAllowedOnboardingPage,
+  offsetForPage,
+  resolveOnboardingScroll,
+  resolveOnboardingStep,
+  type OnboardingPendingNav,
+} from '@/lib/onboarding-page';
 import { getTermLanguage } from '@/types';
 
 export default function OnboardingScreen() {
@@ -40,17 +50,30 @@ export default function OnboardingScreen() {
   const { t: tr } = useTranslation();
   const scrollRef = useRef<ScrollView>(null);
   const currentPageRef = useRef(0);
+  const pendingNavRef = useRef<OnboardingPendingNav | null>(null);
+  const lastNavRef = useRef<OnboardingPendingNav | null>(null);
   const prevWidthRef = useRef(width);
+  const {
+    dailyGoal,
+    setSelectedTags,
+    setDailyGoal,
+    setThemeMode,
+    completeOnboarding,
+    language,
+  } = useAppStore();
   const [currentPage, setCurrentPage] = useState(0);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [selectedGoal, setSelectedGoal] = useState(30);
+  const [selectedGoal, setSelectedGoal] = useState(dailyGoal);
   const [selectedTheme, setSelectedTheme] = useState<ThemeMode>(currentTheme);
 
-  const { setSelectedTags, setDailyGoal, setThemeMode, completeOnboarding, language } =
-    useAppStore();
-
   const tl = getTermLanguage(language);
-  const totalPages = 5;
+  const totalPages = ONBOARDING_TOTAL_PAGES;
+  const canAdvancePastCategories = selectedCategories.length > 0;
+  const maxAllowedPage = maxAllowedOnboardingPage(
+    totalPages,
+    ONBOARDING_CATEGORIES_PAGE,
+    selectedCategories.length
+  );
 
   const isArabic = language === 'ar';
   const shouldMirror = isArabic && !I18nManager.isRTL;
@@ -62,37 +85,61 @@ export default function OnboardingScreen() {
   useEffect(() => {
     if (prevWidthRef.current === width) return;
     prevWidthRef.current = width;
+    pendingNavRef.current = null;
+    lastNavRef.current = null;
     if (width > 0) {
       scrollRef.current?.scrollTo({
-        x: offsetForPage(currentPageRef.current, width, totalPages),
+        x: offsetForPage(Math.min(currentPageRef.current, maxAllowedPage), width, totalPages),
         animated: false,
       });
     }
-  }, [width]);
+  }, [width, maxAllowedPage, totalPages]);
 
-  const goNext = () => {
-    if (currentPage < totalPages - 1 && width > 0) {
-      scrollRef.current?.scrollTo({
-        x: offsetForPage(currentPage + 1, width, totalPages),
-        animated: true,
-      });
-    }
+  const syncPage = (page: number) => {
+    currentPageRef.current = page;
+    setCurrentPage((prev) => (prev === page ? prev : page));
   };
 
-  const goBack = () => {
-    if (currentPage > 0 && width > 0) {
-      scrollRef.current?.scrollTo({
-        x: offsetForPage(currentPage - 1, width, totalPages),
-        animated: true,
-      });
-    }
+  const stepPage = (direction: 1 | -1) => {
+    if (width <= 0) return;
+    const res = resolveOnboardingStep(
+      currentPageRef.current,
+      direction,
+      totalPages,
+      maxAllowedPage,
+      lastNavRef.current,
+      Date.now()
+    );
+    if (!res.shouldScroll) return;
+    lastNavRef.current = res.nextPending;
+    pendingNavRef.current = res.nextPending;
+    syncPage(res.nextPage);
+    scrollRef.current?.scrollTo({
+      x: offsetForPage(res.nextPage, width, totalPages),
+      animated: true,
+    });
   };
+
+  const goNext = () => stepPage(1);
+
+  const goBack = () => stepPage(-1);
 
   const handleFinish = () => {
+    if (isRecentArrivalOnLastPage(lastNavRef.current, totalPages, Date.now())) {
+      return;
+    }
     if (selectedCategories.length > 0) {
       setSelectedTags(selectedCategories);
     }
     setDailyGoal(selectedGoal);
+    completeOnboarding();
+    router.replace('/(auth)/login');
+  };
+
+  const handleSkip = () => {
+    if (selectedCategories.length > 0) {
+      setSelectedTags(selectedCategories);
+    }
     completeOnboarding();
     router.replace('/(auth)/login');
   };
@@ -110,12 +157,66 @@ export default function OnboardingScreen() {
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (prevWidthRef.current !== width) return;
-    const page = pageFromOffset(e.nativeEvent.contentOffset.x, width, totalPages);
-    currentPageRef.current = page;
-    setCurrentPage(page);
+    const offsetX = e.nativeEvent.contentOffset.x;
+    const { page, clampOffsetX } = resolveOnboardingScroll(
+      offsetX,
+      width,
+      totalPages,
+      maxAllowedPage
+    );
+    if (clampOffsetX !== null) {
+      pendingNavRef.current = null;
+      scrollRef.current?.scrollTo({ x: clampOffsetX, animated: false });
+      syncPage(page);
+      return;
+    }
+    const pendingCheck = evaluatePendingNavScroll(
+      offsetX,
+      width,
+      totalPages,
+      pendingNavRef.current,
+      Date.now()
+    );
+    if (pendingCheck.clearPending) {
+      pendingNavRef.current = null;
+    }
+    if (pendingCheck.ignore) return;
+    syncPage(page);
+  };
+
+  const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (prevWidthRef.current !== width) return;
+    const offsetX = e.nativeEvent.contentOffset.x;
+    const { page, clampOffsetX } = resolveOnboardingScroll(
+      offsetX,
+      width,
+      totalPages,
+      maxAllowedPage
+    );
+    if (clampOffsetX !== null) {
+      pendingNavRef.current = null;
+      scrollRef.current?.scrollTo({ x: clampOffsetX, animated: false });
+      syncPage(page);
+      return;
+    }
+    const pendingCheck = evaluatePendingNavScroll(
+      offsetX,
+      width,
+      totalPages,
+      pendingNavRef.current,
+      Date.now()
+    );
+    if (pendingCheck.clearPending) {
+      pendingNavRef.current = null;
+    }
+    if (!pendingCheck.ignore) {
+      syncPage(page);
+    }
   };
 
   const isLastPage = currentPage === totalPages - 1;
+  const isContinueDisabled =
+    currentPage === ONBOARDING_CATEGORIES_PAGE && !canAdvancePastCategories;
 
   const DAILY_GOAL_OPTIONS = [
     { value: 5, label: tr('onboarding.goalCasual'), sublabel: tr('onboarding.conceptsPerDay', { count: 5 }) },
@@ -166,7 +267,7 @@ export default function OnboardingScreen() {
           ))}
         </View>
         <Pressable
-          onPress={handleFinish}
+          onPress={handleSkip}
           style={styles.topBarAction}
           accessibilityRole="button"
           accessibilityLabel={tr('onboarding.skip')}
@@ -180,16 +281,30 @@ export default function OnboardingScreen() {
       {/* Pages */}
       <ScrollView
         ref={scrollRef}
+        style={styles.pager}
+        contentContainerStyle={styles.pagerContent}
         horizontal
         pagingEnabled
+        directionalLockEnabled
         showsHorizontalScrollIndicator={false}
         onScroll={onScroll}
+        onScrollBeginDrag={() => {
+          pendingNavRef.current = null;
+          lastNavRef.current = null;
+        }}
+        onScrollEndDrag={onScrollEnd}
+        onMomentumScrollEnd={onScrollEnd}
         scrollEventThrottle={16}
         bounces={false}
       >
         {/* Page 1: Welcome */}
         <View style={[styles.page, { width }]}>
-          <View style={styles.pageContent}>
+          <ScrollView
+            style={styles.pageScroll}
+            contentContainerStyle={styles.scrollablePageContent}
+            showsVerticalScrollIndicator={false}
+            nestedScrollEnabled
+          >
             <Animated.View
               entering={FadeInDown.delay(200).duration(600)}
               style={[
@@ -212,12 +327,17 @@ export default function OnboardingScreen() {
             >
               {tr('onboarding.welcomeDesc')}
             </Animated.Text>
-          </View>
+          </ScrollView>
         </View>
 
         {/* Page 2: How it works */}
         <View style={[styles.page, { width }]}>
-          <View style={styles.pageContent}>
+          <ScrollView
+            style={styles.pageScroll}
+            contentContainerStyle={styles.scrollablePageContent}
+            showsVerticalScrollIndicator={false}
+            nestedScrollEnabled
+          >
             <Animated.View
               entering={FadeIn.duration(400)}
               style={[
@@ -269,12 +389,17 @@ export default function OnboardingScreen() {
                 </View>
               </View>
             </View>
-          </View>
+          </ScrollView>
         </View>
 
         {/* Page 3: Theme toggle */}
         <View style={[styles.page, { width }]}>
-          <View style={styles.pageContent}>
+          <ScrollView
+            style={styles.pageScroll}
+            contentContainerStyle={styles.scrollablePageContent}
+            showsVerticalScrollIndicator={false}
+            nestedScrollEnabled
+          >
             <View
               style={[
                 styles.iconCircle,
@@ -291,7 +416,11 @@ export default function OnboardingScreen() {
               {tr('onboarding.themeSubtitle')}
             </Text>
 
-            <View style={styles.themeList}>
+            <View
+              style={styles.themeList}
+              accessibilityRole="radiogroup"
+              accessibilityLabel={tr('onboarding.themeTitle')}
+            >
               {THEME_OPTIONS.map((opt) => {
                 const active = selectedTheme === opt.mode;
                 return (
@@ -305,6 +434,9 @@ export default function OnboardingScreen() {
                         flexDirection: rowDir,
                       },
                     ]}
+                    accessibilityRole="radio"
+                    aria-checked={active}
+                    accessibilityLabel={opt.label}
                     onPress={() => handleThemeSelect(opt.mode)}
                   >
                     {opt.icon}
@@ -320,12 +452,13 @@ export default function OnboardingScreen() {
                 );
               })}
             </View>
-          </View>
+          </ScrollView>
         </View>
 
         {/* Page 4: Pick interests */}
         <View style={[styles.page, { width }]}>
           <ScrollView
+            style={styles.pageScroll}
             contentContainerStyle={styles.scrollablePageContent}
             showsVerticalScrollIndicator={false}
             nestedScrollEnabled
@@ -343,6 +476,12 @@ export default function OnboardingScreen() {
                 { borderColor: t.border },
                 shouldMirror && { alignSelf: 'flex-start' },
               ]}
+              accessibilityRole="button"
+              accessibilityLabel={
+                selectedCategories.length === categories.length
+                  ? tr('common.deselectAll')
+                  : tr('common.selectAll')
+              }
               onPress={() => {
                 if (selectedCategories.length === categories.length) {
                   setSelectedCategories([]);
@@ -371,6 +510,9 @@ export default function OnboardingScreen() {
                         borderColor: selected ? accent : t.border,
                       },
                     ]}
+                    accessibilityRole="checkbox"
+                    aria-checked={selected}
+                    accessibilityLabel={tr('categories.' + cat.id)}
                     onPress={() => toggleCategory(cat.id)}
                   >
                     <View style={[styles.categoryCardTop, { flexDirection: rowDir }]}>
@@ -394,56 +536,70 @@ export default function OnboardingScreen() {
           </ScrollView>
         </View>
 
-        {/* Page 6: Daily goal */}
-        <View style={[styles.page, { width }]}>
-          <View style={styles.pageContent}>
-            <Text style={[styles.pageTitle, { color: t.text }, textDirStyle]}>
-              {tr('onboarding.paceTitle')}
-            </Text>
-            <Text style={[styles.pageDesc, { color: t.textSecondary }, textDirStyle]}>
-              {tr('onboarding.paceSubtitle')}
-            </Text>
+        {/* Page 5: Daily goal (mounted only after selecting >= 1 category so horizontal swipe cannot bypass the gate) */}
+        {canAdvancePastCategories && (
+          <View style={[styles.page, { width }]}>
+            <ScrollView
+              style={styles.pageScroll}
+              contentContainerStyle={styles.scrollablePageContent}
+              showsVerticalScrollIndicator={false}
+              nestedScrollEnabled
+            >
+              <Text style={[styles.pageTitle, { color: t.text }, textDirStyle]}>
+                {tr('onboarding.paceTitle')}
+              </Text>
+              <Text style={[styles.pageDesc, { color: t.textSecondary }, textDirStyle]}>
+                {tr('onboarding.paceSubtitle')}
+              </Text>
 
-            <View style={styles.goalList}>
-              {DAILY_GOAL_OPTIONS.map((opt) => {
-                const active = selectedGoal === opt.value;
-                return (
-                  <Pressable
-                    key={opt.value}
-                    style={[
-                      styles.goalRow,
-                      {
-                        backgroundColor: active ? colors.accentMuted : t.bgElevated,
-                        borderColor: active ? accent : t.border,
-                        flexDirection: rowDir,
-                      },
-                    ]}
-                    onPress={() => setSelectedGoal(opt.value)}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text style={[typography.headline, { color: t.text }, textDirStyle]}>
-                        {opt.label}
-                      </Text>
-                      <Text style={[typography.footnote, { color: t.textTertiary }, textDirStyle]}>
-                        {opt.sublabel}
-                      </Text>
-                    </View>
-                    {active && (
-                      <View style={[styles.checkMark, { backgroundColor: accent }]}>
-                        <Check size={12} color="#fff" strokeWidth={2.5} />
+              <View
+                style={styles.goalList}
+                accessibilityRole="radiogroup"
+                accessibilityLabel={tr('onboarding.paceTitle')}
+              >
+                {DAILY_GOAL_OPTIONS.map((opt) => {
+                  const active = selectedGoal === opt.value;
+                  return (
+                    <Pressable
+                      key={opt.value}
+                      style={[
+                        styles.goalRow,
+                        {
+                          backgroundColor: active ? colors.accentMuted : t.bgElevated,
+                          borderColor: active ? accent : t.border,
+                          flexDirection: rowDir,
+                        },
+                      ]}
+                      accessibilityRole="radio"
+                      aria-checked={active}
+                      accessibilityLabel={`${opt.label}, ${opt.sublabel}`}
+                      onPress={() => setSelectedGoal(opt.value)}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text style={[typography.headline, { color: t.text }, textDirStyle]}>
+                          {opt.label}
+                        </Text>
+                        <Text style={[typography.footnote, { color: t.textTertiary }, textDirStyle]}>
+                          {opt.sublabel}
+                        </Text>
                       </View>
-                    )}
-                  </Pressable>
-                );
-              })}
-            </View>
+                      {active && (
+                        <View style={[styles.checkMark, { backgroundColor: accent }]}>
+                          <Check size={12} color="#fff" strokeWidth={2.5} />
+                        </View>
+                      )}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </ScrollView>
           </View>
-        </View>
+        )}
       </ScrollView>
 
       {/* Bottom button */}
       <View style={styles.bottomBar}>
-        {currentPage === 3 && selectedCategories.length === 0 && (
+        {isContinueDisabled && (
           <Text
             style={[
               typography.footnote,
@@ -458,10 +614,15 @@ export default function OnboardingScreen() {
           style={[
             styles.continueBtn,
             { backgroundColor: accent, flexDirection: rowDir },
-            currentPage === 3 && selectedCategories.length === 0 && { opacity: 0.5 },
+            isContinueDisabled && { opacity: 0.5 },
           ]}
+          accessibilityRole="button"
+          accessibilityLabel={
+            isLastPage ? tr('onboarding.startLearning') : tr('onboarding.continue')
+          }
           onPress={isLastPage ? handleFinish : goNext}
-          disabled={currentPage === 3 && selectedCategories.length === 0}
+          disabled={isContinueDisabled}
+          aria-disabled={isContinueDisabled}
         >
           <Text style={[typography.headline, { color: '#fff' }, isArabic && { writingDirection: 'rtl' }]}>
             {isLastPage ? tr('onboarding.startLearning') : tr('onboarding.continue')}
@@ -508,19 +669,25 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 3,
   },
-  page: {
+  pager: {
     flex: 1,
   },
-  pageContent: {
+  pagerContent: {
+    flexGrow: 1,
+    height: '100%',
+  },
+  page: {
+    height: '100%',
+    flexShrink: 0,
+  },
+  pageScroll: {
     flex: 1,
-    paddingHorizontal: spacing['2xl'],
-    paddingTop: spacing['4xl'],
   },
   scrollablePageContent: {
     flexGrow: 1,
     paddingHorizontal: spacing['2xl'],
-    paddingTop: spacing['4xl'],
-    paddingBottom: 100,
+    paddingTop: spacing['3xl'],
+    paddingBottom: spacing['3xl'],
   },
   iconCircle: {
     width: 64,
@@ -566,6 +733,7 @@ const styles = StyleSheet.create({
   themeRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 44,
     padding: spacing.xl,
     borderRadius: radius.lg,
     borderWidth: 1,
@@ -573,6 +741,8 @@ const styles = StyleSheet.create({
   },
   selectAllBtn: {
     alignSelf: 'flex-end',
+    minHeight: 44,
+    justifyContent: 'center',
     marginTop: spacing.xl,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
@@ -588,6 +758,7 @@ const styles = StyleSheet.create({
   categoryCard: {
     flex: 1,
     minWidth: '44%',
+    minHeight: 44,
     padding: spacing.xl,
     borderRadius: radius.lg,
     borderWidth: 1,
@@ -616,6 +787,7 @@ const styles = StyleSheet.create({
   goalRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 44,
     padding: spacing.xl,
     borderRadius: radius.lg,
     borderWidth: 1,
@@ -629,7 +801,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    height: 52,
+    minHeight: 52,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
     borderRadius: radius.md,
     gap: spacing.sm,
   },
