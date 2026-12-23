@@ -273,7 +273,8 @@ export default function CardDeck({
 
   const handleSwipeBlocked = useCallback(() => {
     if (animatingRef.current) return;
-    setShowPaywall(true);
+    useAppStore.getState().refillEnergy();
+    if (useAppStore.getState().energyLevel <= 0) setShowPaywall(true);
   }, []);
 
   const handleButtonSwipe = useCallback((direction: 'right' | 'left') => {

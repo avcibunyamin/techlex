@@ -615,6 +615,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   consumeEnergy: () => {
+    // Energy also comes back while a deck stays open: count it before refusing a card.
+    get().refillEnergy();
     const s = get();
     if (get().hasActivePremium()) return true;
     const next = resolveEnergyAfterConsume(
