@@ -21,6 +21,7 @@ export default function Root({ children }: { children: ReactNode }) {
 
         {/* Using raw CSS styles as an escape-hatch to ensure the background color never flickers in dark-mode. */}
         <style dangerouslySetInnerHTML={{ __html: responsiveBackground }} />
+        <style dangerouslySetInnerHTML={{ __html: touchAreas }} />
         {/* Add any additional <head> elements that you want globally available on web... */}
       </head>
       <body>{children}</body>
@@ -36,4 +37,20 @@ body {
   body {
     background-color: #000;
   }
+}`;
+
+// react-native-web ignores hitSlop, so a small icon or text button was only as easy to touch as it looks (20 px).
+// An invisible ::after gives it 44 px; a button that is larger already stays as it is.
+const touchAreas = `
+[role="button"]:has(> svg:only-child)::after,
+[role="button"]:has(> div:only-child):not(:has(> div > *))::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  min-width: 44px;
+  min-height: 44px;
 }`;
