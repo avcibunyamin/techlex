@@ -34,11 +34,20 @@ const { useAppStore, MAX_ENERGY } = require('./store') as typeof import('./store
 
 const store = () => useAppStore.getState();
 const initial = useAppStore.getInitialState();
+const [first, second] = initial.terms.map((term) => term.id);
 const at = (day: number, hour: number, minute = 0) => new RealDate(2026, 11, day, hour, minute).getTime();
 
 function fresh(time: number): void {
   now = time;
   useAppStore.setState({ ...initial, lastEnergyRefill: time }, true);
+}
+
+/** Swipes like CardDeck and returns its undo. */
+function swipe(termId: string): () => void {
+  const { progress, streak, longestStreak, lastActiveDate } = store();
+  const before = progress[termId] ?? null;
+  store().swipeRight(termId);
+  return () => store().undoSwipe(termId, 'right', before, false, { streak, longestStreak, lastActiveDate });
 }
 
 let passed = 0;
@@ -60,6 +69,28 @@ expectEqual(cards, MAX_ENERGY + 2, 'cards before the energy wall at 20 seconds a
 now += 5 * 60_000;
 expectEqual(store().consumeEnergy(), true, 'one more card after five minutes on the same screen');
 expectEqual(store().consumeEnergy(), false, 'and only one');
+
+// Undo after midnight takes the swipe back from the day it was counted on.
+fresh(at(20, 23, 58));
+swipe(first);
+const undoLate = swipe(second);
+now = at(21, 0, 2);
+store().submitQuizResults(1, 4);
+undoLate();
+expectEqual(
+  store().dailyStats.map((day) => [day.date, day.swipes, day.newTerms, day.quizCorrect]),
+  [
+    ['2026-12-20', 1, 1, 0],
+    ['2026-12-21', 0, 0, 1],
+  ],
+  'daily counts after undoing a swipe from before midnight'
+);
+expectEqual([store().todayCount, store().streak, store().lastActiveDate], [1, 2, '2026-12-21'], 'today keeps its own count and streak');
+
+// Undo on the same day still takes back today's count and the streak it started.
+fresh(at(20, 12));
+swipe(first)();
+expectEqual([store().todayCount, store().streak, store().lastActiveDate, store().dailyStats[0].swipes], [0, 0, null, 0], 'undoing the first swipe of the day');
 
 console.log(`store: ${passed} checks passed`);
 process.exit(0);

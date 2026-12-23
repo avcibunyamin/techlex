@@ -964,21 +964,24 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
 
     const today = getTodayString();
+    // The swipe may be from before midnight: take it back from the day it was counted on.
+    const swipeDay = getLocalDateString(s.progress[termId]?.lastSeen);
+    const isToday = swipeDay === today;
     const newEnergy = resolveEnergyAfterRefund(s.energyLevel, MAX_ENERGY, {
       energySpent,
       isPremium: get().hasActivePremium(),
     });
-    const nextTodayCount = Math.max(0, effectiveTodayCount(s.todayCount, s.lastActiveDate, today) - 1);
+    const nextTodayCount = Math.max(0, effectiveTodayCount(s.todayCount, s.lastActiveDate, today) - (isToday ? 1 : 0));
     const nextStreakState = resolveStreakAfterUndo(
       { streak: s.streak, longestStreak: s.longestStreak, lastActiveDate: s.lastActiveDate },
-      previousStreak,
+      isToday ? previousStreak : undefined,
       today,
       nextTodayCount,
     );
 
-    let nextDailyStats = decrementDailyStat(s.dailyStats, today, 'swipes', 1);
+    let nextDailyStats = decrementDailyStat(s.dailyStats, swipeDay, 'swipes', 1);
     if (!previousProgress) {
-      nextDailyStats = decrementDailyStat(nextDailyStats, today, 'newTerms', 1);
+      nextDailyStats = decrementDailyStat(nextDailyStats, swipeDay, 'newTerms', 1);
     }
 
     set({
