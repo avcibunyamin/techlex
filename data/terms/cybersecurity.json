@@ -749,7 +749,8 @@
       "cybersecurity",
       "red-team",
       "web-security",
-      "injection"
+      "injection",
+      "owasp-web-security"
     ],
     "relatedTerms": [
       "cyber-031",
@@ -776,7 +777,8 @@
       "cybersecurity",
       "red-team",
       "web-security",
-      "injection"
+      "injection",
+      "owasp-web-security"
     ],
     "relatedTerms": [
       "cyber-030",
@@ -801,7 +803,8 @@
     "tags": [
       "cybersecurity",
       "red-team",
-      "web-security"
+      "web-security",
+      "owasp-web-security"
     ],
     "relatedTerms": [
       "cyber-030",
@@ -1103,7 +1106,8 @@
       "cybersecurity",
       "blue-team",
       "web-security",
-      "network-security"
+      "network-security",
+      "owasp-web-security"
     ],
     "relatedTerms": [
       "cyber-001",
@@ -2108,7 +2112,8 @@
     "tags": [
       "cybersecurity",
       "standards-frameworks",
-      "web-security"
+      "web-security",
+      "owasp-web-security"
     ],
     "relatedTerms": [
       "cyber-030",

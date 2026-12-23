@@ -1042,7 +1042,8 @@
     "difficulty": 1,
     "tags": [
       "software-dev",
-      "version-control"
+      "version-control",
+      "git-version-control"
     ],
     "relatedTerms": [
       "dev-043",
@@ -1067,7 +1068,8 @@
     "difficulty": 1,
     "tags": [
       "software-dev",
-      "version-control"
+      "version-control",
+      "git-version-control"
     ],
     "relatedTerms": [
       "dev-042",
@@ -1091,7 +1093,8 @@
     "difficulty": 2,
     "tags": [
       "software-dev",
-      "version-control"
+      "version-control",
+      "git-version-control"
     ],
     "relatedTerms": [
       "dev-042",
@@ -1115,7 +1118,8 @@
     "difficulty": 1,
     "tags": [
       "software-dev",
-      "version-control"
+      "version-control",
+      "git-version-control"
     ],
     "relatedTerms": [
       "dev-044",
@@ -1140,7 +1144,8 @@
     "tags": [
       "software-dev",
       "version-control",
-      "collaboration"
+      "collaboration",
+      "git-version-control"
     ],
     "relatedTerms": [
       "dev-045",
@@ -1164,7 +1169,8 @@
     "difficulty": 2,
     "tags": [
       "software-dev",
-      "version-control"
+      "version-control",
+      "git-version-control"
     ],
     "relatedTerms": [
       "dev-042",
@@ -1188,7 +1194,8 @@
     "difficulty": 3,
     "tags": [
       "software-dev",
-      "version-control"
+      "version-control",
+      "git-version-control"
     ],
     "relatedTerms": [
       "dev-044",
@@ -1212,7 +1219,8 @@
     "difficulty": 2,
     "tags": [
       "software-dev",
-      "version-control"
+      "version-control",
+      "git-version-control"
     ],
     "relatedTerms": [
       "dev-045",
@@ -1236,7 +1244,8 @@
     "difficulty": 2,
     "tags": [
       "software-dev",
-      "version-control"
+      "version-control",
+      "git-version-control"
     ],
     "relatedTerms": [
       "dev-042",
@@ -1261,7 +1270,8 @@
     "tags": [
       "software-dev",
       "version-control",
-      "open-source"
+      "open-source",
+      "git-version-control"
     ],
     "relatedTerms": [
       "dev-043",
@@ -1285,7 +1295,8 @@
     "difficulty": 2,
     "tags": [
       "software-dev",
-      "version-control"
+      "version-control",
+      "git-version-control"
     ],
     "relatedTerms": [
       "dev-047",
