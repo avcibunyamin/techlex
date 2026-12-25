@@ -132,6 +132,13 @@ check('fewer than 3 usable distractors returns null', () => {
   expectEqual(buildClozeQuestion(PACK[0], small, 1), null, 'too few distractors');
 });
 
+check('a pack word spelled like the masked form is no distractor: it would fit the blank as well', () => {
+  const pack = [card('p-1', 'shoot', 'She shot the ball.', 'verb'), card('p-2', 'Shot', '', 'noun'), ...PACK.slice(1, 4).map((t, i) => ({ ...t, id: `q-${i}` }))];
+  for (let seed = 1; seed <= 20; seed++) {
+    if (buildClozeQuestion(pack[0], pack, seed)?.options.some((o) => o.term === 'Shot')) throw new Error(`"Shot" offered for "She ___ the ball" (seed ${seed})`);
+  }
+});
+
 check('contractions with ASCII or smart apostrophes are not split at the apostrophe', () => {
   expectMasked(
     "They can't wait, so help if you can.",

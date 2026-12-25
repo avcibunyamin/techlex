@@ -444,7 +444,9 @@ export function buildClozeQuestion(
 ): ClozeQuestion | null {
   const mask = maskTermInSentence(target.translations?.en?.example ?? '', target.term);
   if (!mask) return null;
-  const choice = buildChoiceOptions(target, packTerms, seed);
+  // "She ___ the ball" asks for "shoot", but the pack's own "shot" would fit the blank as well.
+  const answerKey = normalize(mask.answerForm);
+  const choice = buildChoiceOptions(target, packTerms.filter((t) => normalize(t.term.trim()) !== answerKey), seed);
   if (!choice) return null;
   return { termId: target.id, masked: mask.masked, answerForm: mask.answerForm, ...choice };
 }
