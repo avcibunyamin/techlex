@@ -12,6 +12,7 @@ import {
   Layers, Trophy, Shield, Crosshair, Code, Network,
 } from 'lucide-react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useTickOnReturn } from '@/lib/use-tick-on-return';
 import { useTranslation } from 'react-i18next';
 import { useAppStore } from '@/lib/store';
 import { useAuth } from '@/lib/useAuth';
@@ -91,6 +92,7 @@ export default function ProfileScreen() {
   }, []);
 
   const [focusTick, setFocusTick] = useState(0);
+  useTickOnReturn(setFocusTick);
   useFocusEffect(
     useCallback(() => {
       focusedRef.current = true;

@@ -31,7 +31,7 @@ export function streakAfterStudy(
   if (!lastStudyDate) return 1;
 
   const difference = getDayDifference(lastStudyDate, studyDate);
-  if (difference <= 0) return currentStreak;
+  if (difference <= 0) return Math.max(1, currentStreak);
   if (difference === 1) return currentStreak + 1;
   return 1;
 }

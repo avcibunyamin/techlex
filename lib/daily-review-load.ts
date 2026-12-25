@@ -3,6 +3,20 @@ export interface LoadablePackLike {
   load?: unknown;
 }
 
+/** The packs that hold a card due at `now`, each once. The others are not needed for Daily Review, and must not hold it up. */
+export function duePackIds(
+  progress: Readonly<Record<string, { nextReview: number } | undefined>>,
+  packIdOfTerm: (termId: string) => string | undefined,
+  now: number
+): string[] {
+  const ids = new Set<string>();
+  for (const [termId, p] of Object.entries(progress)) {
+    const packId = p && p.nextReview <= now ? packIdOfTerm(termId) : undefined;
+    if (packId) ids.add(packId);
+  }
+  return [...ids];
+}
+
 /**
  * Returns the pack IDs referenced by user progress that still need to be
  * loaded before opening Daily Review: packs with progress, a loader, and no

@@ -1,5 +1,6 @@
 import {
   dailyReviewMissingPacks,
+  duePackIds,
   LoadablePackLike,
   resolveDailyReviewLaunchOutcome,
   safeEnsureDailyReviewPacks,
@@ -13,6 +14,15 @@ function check(label: string, condition: boolean): void {
   }
   passed += 1;
 }
+
+check(
+  'only packs with a card due now are asked for, each once',
+  duePackIds(
+    { 'a-1': { nextReview: 5 }, 'a-2': { nextReview: 10 }, 'b-1': { nextReview: 11 }, 'c-1': { nextReview: Number.NaN }, x: { nextReview: 1 } },
+    (id) => (id.includes('-') ? id[0] : undefined),
+    10
+  ).join() === 'a'
+);
 
 function sameList(actual: readonly string[], expected: readonly string[]): boolean {
   if (actual.length !== expected.length) return false;

@@ -30,6 +30,7 @@ import {
   Zap,
 } from 'lucide-react-native';
 import { Stack, useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
+import { useTickOnReturn } from '@/lib/use-tick-on-return';
 import { useTranslation } from 'react-i18next';
 import { useAppStore, MAX_ENERGY, MIN_SCOPED_QUIZ_SIZE } from '@/lib/store';
 import { packIdOfTerm } from '@/data/packs';
@@ -41,7 +42,7 @@ import {
   isStruggling,
   wrongCount,
 } from '@/lib/pack-filter';
-import { dailyReviewMissingPacks } from '@/lib/daily-review-load';
+import { dailyReviewMissingPacks, duePackIds } from '@/lib/daily-review-load';
 import { useTheme } from '@/lib/useTheme';
 import { colors, spacing, radius, typography } from '@/constants/theme';
 import {
@@ -92,6 +93,7 @@ export default function PacksScreen() {
   } = useAppStore();
 
   const [focusTick, setFocusTick] = useState(0);
+  useTickOnReturn(setFocusTick);
   const [selectedGroup, setSelectedGroup] = useState<GroupFilter>('all');
   const [studyingPackId, setStudyingPackId] = useState<string | null>(null);
   const [studyTerms, setStudyTerms] = useState<Term[]>([]);
@@ -151,15 +153,6 @@ export default function PacksScreen() {
       })
     : undefined;
   const wordDirStyle = isArabic ? styles.ltrTextRight : styles.ltrText;
-
-  const progressPackIds = useMemo(() => {
-    const ids = new Set<string>();
-    for (const termId of Object.keys(progress)) {
-      const packId = packIdOfTerm(termId);
-      if (packId) ids.add(packId);
-    }
-    return Array.from(ids);
-  }, [progress]);
 
   const hasProgress = useMemo(
     () => Object.values(progress).some((p) => Boolean(p && (p.timesSeen ?? 1) > 0)),
@@ -572,7 +565,7 @@ export default function PacksScreen() {
     if (loadingPackRef.current) return;
 
     const missingPackIds = dailyReviewMissingPacks(
-      progressPackIds,
+      duePackIds(progress, packIdOfTerm, Date.now()),
       packs,
       (id) => getPackTerms(id).length > 0
     );
@@ -606,7 +599,7 @@ export default function PacksScreen() {
         setLoadingPackId(null);
       }
     }
-  }, [progressPackIds, packs, getPackTerms, ensurePacks, startDailyReview]);
+  }, [progress, packs, getPackTerms, ensurePacks, startDailyReview]);
 
   const handleCloseDailyReview = useCallback(() => {
     setDailySession(null);

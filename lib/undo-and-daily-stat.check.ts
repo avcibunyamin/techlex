@@ -2,6 +2,9 @@
 // Dependency-free checks for resolveStreakAfterUndo and incrementDailyStat.
 
 import { resolveStreakAfterUndo, streakAfterStudy, type StreakSnapshot } from './date-utils';
+
+// A phone whose clock ran two days ahead for a moment had its streak ended; studying today is a streak of one again.
+if (streakAfterStudy(0, '2026-05-10', '2026-05-10') !== 1 || streakAfterStudy(4, '2026-05-10', '2026-05-10') !== 4) throw new Error('studying today leaves a streak of at least one');
 import { incrementDailyStat, MAX_DAILY_STATS_DAYS, type DailyStatEntry } from './daily-activity';
 import { getLocalDateString } from './date-utils';
 import { buildChartStatsMap, getChartDateRange } from './weekly-chart';

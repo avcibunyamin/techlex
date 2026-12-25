@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View, ScrollView, Pressable, I18nManager } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useTickOnReturn } from '@/lib/use-tick-on-return';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, ArrowRight, BookOpen, Flame, Zap, Infinity, CheckCircle, RotateCcw, Layers, Sparkles, Trophy } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +27,7 @@ export default function HomeScreen() {
   const { isLoaded, loadData, streak, longestStreak, dailyGoal, todayCount, lastActiveDate, dailyStats, progress, terms, selectedTags, language, energyLevel, hasActivePremium, displayName, getReviewNeededTerms, packs, packsLoaded, activePackId, getDailyReviewQueue, getPackProgress, refillEnergy, refreshStreak } = useAppStore();
   const isPremium = hasActivePremium();
   const [focusTick, setFocusTick] = useState(0);
+  useTickOnReturn(setFocusTick);
 
   useEffect(() => {
     if (!isLoaded) loadData();

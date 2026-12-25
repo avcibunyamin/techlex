@@ -3,11 +3,13 @@ import { StyleSheet, View, Text, Pressable, TouchableOpacity, I18nManager } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { X, RotateCcw, BookOpen, Zap, Infinity, Flame, ChevronRight } from 'lucide-react-native';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useTickOnReturn } from '@/lib/use-tick-on-return';
 import { useTranslation } from 'react-i18next';
 import { StudyDeck, useAppStore } from '@/lib/store';
 import { packIdOfTerm } from '@/data/packs';
 import {
   dailyReviewMissingPacks,
+  duePackIds,
   resolveDailyReviewLaunchOutcome,
   safeEnsureDailyReviewPacks,
 } from '@/lib/daily-review-load';
@@ -56,6 +58,7 @@ export default function LearnScreen() {
   const [dailyTerms, setDailyTerms] = useState<Term[]>([]);
   const [dailyTotal, setDailyTotal] = useState(0);
   const [focusTick, setFocusTick] = useState(0);
+  useTickOnReturn(setFocusTick);
   const [restartCount, setRestartCount] = useState(0);
   const [dailyLoadError, setDailyLoadError] = useState(false);
   const [loadingDaily, setLoadingDaily] = useState(false);
@@ -263,14 +266,8 @@ export default function LearnScreen() {
     if (loadingDailyRef.current) return;
 
     const state = useAppStore.getState();
-    const progressPackIds: string[] = [];
-    for (const termId of Object.keys(state.progress)) {
-      const packId = packIdOfTerm(termId);
-      if (packId) progressPackIds.push(packId);
-    }
-
     const missingPackIds = dailyReviewMissingPacks(
-      progressPackIds,
+      duePackIds(state.progress, packIdOfTerm, Date.now()),
       state.packs,
       (id) => state.getPackTerms(id).length > 0
     );
