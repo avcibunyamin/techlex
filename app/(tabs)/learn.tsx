@@ -66,6 +66,7 @@ export default function LearnScreen() {
   const lastBlurStateRef = useRef<{
     studyDeck: StudyDeck | null;
     reviewMode: boolean;
+    progress: object;
   } | null>(null);
   const mountedRef = useRef(true);
   const focusedRef = useRef(false);
@@ -203,6 +204,17 @@ export default function LearnScreen() {
       : lastPack.title[getTermLanguage(language)]
     : null;
 
+  // Snapshot the queue so the deck does not reset after every swipe.
+  const openDailySession = useCallback(() => {
+    const queue = useAppStore.getState().getDailyReviewQueue();
+    setStudyDeck(null);
+    setReviewMode(false);
+    setDailyLoadError(false);
+    setDailyTerms(queue.items);
+    setDailyTotal(queue.totalDue);
+    setPhase('daily');
+  }, [setStudyDeck, setReviewMode]);
+
   useFocusEffect(
     useCallback(() => {
       focusedRef.current = true;
@@ -238,29 +250,23 @@ export default function LearnScreen() {
         if (refocus.shouldRestart) {
           setRestartCount((n) => n + 1);
         }
+        // The packs screen has the same daily review: cards done there meanwhile must not come a second time.
+        if (refocus.phase === 'daily' && lastBlurStateRef.current.progress !== useAppStore.getState().progress) {
+          openDailySession();
+        }
       }
       return () => {
         focusedRef.current = false;
         cancelPendingDailyLoad();
-        const { studyDeck: blurStudyDeck, reviewMode: blurReviewMode } = useAppStore.getState();
+        const { studyDeck: blurStudyDeck, reviewMode: blurReviewMode, progress: blurProgress } = useAppStore.getState();
         lastBlurStateRef.current = {
           studyDeck: blurStudyDeck,
           reviewMode: blurReviewMode,
+          progress: blurProgress,
         };
       };
-    }, [refillEnergy, refreshStreak, cancelPendingDailyLoad])
+    }, [refillEnergy, refreshStreak, cancelPendingDailyLoad, openDailySession])
   );
-
-  // Snapshot the queue so the deck does not reset after every swipe.
-  const openDailySession = useCallback(() => {
-    const queue = useAppStore.getState().getDailyReviewQueue();
-    setStudyDeck(null);
-    setReviewMode(false);
-    setDailyLoadError(false);
-    setDailyTerms(queue.items);
-    setDailyTotal(queue.totalDue);
-    setPhase('daily');
-  }, [setStudyDeck, setReviewMode]);
 
   const startDailyReview = useCallback(async (): Promise<void> => {
     if (loadingDailyRef.current) return;
