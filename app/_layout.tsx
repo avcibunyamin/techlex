@@ -3,7 +3,8 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments }
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef, useCallback } from 'react';
-import { StatusBar, View, ActivityIndicator, AppState as RNAppState, AppStateStatus, Platform } from 'react-native';
+import { Alert, StatusBar, View, ActivityIndicator, AppState as RNAppState, AppStateStatus, Platform } from 'react-native';
+import { webAlert } from '@/lib/web-alert';
 import 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useAppStore } from '@/lib/store';
@@ -45,6 +46,10 @@ const CustomLight = {
     primary: colors.accent,
   },
 };
+
+if (Platform.OS === 'web') {
+  Alert.alert = (title, message, buttons) => webAlert(window, title, message, buttons);
+}
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
