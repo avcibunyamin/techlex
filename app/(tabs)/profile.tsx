@@ -435,7 +435,7 @@ export default function ProfileScreen() {
                 {tr('profile.level')} {levelInfo.level}
               </Text>
               <Text style={[typography.footnote, { color: t.textTertiary }]}>
-                {xp.toLocaleString()} XP  ·  {tr('profile.league.' + league.id)}
+                {xp.toLocaleString(localeMap[language])} XP  ·  {tr('profile.league.' + league.id)}
               </Text>
             </View>
           </View>

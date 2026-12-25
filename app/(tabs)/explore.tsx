@@ -216,6 +216,8 @@ export default function ExploreScreen() {
   const [queryInput, setQueryInput] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [isLoadingPacks, setIsLoadingPacks] = useState(false);
+  const [searchPacksFailed, setSearchPacksFailed] = useState(false);
+  const [savedPacksFailed, setSavedPacksFailed] = useState(false);
   const [isStartingSavedStudy, setIsStartingSavedStudy] = useState(false);
   const [savedStudyError, setSavedStudyError] = useState<string | null>(null);
   const [showAllSaved, setShowAllSaved] = useState(false);
@@ -269,6 +271,7 @@ export default function ExploreScreen() {
       requestedPackIds: requestedBookmarkPacksRef.current,
     });
     if (packIdsToLoad.length === 0) return;
+    setSavedPacksFailed(false);
     for (const packId of packIdsToLoad) {
       requestedBookmarkPacksRef.current.add(packId);
     }
@@ -282,6 +285,7 @@ export default function ExploreScreen() {
       for (const packId of failedIds) {
         requestedBookmarkPacksRef.current.delete(packId);
       }
+      setSavedPacksFailed(failedIds.length > 0);
     };
     void ensurePacks(packIdsToLoad).then(clearFailedPacks, () => clearFailedPacks(false));
   }, [bookmarkedIds, focusTick, getTermById, getPackTerms, ensurePacks]);
@@ -542,6 +546,7 @@ export default function ExploreScreen() {
     let cancelled = false;
     const runId = ++loadRunIdRef.current;
     setIsLoadingPacks(true);
+    setSearchPacksFailed(false);
 
     void loadSearchPacksInBatches({
       packIds,
@@ -550,9 +555,10 @@ export default function ExploreScreen() {
       batchSize: GLOBAL_SEARCH_PACK_BATCH_SIZE,
       exhaustedPackIds: exhaustedPackIdsRef.current,
       shouldCancel: () => cancelled || !focusedRef.current || loadRunIdRef.current !== runId,
-    }).finally(() => {
+    }).then(() => {
       if (!cancelled && loadRunIdRef.current === runId) {
         setIsLoadingPacks(false);
+        setSearchPacksFailed(exhaustedPackIdsRef.current.size > 0);
       }
     });
 
@@ -560,6 +566,31 @@ export default function ExploreScreen() {
       cancelled = true;
     };
   }, [shouldLoadPacks, packs, ensurePacks, getPackTerms, focusTick]);
+
+  // Both loads run again when focusTick changes.
+  const packLoadErrorRow = (
+    <View
+      style={[
+        styles.loadingPacksRow,
+        { backgroundColor: t.bgSubtle, borderColor: t.border, flexDirection: rowDir },
+      ]}
+      accessibilityLiveRegion="polite"
+    >
+      <Text style={[typography.footnote, { color: t.dangerText, flex: 1 }, textDirStyle]}>
+        {tr('packs.loadError')}
+      </Text>
+      <Pressable
+        onPress={() => {
+          exhaustedPackIdsRef.current.clear();
+          setFocusTick((n) => n + 1);
+        }}
+        hitSlop={12}
+        accessibilityRole="button"
+      >
+        <Text style={[typography.footnote, { color: accent, fontWeight: '600' }]}>{tr('quiz.retry')}</Text>
+      </Pressable>
+    </View>
+  );
 
   const searchResult = useMemo(
     () => searchGlobalTerms(searchSources, progress, effectiveQuery, GLOBAL_SEARCH_LIMIT),
@@ -668,7 +699,7 @@ export default function ExploreScreen() {
                   {tr('explore.loadingPacks')}
                 </Text>
               </View>
-            ) : null
+            ) : searchPacksFailed ? packLoadErrorRow : null
           }
           renderItem={({ item }) => {
             const isMastered = item.box !== null && item.box >= 3;
@@ -755,7 +786,7 @@ export default function ExploreScreen() {
             ) : null
           }
           ListEmptyComponent={
-            isLoadingPacks ? null : (
+            isLoadingPacks || searchPacksFailed ? null : (
               <View style={styles.emptySearch}>
                 <Text style={[typography.body, { color: t.textTertiary }, textDirStyle]}>
                   {tr('home.noResults', { query: effectiveQuery.trim() })}
@@ -974,7 +1005,7 @@ export default function ExploreScreen() {
                   </View>
                 )}
 
-                {savedWordsView.showLoadingRow && (
+                {savedWordsView.showLoadingRow && (savedPacksFailed ? packLoadErrorRow : (
                   <View
                     style={[
                       styles.loadingPacksRow,
@@ -996,7 +1027,7 @@ export default function ExploreScreen() {
                       {tr('explore.loadingPacks')}
                     </Text>
                   </View>
-                )}
+                ))}
 
                 {savedWordsView.showActions && (
                 <View style={styles.savedQuizWrap}>
@@ -1065,7 +1096,7 @@ export default function ExploreScreen() {
                       {savedStudyError}
                     </Text>
                   )}
-                  {!canQuizSaved && (
+                  {!canQuizSaved && !savedWordsView.hasPendingPacks && (
                     <Text style={[typography.footnote, { color: t.textTertiary }, textDirStyle]}>
                       {tr('explore.savedNeedMore', { count: MIN_SCOPED_QUIZ_SIZE })}
                     </Text>
