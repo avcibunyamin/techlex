@@ -1,5 +1,6 @@
 // Run: npx tsx lib/word-data.check.ts
 // Checks over the shipped words and categories.
+import tr from './i18n/locales/tr.json';
 import assert from 'node:assert';
 
 import { categories } from '../data/categories';
@@ -57,6 +58,7 @@ const written = [...terms, ...packWords].map((w) => ({
   id: w.id,
   text: `${w.translations.tr.definition} ${w.translations.tr.example}`.toLocaleLowerCase('tr'),
 }));
+written.push({ id: 'tr.json', text: JSON.stringify(tr).toLocaleLowerCase('tr') });   // the interface as well
 assert.deepStrictEqual(written.filter((w) => WRITTEN_APART.test(w.text)).map((w) => w.id), [], 'compounds TDK writes apart');
 assert.deepStrictEqual(written.filter((w) => NEEDS_CIRCUMFLEX.test(w.text)).map((w) => w.id), [], 'words TDK writes with a circumflex');
 
