@@ -609,7 +609,12 @@ export default function LearnScreen() {
 
         <View style={[styles.headerRight, { flexDirection: rowDir }]}>
           {streak > 0 && (
-            <View style={[styles.energyChip, { backgroundColor: t.bgElevated, borderColor: t.border }]}>
+            <View
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={tr('home.streak', { count: streak })}
+              style={[styles.energyChip, { backgroundColor: t.bgElevated, borderColor: t.border }]}
+            >
               <Flame size={14} color={colors.warning} strokeWidth={1.8} />
               <Text style={[typography.subhead, { color: t.warningText, fontWeight: '600' }]}>
                 {streak}
@@ -617,7 +622,12 @@ export default function LearnScreen() {
             </View>
           )}
 
-          <View style={[styles.energyChip, { backgroundColor: t.bgElevated, borderColor: t.border }]}>
+          <View
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel={`${tr('profile.energy')}: ${isPremium ? tr('profile.unlimited') : `${energyLevel}/30`}`}
+            style={[styles.energyChip, { backgroundColor: t.bgElevated, borderColor: t.border }]}
+          >
             {isPremium
               ? <Infinity size={14} color={accent} strokeWidth={1.8} />
               : <Zap size={14} color={energyLevel > 0 ? colors.warning : colors.danger} strokeWidth={1.8} />}

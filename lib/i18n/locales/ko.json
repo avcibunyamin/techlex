@@ -521,6 +521,7 @@
   "speech": {
     "playTerm": "{{term}} 발음 듣기",
     "playExample": "예문 듣기",
+    "failed": "소리를 재생할 수 없습니다",
     "rateLabel": "말하기 속도",
     "rateNormal": "보통",
     "rateSlow": "느리게"

@@ -530,6 +530,7 @@
   "speech": {
     "playTerm": "Play pronunciation of {{term}}",
     "playExample": "Play the example sentence",
+    "failed": "The sound cannot be played",
     "rateLabel": "Speech speed",
     "rateNormal": "Normal",
     "rateSlow": "Slow"

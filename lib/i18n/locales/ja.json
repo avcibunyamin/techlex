@@ -521,6 +521,7 @@
   "speech": {
     "playTerm": "{{term}} の発音を聞く",
     "playExample": "例文を聞く",
+    "failed": "音声を再生できません",
     "rateLabel": "読み上げ速度",
     "rateNormal": "標準",
     "rateSlow": "ゆっくり"

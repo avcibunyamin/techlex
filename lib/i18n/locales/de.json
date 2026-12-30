@@ -530,6 +530,7 @@
   "speech": {
     "playTerm": "Aussprache von {{term}} anhören",
     "playExample": "Beispielsatz anhören",
+    "failed": "Der Ton kann nicht abgespielt werden",
     "rateLabel": "Sprechtempo",
     "rateNormal": "Normal",
     "rateSlow": "Langsam"

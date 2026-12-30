@@ -532,6 +532,7 @@
   "speech": {
     "playTerm": "Ouvir a pronúncia de {{term}}",
     "playExample": "Ouvir a frase de exemplo",
+    "failed": "Não é possível reproduzir o som",
     "rateLabel": "Velocidade da fala",
     "rateNormal": "Normal",
     "rateSlow": "Lenta"

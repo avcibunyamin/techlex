@@ -566,6 +566,7 @@
   "speech": {
     "playTerm": "استمع إلى نطق {{term}}",
     "playExample": "استمع إلى الجملة المثال",
+    "failed": "يتعذر تشغيل الصوت",
     "rateLabel": "سرعة النطق",
     "rateNormal": "عادية",
     "rateSlow": "بطيئة"

@@ -99,8 +99,13 @@ export default function WeeklyChart({ period = 'daily', today }: Props) {
     return getDayLabel(dateStr, language);
   }
 
+  // The bars are a picture: a screen reader gets the numbers behind them instead of the bare day names.
+  const spoken = chartData
+    .map((d) => `${getLabel(d.date)}: ${tr('home.chart_swipes')} ${d.swipes}, ${tr('home.chart_quiz')} ${d.quizCorrect}`)
+    .join('. ');
+
   return (
-    <View style={styles.container}>
+    <View style={styles.container} accessible accessibilityRole="image" accessibilityLabel={spoken}>
       <View style={styles.chartRow}>
         <Svg width={chartWidth} height={CHART_HEIGHT}>
           {chartData.map((d, i) => {

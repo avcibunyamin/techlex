@@ -521,6 +521,7 @@
   "speech": {
     "playTerm": "{{term}} telaffuzunu dinle",
     "playExample": "Örnek cümleyi dinle",
+    "failed": "Ses çalınamıyor",
     "rateLabel": "Konuşma hızı",
     "rateNormal": "Normal",
     "rateSlow": "Yavaş"

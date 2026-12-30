@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View, Pressable, I18nManager } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text, View, Pressable, I18nManager } from 'react-native';
 // Gesture-handler Pressable: inside a card's GestureDetector it claims the touch, so the
 // card's tap (flip) gesture does not also fire or cancel the press on iOS.
 import { Pressable as GesturePressable } from 'react-native-gesture-handler';
@@ -60,9 +60,12 @@ interface SpeakButtonProps {
 
 export default function SpeakButton({ text, accessibilityLabel, size = 18, onPressIn, onError, tabIndex }: SpeakButtonProps) {
   const { colors: t, accent } = useTheme();
+  const { t: tr } = useTranslation();
   const rate = useAppStore((s) => s.speechRate);
   const available = useSpeechAvailability();
   const [speaking, setSpeaking] = useState(false);
+  // The last press made no sound. The button says so and can still be pressed again.
+  const [failed, setFailed] = useState(false);
   const mounted = useRef(true);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const doneRef = useRef<(() => void) | null>(null);
@@ -89,6 +92,11 @@ export default function SpeakButton({ text, accessibilityLabel, size = 18, onPre
   useEffect(() => {
     doneRef.current?.();
   }, [text]);
+
+  // On its own: the voice list may arrive while the first press is already speaking.
+  useEffect(() => {
+    setFailed(false);
+  }, [text, available]);
 
   const handlePress = useCallback(() => {
     const trimmed = text.trim();
@@ -123,6 +131,7 @@ export default function SpeakButton({ text, accessibilityLabel, size = 18, onPre
     doneRef.current = done;
     activeButtonDone = done;
     setSpeaking(true);
+    setFailed(false);
     // Fallback timer fires only if onDone/onError never arrives.
     timerId = setTimeout(done, estimateFallbackTimeoutMs(trimmed, rate));
     timerRef.current = timerId;
@@ -131,14 +140,19 @@ export default function SpeakButton({ text, accessibilityLabel, size = 18, onPre
       onDone: done,
       onError: () => {
         done();
+        if (mounted.current) {
+          setFailed(true);
+          AccessibilityInfo.announceForAccessibility(tr('speech.failed'));
+        }
         onError?.();
       },
     });
-  }, [text, rate, onError, clearTimer]);
+  }, [text, rate, onError, clearTimer, tr]);
 
   const noVoice = available === false;
+  const silent = noVoice || failed;
   const disabled = noVoice || text.trim().length === 0;
-  const Icon = noVoice ? VolumeX : Volume2;
+  const Icon = silent ? VolumeX : Volume2;
   const color = disabled ? t.textMuted : speaking ? accent : t.textTertiary;
 
   return (
@@ -148,7 +162,7 @@ export default function SpeakButton({ text, accessibilityLabel, size = 18, onPre
       disabled={disabled}
       hitSlop={10}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={silent ? `${accessibilityLabel}. ${tr('speech.failed')}` : accessibilityLabel}
       accessibilityState={{ disabled }}
       aria-disabled={disabled}
       tabIndex={tabIndex}
