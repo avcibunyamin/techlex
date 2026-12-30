@@ -11,8 +11,7 @@ import { useAppStore } from '@/lib/store';
 import { useAuth } from '@/lib/useAuth';
 import { useTheme } from '@/lib/useTheme';
 import { colors } from '@/constants/theme';
-import '@/lib/i18n';
-import { loadSavedLanguage } from '@/lib/i18n';
+import i18n, { changeLanguage, loadSavedLanguage } from '@/lib/i18n';
 import SyncConflictModal from '@/components/SyncConflictModal';
 
 export { ErrorBoundary } from 'expo-router';
@@ -90,7 +89,13 @@ function RootLayoutNav() {
   const isSyncConflict = useAppStore(s => s.isSyncConflict);
   const isCheckingSync = useAppStore(s => s.isCheckingSync);
   const isResettingPassword = useAppStore(s => s.isResettingPassword);
+  const language = useAppStore(s => s.language);
   const prevUserId = useRef<string | null>(null);
+
+  // The stored language also changes without a tap here (another tab, the account that signs in): the texts follow it.
+  useEffect(() => {
+    if (isLoaded && language && i18n.language !== language) void changeLanguage(language);
+  }, [isLoaded, language]);
 
   // Navigation guard: block routing while sync check, conflict modal, or password reset is active
   useEffect(() => {
