@@ -206,8 +206,8 @@
     "term": "SQL",
     "translations": {
       "tr": {
-        "definition": "Structured Query Language; ilişkisel veritabanlarında veri sorgulamak, eklemek, güncellemek ve silmek için kullanılan standart dildir.",
-        "example": "SQL sorgusu ile veritabanından son 30 günde kayıt olan kullanıcılar listelendi."
+        "definition": "Structured Query Language; ilişkisel veri tabanlarında veri sorgulamak, eklemek, güncellemek ve silmek için kullanılan standart dildir.",
+        "example": "SQL sorgusu ile veri tabanından son 30 günde kayıt olan kullanıcılar listelendi."
       },
       "en": {
         "definition": "Structured Query Language; the standard language for querying, inserting, updating, and deleting data in relational databases.",
@@ -231,8 +231,8 @@
     "term": "NoSQL",
     "translations": {
       "tr": {
-        "definition": "Geleneksel ilişkisel yapıya bağlı olmayan, esnek şemalarla büyük ve değişken veri kümelerini depolamaya uygun veritabanı türüdür.",
-        "example": "MongoDB gibi NoSQL veritabanları, yapılandırılmamış veri depolama için tercih ediliyor."
+        "definition": "Geleneksel ilişkisel yapıya bağlı olmayan, esnek şemalarla büyük ve değişken veri kümelerini depolamaya uygun veri tabanı türüdür.",
+        "example": "MongoDB gibi NoSQL veri tabanları, yapılandırılmamış veri depolama için tercih ediliyor."
       },
       "en": {
         "definition": "A database type not bound to traditional relational structures, suited for storing large and variable datasets with flexible schemas.",
@@ -434,7 +434,7 @@
     "translations": {
       "tr": {
         "definition": "Kullanıcı arayüzleri ve tek sayfalık uygulamalar geliştirmek için kullanılan, öğrenmesi kolay ve esnek bir JavaScript çerçevesidir.",
-        "example": "Küçük projeler için Vue, hızlı prototipleme imkanı sağlıyor."
+        "example": "Küçük projeler için Vue, hızlı prototipleme imkânı sağlıyor."
       },
       "en": {
         "definition": "A flexible and easy-to-learn JavaScript framework used for building user interfaces and single-page applications.",
@@ -534,8 +534,8 @@
     "term": "ORM",
     "translations": {
       "tr": {
-        "definition": "Object-Relational Mapping; veritabanı tablolarını programlama dilindeki nesnelere eşleyerek SQL yazmadan veritabanı işlemleri yapmayı sağlayan araçtır.",
-        "example": "ORM sayesinde SQL yazmadan veritabanındaki kullanıcı kayıtlarını sorgulayabiliyoruz."
+        "definition": "Object-Relational Mapping; veri tabanı tablolarını programlama dilindeki nesnelere eşleyerek SQL yazmadan veri tabanı işlemleri yapmayı sağlayan araçtır.",
+        "example": "ORM sayesinde SQL yazmadan veri tabanındaki kullanıcı kayıtlarını sorgulayabiliyoruz."
       },
       "en": {
         "definition": "Object-Relational Mapping; a tool that maps database tables to objects in a programming language, enabling database operations without writing raw SQL.",
@@ -736,7 +736,7 @@
     "translations": {
       "tr": {
         "definition": "Sık erişilen verilerin hızlı erişilebilir bir katmanda geçici olarak saklanarak performansı artırma tekniğidir.",
-        "example": "Redis caching katmanı sayesinde veritabanı sorgu sayısı yüzde 70 azaldı."
+        "example": "Redis caching katmanı sayesinde veri tabanı sorgu sayısı yüzde 70 azaldı."
       },
       "en": {
         "definition": "A technique of temporarily storing frequently accessed data in a fast-access layer to improve performance.",
@@ -786,7 +786,7 @@
     "term": "CRUD",
     "translations": {
       "tr": {
-        "definition": "Create, Read, Update, Delete; veritabanı ve uygulama geliştirmede temel veri işleme operasyonlarının kısaltmasıdır.",
+        "definition": "Create, Read, Update, Delete; veri tabanı ve uygulama geliştirmede temel veri işleme operasyonlarının kısaltmasıdır.",
         "example": "Admin paneli, kullanıcılar için tam CRUD işlemleri sunuyor."
       },
       "en": {
@@ -811,7 +811,7 @@
     "term": "Query",
     "translations": {
       "tr": {
-        "definition": "Veritabanından belirli verileri almak, filtrelemek veya işlemek için yazılan sorgudur.",
+        "definition": "Veri tabanından belirli verileri almak, filtrelemek veya işlemek için yazılan sorgudur.",
         "example": "Performans sorunu yaşayan query optimize edilerek çalışma süresi 5 saniyeden 200 milisaniyeye düşürüldü."
       },
       "en": {
@@ -835,7 +835,7 @@
     "term": "Index",
     "translations": {
       "tr": {
-        "definition": "Veritabanında sorguların daha hızlı çalışmasını sağlamak için oluşturulan, verilere hızlı erişim yapısıdır.",
+        "definition": "Veri tabanında sorguların daha hızlı çalışmasını sağlamak için oluşturulan, verilere hızlı erişim yapısıdır.",
         "example": "Kullanıcı tablosundaki e-posta sütununa index eklenerek arama sorguları hızlandırıldı."
       },
       "en": {
@@ -860,7 +860,7 @@
     "term": "Primary Key",
     "translations": {
       "tr": {
-        "definition": "Veritabanı tablosundaki her kaydı benzersiz şekilde tanımlayan sütun veya sütun kombinasyonudur.",
+        "definition": "Veri tabanı tablosundaki her kaydı benzersiz şekilde tanımlayan sütun veya sütun kombinasyonudur.",
         "example": "Her kullanıcı kaydı, benzersiz bir user_id primary key ile tanımlanıyor."
       },
       "en": {
@@ -908,7 +908,7 @@
     "term": "Normalization",
     "translations": {
       "tr": {
-        "definition": "Veritabanındaki veri tekrarını azaltmak ve veri bütünlüğünü sağlamak için tabloları yapılandırma sürecidir.",
+        "definition": "Veri tabanındaki veri tekrarını azaltmak ve veri bütünlüğünü sağlamak için tabloları yapılandırma sürecidir.",
         "example": "Normalization uygulanarak müşteri adresleri ayrı bir tabloya taşındı ve veri tekrarı önlendi."
       },
       "en": {
@@ -933,7 +933,7 @@
     "term": "Transaction",
     "translations": {
       "tr": {
-        "definition": "Veritabanında ya tamamen uygulanan ya da hiç uygulanmayan, bölünmez işlem birimidir. Veri tutarlılığını garanti eder.",
+        "definition": "Veri tabanında ya tamamen uygulanan ya da hiç uygulanmayan, bölünmez işlem birimidir. Veri tutarlılığını garanti eder.",
         "example": "Para transferi sırasında transaction kullanılarak hem gönderen hem alıcı hesabı atomik olarak güncelleniyor."
       },
       "en": {
@@ -957,8 +957,8 @@
     "term": "Schema",
     "translations": {
       "tr": {
-        "definition": "Veritabanının yapısını tanımlayan şemadır; tabloları, sütunları, veri tiplerini ve ilişkileri içerir.",
-        "example": "Yeni özellik için veritabanı schema'sına iki yeni tablo eklendi."
+        "definition": "Veri tabanının yapısını tanımlayan şemadır; tabloları, sütunları, veri tiplerini ve ilişkileri içerir.",
+        "example": "Yeni özellik için veri tabanı schema'sına iki yeni tablo eklendi."
       },
       "en": {
         "definition": "The blueprint that defines the structure of a database, including tables, columns, data types, and relationships.",
@@ -981,7 +981,7 @@
     "term": "Migration",
     "translations": {
       "tr": {
-        "definition": "Veritabanı şemasındaki değişiklikleri (tablo ekleme, sütun değiştirme vb.) sürüm kontrollü ve tekrarlanabilir şekilde uygulayan betiklerdir.",
+        "definition": "Veri tabanı şemasındaki değişiklikleri (tablo ekleme, sütun değiştirme vb.) sürüm kontrollü ve tekrarlanabilir şekilde uygulayan betiklerdir.",
         "example": "Yeni bir sütun eklemek için bir migration dosyası oluşturuldu ve uygulandı."
       },
       "en": {
@@ -1006,7 +1006,7 @@
     "term": "Replication",
     "translations": {
       "tr": {
-        "definition": "Veritabanı verilerinin birden fazla sunucuya kopyalanarak yüksek erişilebilirlik ve yedekleme sağlama sürecidir.",
+        "definition": "Veri tabanı verilerinin birden fazla sunucuya kopyalanarak yüksek erişilebilirlik ve yedekleme sağlama sürecidir.",
         "example": "Database replication sayesinde ana sunucu çöktüğünde yedek sunucu otomatik devreye giriyor."
       },
       "en": {
@@ -1031,11 +1031,11 @@
     "term": "Git",
     "translations": {
       "tr": {
-        "definition": "Yazılım projelerinde kod değişikliklerini izlemek, yönetmek ve işbirliği yapmak için kullanılan dağıtık sürüm kontrol sistemidir.",
+        "definition": "Yazılım projelerinde kod değişikliklerini izlemek, yönetmek ve iş birliği yapmak için kullanılan dağıtık sürüm kontrol sistemidir.",
         "example": "Tüm geliştirme ekibi Git kullanarak aynı kod tabanı üzerinde eş zamanlı çalışabiliyor."
       },
       "en": {
-        "definition": "A distributed version control system used to track, manage code changes, and collaborate on software projects.",
+        "definition": "A distributed version control system used to track and manage code changes and collaborate on software projects.",
         "example": "The entire development team can work simultaneously on the same codebase using Git."
       }
     },
@@ -1107,7 +1107,7 @@
     "term": "Merge",
     "translations": {
       "tr": {
-        "definition": "Farklı branch'lardaki kod değişikliklerini birleştirme işlemidir.",
+        "definition": "Farklı branch'lerdeki kod değişikliklerini birleştirme işlemidir.",
         "example": "Özellik geliştirme tamamlandıktan sonra feature branch, main branch'e merge edildi."
       },
       "en": {
@@ -1132,7 +1132,7 @@
     "term": "Pull Request",
     "translations": {
       "tr": {
-        "definition": "Kod değişikliklerinin ana dala birleştirilmeden önce ekip üyeleri tarafından incelenmesini sağlayan işbirliği mekanizmasıdır.",
+        "definition": "Kod değişikliklerinin ana dala birleştirilmeden önce ekip üyeleri tarafından incelenmesini sağlayan iş birliği mekanizmasıdır.",
         "example": "Geliştirici, yeni özellik için bir pull request açtı ve iki kişinin onayını bekledi."
       },
       "en": {
@@ -1309,7 +1309,7 @@
     "term": "Docker",
     "translations": {
       "tr": {
-        "definition": "Uygulamaları ve bağımlılıklarını izole konteyner'larda paketleyerek her ortamda tutarlı çalışmasını sağlayan platformdur.",
+        "definition": "Uygulamaları ve bağımlılıklarını izole konteynerlerde paketleyerek her ortamda tutarlı çalışmasını sağlayan platformdur.",
         "example": "Uygulama Docker container'ı içinde paketlenerek geliştirme ve production ortamlarında aynı şekilde çalışıyor."
       },
       "en": {
@@ -1564,7 +1564,7 @@
     "translations": {
       "tr": {
         "definition": "Uygulama olaylarını, hataları ve işlemleri kayıt altına alarak hata ayıklama ve analiz için kullanılan süreçtir.",
-        "example": "Merkezi logging sistemi, tüm microservices'lerden gelen logları tek bir yerde topluyor."
+        "example": "Merkezî logging sistemi, tüm microservice'lerden gelen logları tek bir yerde topluyor."
       },
       "en": {
         "definition": "The process of recording application events, errors, and operations for debugging and analysis purposes.",
@@ -1588,7 +1588,7 @@
     "term": "Blue-Green Deployment",
     "translations": {
       "tr": {
-        "definition": "İki özdeş üretim ortamı (mavi ve yeşil) kullanarak kesintisiz dağıtım yapan ve anında geri alma imkanı sunan stratejidir.",
+        "definition": "İki özdeş üretim ortamı (mavi ve yeşil) kullanarak kesintisiz dağıtım yapan ve anında geri alma imkânı sunan stratejidir.",
         "example": "Blue-green deployment ile yeni sürüm yeşil ortamda test edildi ve trafik sorunsuzca yönlendirildi."
       },
       "en": {
@@ -1713,7 +1713,7 @@
     "translations": {
       "tr": {
         "definition": "Birden fazla bileşenin veya modülün birlikte doğru çalışıp çalışmadığını kontrol eden test türüdür.",
-        "example": "Integration test, API'nin veritabanı ile doğru şekilde iletişim kurduğunu doğruladı."
+        "example": "Integration test, API'nin veri tabanı ile doğru şekilde iletişim kurduğunu doğruladı."
       },
       "en": {
         "definition": "A type of test that verifies whether multiple components or modules work correctly together.",
@@ -1811,7 +1811,7 @@
     "translations": {
       "tr": {
         "definition": "Testlerde gerçek bağımlılıkların yerine geçen, beklenen davranışları taklit eden sahte nesnedir.",
-        "example": "Veritabanı çağrıları mock nesne ile simüle edilerek unit test'ler hızla çalıştırılıyor."
+        "example": "Veri tabanı çağrıları mock nesne ile simüle edilerek unit test'ler hızla çalıştırılıyor."
       },
       "en": {
         "definition": "A fake object used in tests to simulate the expected behavior of real dependencies.",
@@ -1834,7 +1834,7 @@
     "term": "Stub",
     "translations": {
       "tr": {
-        "definition": "Testlerde harici bağımlılıkların yerine önceden belirlenmiş yanıtlar döndüren basitleştirilmiş uygulamadır.",
+        "definition": "Testlerde haricî bağımlılıkların yerine önceden belirlenmiş yanıtlar döndüren basitleştirilmiş uygulamadır.",
         "example": "API çağrısı yerine stub kullanılarak test ortamında sabit bir yanıt döndürülüyor."
       },
       "en": {
@@ -1884,7 +1884,7 @@
     "translations": {
       "tr": {
         "definition": "Yeni değişikliklerin mevcut işlevselliği bozmadığını doğrulamak için yapılan test türüdür.",
-        "example": "Her sprint sonunda regression test çalıştırılarak mevcut özelliklerin hala çalıştığı kontrol ediliyor."
+        "example": "Her sprint sonunda regression test çalıştırılarak mevcut özelliklerin hâlâ çalıştığı kontrol ediliyor."
       },
       "en": {
         "definition": "A type of test performed to verify that new changes have not broken existing functionality.",
@@ -2007,8 +2007,8 @@
     "term": "Refactoring",
     "translations": {
       "tr": {
-        "definition": "Yazılımın dış davranışını değiştirmeden iç yapısını iyileştirerek daha okunabilir, bakımı kolay ve verimli hale getirme sürecidir.",
-        "example": "Refactoring sonrasında kod tekrarı azaltıldı ve fonksiyonlar daha anlaşılır hale getirildi."
+        "definition": "Yazılımın dış davranışını değiştirmeden iç yapısını iyileştirerek daha okunabilir, bakımı kolay ve verimli hâle getirme sürecidir.",
+        "example": "Refactoring sonrasında kod tekrarı azaltıldı ve fonksiyonlar daha anlaşılır hâle getirildi."
       },
       "en": {
         "definition": "The process of improving the internal structure of software without changing its external behavior to make it more readable and maintainable.",
@@ -2033,7 +2033,7 @@
     "translations": {
       "tr": {
         "definition": "Yazılım geliştirmede sık karşılaşılan problemlere yönelik kanıtlanmış, yeniden kullanılabilir çözüm şablonlarıdır.",
-        "example": "Singleton design pattern kullanılarak uygulama genelinde tek bir veritabanı bağlantısı yönetiliyor."
+        "example": "Singleton design pattern kullanılarak uygulama genelinde tek bir veri tabanı bağlantısı yönetiliyor."
       },
       "en": {
         "definition": "Proven, reusable solution templates for commonly occurring problems in software development.",
@@ -2133,7 +2133,7 @@
     "term": "Agile",
     "translations": {
       "tr": {
-        "definition": "Yazılım geliştirmede esneklik, müşteri işbirliği ve iteratif teslimatı ön plana çıkaran proje yönetimi yaklaşımıdır.",
+        "definition": "Yazılım geliştirmede esneklik, müşteri iş birliği ve iteratif teslimatı ön plana çıkaran proje yönetimi yaklaşımıdır.",
         "example": "Agile metodolojisine geçtikten sonra ekip müşteri geri bildirimlerine daha hızlı yanıt verebiliyor."
       },
       "en": {
@@ -2159,7 +2159,7 @@
     "translations": {
       "tr": {
         "definition": "Agile çerçevesinde çalışan, sabit süreli iterasyonlar (sprint) ve günlük toplantılarla yazılım geliştirmeyi organize eden yönetim çerçevesidir.",
-        "example": "Scrum çerçevesinde iki haftalık sprint'ler halinde çalışarak her sprint sonunda çalışan bir ürün sunuyoruz."
+        "example": "Scrum çerçevesinde iki haftalık sprint'ler hâlinde çalışarak her sprint sonunda çalışan bir ürün sunuyoruz."
       },
       "en": {
         "definition": "An Agile framework that organizes software development through fixed-length iterations (sprints) and daily meetings.",
@@ -2285,7 +2285,7 @@
     "term": "Library",
     "translations": {
       "tr": {
-        "definition": "Belirli işlevleri gerçekleştiren, yeniden kullanılabilir kod parçalarından oluşan ve projelere dahil edilen yazılım paketidir.",
+        "definition": "Belirli işlevleri gerçekleştiren, yeniden kullanılabilir kod parçalarından oluşan ve projelere dâhil edilen yazılım paketidir.",
         "example": "Tarih işlemleri için moment.js library'si projeye eklendi."
       },
       "en": {
@@ -2310,7 +2310,7 @@
     "term": "Package Manager",
     "translations": {
       "tr": {
-        "definition": "Yazılım projelerindeki harici kütüphane ve bağımlılıkları indirme, güncelleme ve yönetme işlemlerini otomatikleştiren araçtır.",
+        "definition": "Yazılım projelerindeki haricî kütüphane ve bağımlılıkları indirme, güncelleme ve yönetme işlemlerini otomatikleştiren araçtır.",
         "example": "npm package manager ile projenin tüm bağımlılıkları tek komutla yükleniyor."
       },
       "en": {
@@ -2335,7 +2335,7 @@
     "term": "Dependency",
     "translations": {
       "tr": {
-        "definition": "Bir yazılım projesinin çalışması için gerekli olan harici kütüphane, araç veya modüldür.",
+        "definition": "Bir yazılım projesinin çalışması için gerekli olan haricî kütüphane, araç veya modüldür.",
         "example": "Güvenlik açığı bulunan bir dependency güncellenerek proje güvenliği sağlandı."
       },
       "en": {
@@ -2359,7 +2359,7 @@
     "term": "Build Tool",
     "translations": {
       "tr": {
-        "definition": "Kaynak kodunu derleme, paketleme ve dağıtıma hazır hale getirme sürecini otomatikleştiren araçtır.",
+        "definition": "Kaynak kodunu derleme, paketleme ve dağıtıma hazır hâle getirme sürecini otomatikleştiren araçtır.",
         "example": "Webpack build tool olarak kullanılarak JavaScript dosyaları optimize edilip tek dosyada birleştiriliyor."
       },
       "en": {

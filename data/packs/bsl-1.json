@@ -50,8 +50,8 @@
     "order": 3,
     "translations": {
       "tr": {
-        "definition": "Özkaynak; bir şirkette sahiplerine ait olan pay. Çoğul 'equities' hisse senetleri anlamına gelir; genel dilde 'hakkaniyet' demektir.",
-        "example": "The founders kept 60 percent of the company's equity. (Kurucular şirketin özkaynağının yüzde 60'ını elinde tuttu.)"
+        "definition": "Öz kaynak; bir şirkette sahiplerine ait olan pay. Çoğul 'equities' hisse senetleri anlamına gelir; genel dilde 'hakkaniyet' demektir.",
+        "example": "The founders kept 60 percent of the company's equity. (Kurucular şirketin öz kaynağının yüzde 60'ını elinde tuttu.)"
       },
       "en": {
         "definition": "The value of a company that belongs to its owners; 'equities' means shares, and in general use the word means fairness.",
@@ -310,7 +310,7 @@
     "order": 16,
     "translations": {
       "tr": {
-        "definition": "Yetki; karar verme ya da onay verme hakkı. Ayrıca resmi kurum, makam; çoğulu 'the authorities' yetkililer demektir.",
+        "definition": "Yetki; karar verme ya da onay verme hakkı. Ayrıca resmî kurum, makam; çoğulu 'the authorities' yetkililer demektir.",
         "example": "Only the finance director has the authority to approve this payment. (Bu ödemeyi onaylama yetkisi yalnızca finans direktöründe.)"
       },
       "en": {
@@ -330,7 +330,7 @@
     "order": 17,
     "translations": {
       "tr": {
-        "definition": "Elde etmek, almak; özellikle çaba ya da resmi bir süreç sonunda bir şeye sahip olmak.",
+        "definition": "Elde etmek, almak; özellikle çaba ya da resmî bir süreç sonunda bir şeye sahip olmak.",
         "example": "You must obtain a permit before importing these chemicals. (Bu kimyasalları ithal etmeden önce izin almanız gerekir.)"
       },
       "en": {
@@ -491,7 +491,7 @@
     "translations": {
       "tr": {
         "definition": "Birleşme; iki ya da daha fazla şirketin tek bir şirket hâline gelmesi. 'Mergers and acquisitions' birleşme ve satın almalar demektir.",
-        "example": "The merger created the largest airline in the region. (Birleşme bölgenin en büyük havayolu şirketini ortaya çıkardı.)"
+        "example": "The merger created the largest airline in the region. (Birleşme bölgenin en büyük hava yolu şirketini ortaya çıkardı.)"
       },
       "en": {
         "definition": "The joining of two or more companies into one; 'mergers and acquisitions' covers joining and buying companies.",
@@ -690,8 +690,8 @@
     "order": 35,
     "translations": {
       "tr": {
-        "definition": "Elektrik, su, doğalgaz gibi temel hizmetler ya da bunları sağlayan şirket; çoğulu 'utilities' bu faturaları da anlatır. Ekonomide fayda.",
-        "example": "Rent and utilities make up most of our monthly costs. (Kira ve elektrik-su-doğalgaz giderleri aylık maliyetlerimizin çoğunu oluşturuyor.)"
+        "definition": "Elektrik, su, doğal gaz gibi temel hizmetler ya da bunları sağlayan şirket; çoğulu 'utilities' bu faturaları da anlatır. Ekonomide fayda.",
+        "example": "Rent and utilities make up most of our monthly costs. (Kira ve elektrik-su-doğal gaz giderleri aylık maliyetlerimizin çoğunu oluşturuyor.)"
       },
       "en": {
         "definition": "A basic service such as electricity, water, or gas, or a company that supplies it; in economics, the usefulness or satisfaction gained from something.",
@@ -1290,7 +1290,7 @@
     "order": 65,
     "translations": {
       "tr": {
-        "definition": "Açıklama, kamuyu aydınlatma; bir şirketin mali durumu ya da riskleri gibi bilgileri resmi olarak paylaşması.",
+        "definition": "Açıklama, kamuyu aydınlatma; bir şirketin mali durumu ya da riskleri gibi bilgileri resmî olarak paylaşması.",
         "example": "Listed companies must follow strict disclosure rules. (Borsada işlem gören şirketler sıkı kamuyu aydınlatma kurallarına uymalıdır.)"
       },
       "en": {
@@ -1650,7 +1650,7 @@
     "order": 83,
     "translations": {
       "tr": {
-        "definition": "Düzenleyici kurum; bankacılık, enerji ya da telekom gibi bir sektörün kurallara uymasını denetleyen resmi kuruluş.",
+        "definition": "Düzenleyici kurum; bankacılık, enerji ya da telekom gibi bir sektörün kurallara uymasını denetleyen resmî kuruluş.",
         "example": "The regulator fined the bank for poor customer service. (Düzenleyici kurum, kötü müşteri hizmeti nedeniyle bankaya para cezası verdi.)"
       },
       "en": {
@@ -1990,7 +1990,7 @@
     "order": 100,
     "translations": {
       "tr": {
-        "definition": "Denetçi; bir kurumun hesaplarını ve kayıtlarını resmi olarak inceleyen bağımsız uzman.",
+        "definition": "Denetçi; bir kurumun hesaplarını ve kayıtlarını resmî olarak inceleyen bağımsız uzman.",
         "example": "The auditors asked for copies of every invoice from March. (Denetçiler mart ayına ait her faturanın kopyasını istedi.)"
       },
       "en": {
@@ -2110,7 +2110,7 @@
     "order": 106,
     "translations": {
       "tr": {
-        "definition": "Patent; bir buluşu belirli bir süre yalnızca sahibinin üretip satabilmesini sağlayan resmi hak. Fiil olarak 'patentini almak' anlamına gelir.",
+        "definition": "Patent; bir buluşu belirli bir süre yalnızca sahibinin üretip satabilmesini sağlayan resmî hak. Fiil olarak 'patentini almak' anlamına gelir.",
         "example": "The company filed a patent for its new battery design. (Şirket yeni batarya tasarımı için patent başvurusunda bulundu.)"
       },
       "en": {
@@ -2350,7 +2350,7 @@
     "order": 118,
     "translations": {
       "tr": {
-        "definition": "Makbuz, fiş; bir ödemenin yapıldığını gösteren belge. Resmi dilde 'teslim alma' anlamına da gelir.",
+        "definition": "Makbuz, fiş; bir ödemenin yapıldığını gösteren belge. Resmî dilde 'teslim alma' anlamına da gelir.",
         "example": "Keep the receipt in case you need to return the item. (Ürünü iade etmeniz gerekebileceği için fişi saklayın.)"
       },
       "en": {
@@ -2430,7 +2430,7 @@
     "order": 122,
     "translations": {
       "tr": {
-        "definition": "Açıklamak, ifşa etmek; özellikle gizli ya da resmi olarak bildirilmesi gereken bilgiyi kamuya veya ilgililere duyurmak.",
+        "definition": "Açıklamak, ifşa etmek; özellikle gizli ya da resmî olarak bildirilmesi gereken bilgiyi kamuya veya ilgililere duyurmak.",
         "example": "Listed companies must disclose their directors' pay. (Borsada işlem gören şirketler yöneticilerinin ücretlerini açıklamak zorundadır.)"
       },
       "en": {
@@ -2571,7 +2571,7 @@
     "translations": {
       "tr": {
         "definition": "İstatistik; sayısal verilerin toplanması ve çözümlenmesi bilimi. Çoğul anlamda bu verilerin kendisi.",
-        "example": "Official statistics show a rise in exports. (Resmi istatistikler ihracatta artış olduğunu gösteriyor.)"
+        "example": "Official statistics show a rise in exports. (Resmî istatistikler ihracatta artış olduğunu gösteriyor.)"
       },
       "en": {
         "definition": "The science of collecting and analyzing numerical data; also, the figures themselves.",
@@ -2651,7 +2651,7 @@
     "translations": {
       "tr": {
         "definition": "İttifak, iş ortaklığı; ortak bir amaç için kurumlar arasında yapılan iş birliği.",
-        "example": "The two airlines formed an alliance to share routes. (İki havayolu şirketi hatlarını paylaşmak için bir ittifak kurdu.)"
+        "example": "The two airlines formed an alliance to share routes. (İki hava yolu şirketi hatlarını paylaşmak için bir ittifak kurdu.)"
       },
       "en": {
         "definition": "An agreement between organizations to work together for a shared purpose.",
@@ -2750,7 +2750,7 @@
     "order": 138,
     "translations": {
       "tr": {
-        "definition": "Yetki vermek, onaylamak; bir işin yapılmasına resmi izin vermek.",
+        "definition": "Yetki vermek, onaylamak; bir işin yapılmasına resmî izin vermek.",
         "example": "Only the finance director can authorize payments over $10,000. (10.000 doları aşan ödemeleri yalnızca finans direktörü onaylayabilir.)"
       },
       "en": {
@@ -2870,7 +2870,7 @@
     "order": 144,
     "translations": {
       "tr": {
-        "definition": "Taşıyıcı; yük ya da yolcu taşıyan şirket (nakliye firması, havayolu). Telekomda 'operatör', sigortada 'sigortacı' için de kullanılır.",
+        "definition": "Taşıyıcı; yük ya da yolcu taşıyan şirket (nakliye firması, hava yolu). Telekomda 'operatör', sigortada 'sigortacı' için de kullanılır.",
         "example": "We switched to a cheaper carrier for European deliveries. (Avrupa teslimatları için daha ucuz bir nakliye firmasına geçtik.)"
       },
       "en": {
@@ -3290,7 +3290,7 @@
     "order": 165,
     "translations": {
       "tr": {
-        "definition": "Soru, sorgu; bilgi almak ya da bir şüpheyi gidermek için sorulan soru. Bilişimde veritabanı sorgusu; fiil olarak 'sorgulamak'.",
+        "definition": "Soru, sorgu; bilgi almak ya da bir şüpheyi gidermek için sorulan soru. Bilişimde veri tabanı sorgusu; fiil olarak 'sorgulamak'.",
         "example": "If you have any queries, please contact our support team. (Herhangi bir sorunuz olursa lütfen destek ekibimizle iletişime geçin.)"
       },
       "en": {
@@ -3310,7 +3310,7 @@
     "order": 166,
     "translations": {
       "tr": {
-        "definition": "Saymak, addetmek, uygun görmek; bir şeyi çoğunlukla resmi olarak belli bir nitelikte değerlendirmek.",
+        "definition": "Saymak, addetmek, uygun görmek; bir şeyi çoğunlukla resmî olarak belli bir nitelikte değerlendirmek.",
         "example": "The offer was deemed too risky by the board. (Teklif yönetim kurulu tarafından fazla riskli bulundu.)"
       },
       "en": {
@@ -3530,8 +3530,8 @@
     "order": 177,
     "translations": {
       "tr": {
-        "definition": "İşgücü; bir şirkette ya da ülkede çalışan kişilerin tümü.",
-        "example": "Women make up 45 percent of our workforce. (İşgücümüzün yüzde 45'ini kadınlar oluşturuyor.)"
+        "definition": "İş gücü; bir şirkette ya da ülkede çalışan kişilerin tümü.",
+        "example": "Women make up 45 percent of our workforce. (İş gücümüzün yüzde 45'ini kadınlar oluşturuyor.)"
       },
       "en": {
         "definition": "All the people who work for a company or in a country.",
@@ -3590,7 +3590,7 @@
     "order": 180,
     "translations": {
       "tr": {
-        "definition": "Varant; ileride belirli bir fiyattan hisse alma hakkı veren menkul kıymet. Ayrıca resmi yetki belgesi (ör. arama emri); fiil olarak 'gerektirmek, haklı kılmak'.",
+        "definition": "Varant; ileride belirli bir fiyattan hisse alma hakkı veren menkul kıymet. Ayrıca resmî yetki belgesi (ör. arama emri); fiil olarak 'gerektirmek, haklı kılmak'.",
         "example": "Investors who bought the bonds also received warrants. (Tahvilleri alan yatırımcılar ayrıca varant da aldı.)"
       },
       "en": {
@@ -3810,7 +3810,7 @@
     "order": 191,
     "translations": {
       "tr": {
-        "definition": "Antlaşma; devletler arasında yapılan resmi yazılı anlaşma.",
+        "definition": "Antlaşma; devletler arasında yapılan resmî yazılı anlaşma.",
         "example": "The trade treaty removed tariffs on farm products. (Ticaret antlaşması tarım ürünlerindeki gümrük vergilerini kaldırdı.)"
       },
       "en": {
@@ -3890,8 +3890,8 @@
     "order": 195,
     "translations": {
       "tr": {
-        "definition": "İş insanı, işadamı; ticaretle uğraşan ya da şirket yöneten erkek. Cinsiyet belirtmeyen karşılığı 'businessperson'.",
-        "example": "A local businessman bought the factory. (Yerel bir işadamı fabrikayı satın aldı.)"
+        "definition": "İş insanı, iş adamı; ticaretle uğraşan ya da şirket yöneten erkek. Cinsiyet belirtmeyen karşılığı 'businessperson'.",
+        "example": "A local businessman bought the factory. (Yerel bir iş adamı fabrikayı satın aldı.)"
       },
       "en": {
         "definition": "A man who works in business, especially as an owner or manager; the neutral form is 'businessperson'.",
@@ -4271,7 +4271,7 @@
     "translations": {
       "tr": {
         "definition": "Tazmin etmek, karşılığını ödemek; bir zararı ya da emeği parayla karşılamak. 'compensate for' bir eksikliği telafi etmek demektir.",
-        "example": "The airline will compensate passengers for the delay. (Havayolu şirketi gecikme için yolculara tazminat ödeyecek.)"
+        "example": "The airline will compensate passengers for the delay. (Hava yolu şirketi gecikme için yolculara tazminat ödeyecek.)"
       },
       "en": {
         "definition": "To pay someone for loss, damage, or work; 'compensate for' means to make up for a lack of something.",
@@ -5051,7 +5051,7 @@
     "translations": {
       "tr": {
         "definition": "Geçerli, uygulanabilir; belirli bir durum ya da kişi için söz konusu olan.",
-        "example": "Prices include all applicable taxes. (Fiyatlara geçerli tüm vergiler dahildir.)"
+        "example": "Prices include all applicable taxes. (Fiyatlara geçerli tüm vergiler dâhildir.)"
       },
       "en": {
         "definition": "Relevant to or able to be used in a particular situation or for a particular person.",
@@ -5770,8 +5770,8 @@
     "order": 289,
     "translations": {
       "tr": {
-        "definition": "Demiryolu; trenlerin gittiği hat ya da bu hattı işleten sistem. Amerikan İngilizcesinde 'railroad'.",
-        "example": "Most of our goods are transported by railway. (Mallarımızın çoğu demiryoluyla taşınıyor.)"
+        "definition": "Demir yolu; trenlerin gittiği hat ya da bu hattı işleten sistem. Amerikan İngilizcesinde 'railroad'.",
+        "example": "Most of our goods are transported by railway. (Mallarımızın çoğu demir yoluyla taşınıyor.)"
       },
       "en": {
         "definition": "A track for trains or the system that operates it; 'railroad' in American English.",
@@ -6010,7 +6010,7 @@
     "order": 301,
     "translations": {
       "tr": {
-        "definition": "Pekiştirmek, güçlendirmek; bir fikri, ilişkiyi ya da konumu daha sağlam hale getirmek.",
+        "definition": "Pekiştirmek, güçlendirmek; bir fikri, ilişkiyi ya da konumu daha sağlam hâle getirmek.",
         "example": "The new contract reinforces our position in the European market. (Yeni sözleşme Avrupa pazarındaki konumumuzu güçlendiriyor.)"
       },
       "en": {
@@ -7310,7 +7310,7 @@
     "order": 366,
     "translations": {
       "tr": {
-        "definition": "Basitleştirmek, sadeleştirmek; daha kolay anlaşılır ya da uygulanır hale getirmek.",
+        "definition": "Basitleştirmek, sadeleştirmek; daha kolay anlaşılır ya da uygulanır hâle getirmek.",
         "example": "We have simplified the expense claim process. (Masraf beyan sürecini sadeleştirdik.)"
       },
       "en": {
@@ -7790,8 +7790,8 @@
     "order": 390,
     "translations": {
       "tr": {
-        "definition": "Tüccar, satıcı; ödeme sistemlerinde kartla ödeme kabul eden üye işyeri ('merchant account': üye işyeri hesabı).",
-        "example": "Card fees are charged to the merchant, not the customer. (Kart ücretleri müşteriden değil, üye işyerinden alınır.)"
+        "definition": "Tüccar, satıcı; ödeme sistemlerinde kartla ödeme kabul eden üye iş yeri ('merchant account': üye iş yeri hesabı).",
+        "example": "Card fees are charged to the merchant, not the customer. (Kart ücretleri müşteriden değil, üye iş yerinden alınır.)"
       },
       "en": {
         "definition": "A trader or seller; in payments, a business that accepts card payments ('merchant account').",
@@ -7911,7 +7911,7 @@
     "translations": {
       "tr": {
         "definition": "Olağan durum, norm; ayrıca uyulması beklenen kural ya da standart.",
-        "example": "Remote work has become the norm in our industry. (Uzaktan çalışma sektörümüzde olağan hale geldi.)"
+        "example": "Remote work has become the norm in our industry. (Uzaktan çalışma sektörümüzde olağan hâle geldi.)"
       },
       "en": {
         "definition": "The usual situation, or an accepted standard of behaviour.",
@@ -7970,7 +7970,7 @@
     "order": 399,
     "translations": {
       "tr": {
-        "definition": "Sıkılaştırmak, sıkmak; kuralları, denetimi ya da harcamaları daha sıkı hale getirmek.",
+        "definition": "Sıkılaştırmak, sıkmak; kuralları, denetimi ya da harcamaları daha sıkı hâle getirmek.",
         "example": "The bank has tightened its lending criteria. (Banka kredi verme koşullarını sıkılaştırdı.)"
       },
       "en": {
@@ -8231,7 +8231,7 @@
     "translations": {
       "tr": {
         "definition": "Yol ücreti, bilet ücreti; uçak, tren, otobüs ya da taksi yolculuğu için ödenen para.",
-        "example": "The airline has raised its fares by five percent. (Havayolu bilet ücretlerini yüzde beş artırdı.)"
+        "example": "The airline has raised its fares by five percent. (Hava yolu bilet ücretlerini yüzde beş artırdı.)"
       },
       "en": {
         "definition": "The money paid for a journey by plane, train, bus, or taxi.",
@@ -8430,8 +8430,8 @@
     "order": 422,
     "translations": {
       "tr": {
-        "definition": "İşyeri; insanların çalıştığı yer ve oradaki çalışma ortamı.",
-        "example": "We are committed to a safe workplace. (Güvenli bir işyeri sağlamayı taahhüt ediyoruz.)"
+        "definition": "İş yeri; insanların çalıştığı yer ve oradaki çalışma ortamı.",
+        "example": "We are committed to a safe workplace. (Güvenli bir iş yeri sağlamayı taahhüt ediyoruz.)"
       },
       "en": {
         "definition": "The place where people work and the working environment there.",
@@ -8450,7 +8450,7 @@
     "order": 423,
     "translations": {
       "tr": {
-        "definition": "Yanıltmak; birinin yanlış bir şeye inanmasına yol açmak. Geçmiş zamanı 'misled'dır.",
+        "definition": "Yanıltmak; birinin yanlış bir şeye inanmasına yol açmak. Geçmiş zamanı 'misled'dir.",
         "example": "The advert misled customers about the price. (Reklam fiyat konusunda müşterileri yanılttı.)"
       },
       "en": {
@@ -8730,7 +8730,7 @@
     "order": 437,
     "translations": {
       "tr": {
-        "definition": "Yalnızca, sadece; başka hiç kimse ya da hiçbir şey dahil olmadan.",
+        "definition": "Yalnızca, sadece; başka hiç kimse ya da hiçbir şey dâhil olmadan.",
         "example": "The supplier is solely responsible for any delays. (Gecikmelerden yalnızca tedarikçi sorumludur.)"
       },
       "en": {
@@ -9790,7 +9790,7 @@
     "order": 490,
     "translations": {
       "tr": {
-        "definition": "Koordine etmek, eşgüdümlemek; farklı kişi, ekip ya da faaliyetlerin uyum içinde çalışmasını sağlamak.",
+        "definition": "Koordine etmek, eş güdümlemek; farklı kişi, ekip ya da faaliyetlerin uyum içinde çalışmasını sağlamak.",
         "example": "She coordinates the work of three regional teams. (Üç bölge ekibinin çalışmalarını o koordine ediyor.)"
       },
       "en": {
@@ -11351,7 +11351,7 @@
     "translations": {
       "tr": {
         "definition": "Aracı kurum, komisyonculuk; müşteriler adına hisse ya da sigorta alım satımına aracılık eden şirket veya bunun için alınan ücret.",
-        "example": "He opened an account with an online brokerage. (Bir çevrimiçi aracı kurumda hesap açtı.)"
+        "example": "He opened an account with an online brokerage. (Bir çevrim içi aracı kurumda hesap açtı.)"
       },
       "en": {
         "definition": "A firm that buys and sells shares or insurance for clients, or the fee it charges.",
@@ -12191,7 +12191,7 @@
     "translations": {
       "tr": {
         "definition": "Çoğunlukla 'bail out' kalıbıyla: zor durumdaki bir şirketi ya da bankayı parayla kurtarmak. İsim olarak 'kefalet' anlamına gelir.",
-        "example": "The government refused to bail out the failing airline. (Hükümet batmakta olan havayolunu kurtarmayı reddetti.)"
+        "example": "The government refused to bail out the failing airline. (Hükümet batmakta olan hava yolunu kurtarmayı reddetti.)"
       },
       "en": {
         "definition": "Usually 'bail out': to rescue a company or bank in trouble by giving it money. As a noun, money paid to release someone from custody.",
@@ -13251,7 +13251,7 @@
     "translations": {
       "tr": {
         "definition": "Jet uçak; jet motorlu hızlı uçak. 'Private jet' özel jet, 'jet fuel' jet yakıtıdır.",
-        "example": "The airline has ordered twenty new jets. (Havayolu yirmi yeni jet uçağı sipariş etti.)"
+        "example": "The airline has ordered twenty new jets. (Hava yolu yirmi yeni jet uçağı sipariş etti.)"
       },
       "en": {
         "definition": "A fast aircraft powered by jet engines, as in 'private jet' or 'jet fuel'.",
@@ -13670,7 +13670,7 @@
     "order": 684,
     "translations": {
       "tr": {
-        "definition": "Şirket kuruluşu, tüzel kişilik kazanma; ayrıca bir şeyin başka bir şeye dahil edilmesi. 'Certificate of incorporation' kuruluş belgesidir.",
+        "definition": "Şirket kuruluşu, tüzel kişilik kazanma; ayrıca bir şeyin başka bir şeye dâhil edilmesi. 'Certificate of incorporation' kuruluş belgesidir.",
         "example": "The certificate of incorporation was issued last week. (Şirketin kuruluş belgesi geçen hafta düzenlendi.)"
       },
       "en": {
@@ -13890,7 +13890,7 @@
     "order": 695,
     "translations": {
       "tr": {
-        "definition": "Kıta; Asya, Afrika ya da Avrupa gibi büyük kara parçalarından biri. İngiltere'de 'the Continent' Avrupa anakarasıdır.",
+        "definition": "Kıta; Asya, Afrika ya da Avrupa gibi büyük kara parçalarından biri. İngiltere'de 'the Continent' Avrupa ana karasıdır.",
         "example": "We now have offices on every continent. (Artık her kıtada ofisimiz var.)"
       },
       "en": {
@@ -14431,7 +14431,7 @@
     "translations": {
       "tr": {
         "definition": "Elden çıkarmak, azaltmak; özellikle 'shed jobs' kadro azaltmak, 'shed value' değer kaybetmek. İsim olarak kulübe, depo.",
-        "example": "The airline plans to shed 2,000 jobs over the next year. (Havayolu önümüzdeki yıl 2.000 kişilik kadro azaltmayı planlıyor.)"
+        "example": "The airline plans to shed 2,000 jobs over the next year. (Hava yolu önümüzdeki yıl 2.000 kişilik kadro azaltmayı planlıyor.)"
       },
       "en": {
         "definition": "To get rid of something, especially jobs or value, as in 'shed jobs'; as a noun, a small storage building.",
@@ -14991,7 +14991,7 @@
     "translations": {
       "tr": {
         "definition": "Dalgalanmak; fiyatın, kurun ya da talebin sürekli inip çıkması.",
-        "example": "Raw material costs fluctuate from month to month. (Hammadde maliyetleri aydan aya dalgalanıyor.)"
+        "example": "Raw material costs fluctuate from month to month. (Ham madde maliyetleri aydan aya dalgalanıyor.)"
       },
       "en": {
         "definition": "To rise and fall repeatedly, as prices, exchange rates or demand do.",
@@ -15991,7 +15991,7 @@
     "translations": {
       "tr": {
         "definition": "Özelleştirmek; devlete ait bir şirketi ya da hizmeti özel sektöre satmak. İngiliz yazımı 'privatise'.",
-        "example": "The government plans to privatize the national airline. (Hükümet ulusal havayolunu özelleştirmeyi planlıyor.)"
+        "example": "The government plans to privatize the national airline. (Hükümet ulusal hava yolunu özelleştirmeyi planlıyor.)"
       },
       "en": {
         "definition": "To sell a state-owned company or service to private owners; British spelling 'privatise'.",
@@ -16390,8 +16390,8 @@
     "order": 820,
     "translations": {
       "tr": {
-        "definition": "Uyumlu hale getirmek, hizalamak; hedefleri, stratejileri ya da çıkarları birbiriyle örtüştürmek.",
-        "example": "We need to align our marketing plan with the sales targets. (Pazarlama planımızı satış hedefleriyle uyumlu hale getirmemiz gerekiyor.)"
+        "definition": "Uyumlu hâle getirmek, hizalamak; hedefleri, stratejileri ya da çıkarları birbiriyle örtüştürmek.",
+        "example": "We need to align our marketing plan with the sales targets. (Pazarlama planımızı satış hedefleriyle uyumlu hâle getirmemiz gerekiyor.)"
       },
       "en": {
         "definition": "To bring goals, strategies or interests into agreement with each other.",
@@ -16610,7 +16610,7 @@
     "order": 831,
     "translations": {
       "tr": {
-        "definition": "Alışılmadık biçimde, olağandışı derecede.",
+        "definition": "Alışılmadık biçimde, olağan dışı derecede.",
         "example": "Demand was unusually high in December. (Talep aralıkta alışılmadık derecede yüksekti.)"
       },
       "en": {
@@ -16930,7 +16930,7 @@
     "order": 847,
     "translations": {
       "tr": {
-        "definition": "Açıklığa kavuşturmak, netleştirmek; bir konuyu daha anlaşılır hale getirmek.",
+        "definition": "Açıklığa kavuşturmak, netleştirmek; bir konuyu daha anlaşılır hâle getirmek.",
         "example": "Could you clarify the payment terms in the contract? (Sözleşmedeki ödeme koşullarını netleştirebilir misiniz?)"
       },
       "en": {
@@ -16990,7 +16990,7 @@
     "order": 850,
     "translations": {
       "tr": {
-        "definition": "İstikrara kavuşturmak, dengelemek; dalgalanan bir durumu sabit hale getirmek. İngiliz yazımı 'stabilise'.",
+        "definition": "İstikrara kavuşturmak, dengelemek; dalgalanan bir durumu sabit hâle getirmek. İngiliz yazımı 'stabilise'.",
         "example": "The central bank acted to stabilize the currency. (Merkez bankası para birimini istikrara kavuşturmak için harekete geçti.)"
       },
       "en": {
@@ -17250,7 +17250,7 @@
     "order": 863,
     "translations": {
       "tr": {
-        "definition": "Yasalaştırmak, yürürlüğe koymak; bir tasarıyı resmî olarak yasa haline getirmek.",
+        "definition": "Yasalaştırmak, yürürlüğe koymak; bir tasarıyı resmî olarak yasa hâline getirmek.",
         "example": "The new tax law was enacted in June. (Yeni vergi kanunu haziranda yasalaştı.)"
       },
       "en": {
@@ -17750,7 +17750,7 @@
     "order": 888,
     "translations": {
       "tr": {
-        "definition": "Kapanma, kapatılma; bir işyerinin ya da tesisin faaliyetine son verilmesi.",
+        "definition": "Kapanma, kapatılma; bir iş yerinin ya da tesisin faaliyetine son verilmesi.",
         "example": "The plant closure will affect 300 jobs. (Fabrikanın kapanması 300 kişinin işini etkileyecek.)"
       },
       "en": {
@@ -17771,7 +17771,7 @@
     "translations": {
       "tr": {
         "definition": "Sert biçimde kısmak, büyük ölçüde indirmek; özellikle fiyat, maliyet ya da personel için. İsim olarak eğik çizgi (/).",
-        "example": "The airline slashed fares to win back passengers. (Havayolu yolcuları geri kazanmak için bilet fiyatlarını büyük ölçüde indirdi.)"
+        "example": "The airline slashed fares to win back passengers. (Hava yolu yolcuları geri kazanmak için bilet fiyatlarını büyük ölçüde indirdi.)"
       },
       "en": {
         "definition": "To reduce prices, costs or staff by a large amount; as a noun, the symbol /.",
@@ -18050,7 +18050,7 @@
     "order": 903,
     "translations": {
       "tr": {
-        "definition": "Ara verdikten sonra yeniden başlamak, kaldığı yerden devam etmek. İsim olarak (résumé) ABD'de 'özgeçmiş, CV' demektir.",
+        "definition": "Ara verdikten sonra yeniden başlamak, kaldığı yerden devam etmek. İsim olarak (résumé) ABD'de 'öz geçmiş, CV' demektir.",
         "example": "Trading in the company's shares will resume tomorrow morning. (Şirket hisselerinin işlem görmesi yarın sabah yeniden başlayacak.)"
       },
       "en": {
@@ -19591,7 +19591,7 @@
     "translations": {
       "tr": {
         "definition": "Çaresiz, umutsuz; bir şeye çok büyük ihtiyaç duyan ya da çok kötü durumda olan.",
-        "example": "The airline is in desperate need of new investment. (Havayolu şirketinin yeni yatırıma acilen ihtiyacı var.)"
+        "example": "The airline is in desperate need of new investment. (Hava yolu şirketinin yeni yatırıma acilen ihtiyacı var.)"
       },
       "en": {
         "definition": "Needing something very much, or in a very bad situation with little hope.",

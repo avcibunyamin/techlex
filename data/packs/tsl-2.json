@@ -130,7 +130,7 @@
     "order": 1007,
     "translations": {
       "tr": {
-        "definition": "Yeniden başlamak, kaldığı yerden devam etmek; bir ara veya kesintinin ardından faaliyeti sürdürmek (isim olarak kullanıldığında: özgeçmiş).",
+        "definition": "Yeniden başlamak, kaldığı yerden devam etmek; bir ara veya kesintinin ardından faaliyeti sürdürmek (isim olarak kullanıldığında: öz geçmiş).",
         "example": "Normal train service on the commuter line will resume as soon as track maintenance is completed. (Banliyö hattındaki normal tren seferleri, ray bakımı tamamlanır tamamlanmaz kaldığı yerden devam edecek.)"
       },
       "en": {
@@ -291,7 +291,7 @@
     "translations": {
       "tr": {
         "definition": "Mükemmel, üstün nitelikli, fevkalade; en yüksek kalite veya performans standardında olan.",
-        "example": "Guests praised the boutique hotel for its superb customer service and central location. (Konuklar butik oteli mükemmel müşteri hizmetleri ve merkezi konumu nedeniyle övdü.)"
+        "example": "Guests praised the boutique hotel for its superb customer service and central location. (Konuklar butik oteli mükemmel müşteri hizmetleri ve merkezî konumu nedeniyle övdü.)"
       },
       "en": {
         "definition": "Of the highest quality, degree, or excellence; outstandingly good.",
@@ -611,7 +611,7 @@
     "translations": {
       "tr": {
         "definition": "İflas; bir şirketin veya kişinin borçlarını ödeyemeyecek durumda olduğunun yasal olarak ilan edilmesi.",
-        "example": "Restructuring its long-term debt helped the airline avoid filing for bankruptcy. (Uzun vadeli borçlarını yeniden yapılandırmak, havayolu şirketinin iflas başvurusunda bulunmaktan kurtulmasına yardımcı oldu.)"
+        "example": "Restructuring its long-term debt helped the airline avoid filing for bankruptcy. (Uzun vadeli borçlarını yeniden yapılandırmak, hava yolu şirketinin iflas başvurusunda bulunmaktan kurtulmasına yardımcı oldu.)"
       },
       "en": {
         "definition": "The legal state in which a person or organization cannot repay its debts to creditors.",
@@ -891,7 +891,7 @@
     "translations": {
       "tr": {
         "definition": "Tahliye etmek, boşaltmak; tehlike veya acil durum anında insanları bir binadan ya da bölgeden güvenli bir yere çıkarmak.",
-        "example": "All personnel must evacuate the building immediately via the nearest stairwell when the alarm sounds. (Alarm çaldığında tüm personel en yakın merdiven boşluğunu kullanarak binayı derhal tahliye etmelidir.)"
+        "example": "All personnel must evacuate the building immediately via the nearest stairwell when the alarm sounds. (Alarm çaldığında tüm personel en yakın merdiven boşluğunu kullanarak binayı derhâl tahliye etmelidir.)"
       },
       "en": {
         "definition": "To leave or move people away from a building or area for safety during an emergency.",
@@ -1051,11 +1051,11 @@
     "translations": {
       "tr": {
         "definition": "Kat hizmetlerini, temizlik ve düzen işlerini yürütmek; bir konaklama tesisinin, binanın veya sistemin günlük bakım ve tertibini sağlamak.",
-        "example": "A dedicated team was hired to housekeep the executive suites at the conference hotel. (Konferans otelindeki yönetici süitlerinin temizlik ve düzen işlerini yürütmek üzere özel bir ekip işe alındı.)"
+        "example": "A dedicated team was hired to housekeep for guests in the executive suites. (Yönetici süitlerindeki konukların kat hizmetlerini yürütmek üzere özel bir ekip işe alındı.)"
       },
       "en": {
         "definition": "To manage the cleaning, upkeep, and day-to-day maintenance of a hotel, building, or facility.",
-        "example": "A dedicated team was hired to housekeep the executive suites at the conference hotel."
+        "example": "A dedicated team was hired to housekeep for guests in the executive suites."
       }
     }
   },

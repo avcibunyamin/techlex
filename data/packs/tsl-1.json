@@ -450,7 +450,7 @@
     "order": 23,
     "translations": {
       "tr": {
-        "definition": "Gişe/büro memuru, tezgahtar, resepsiyon görevlisi; ofiste kayıt ve evrak işlerini yürüten veya mağaza/otelde müşterilere doğrudan hizmet veren çalışan.",
+        "definition": "Gişe/büro memuru, tezgâhtar, resepsiyon görevlisi; ofiste kayıt ve evrak işlerini yürüten veya mağaza/otelde müşterilere doğrudan hizmet veren çalışan.",
         "example": "The desk clerk handed the guest a key card and directions to the conference hall. (Resepsiyon görevlisi konuğa bir oda kartı ve konferans salonunun tarifini verdi.)"
       },
       "en": {
@@ -510,8 +510,8 @@
     "order": 26,
     "translations": {
       "tr": {
-        "definition": "Özgeçmiş (CV); iş başvurularında adayın eğitimini, iş deneyimini ve mesleki becerilerini özetleyen belge.",
-        "example": "Interested candidates should upload a cover letter and an updated résumé to the careers portal. (İlgilenen adaylar kariyer portalına bir ön yazı ve güncel özgeçmiş yüklemelidir.)"
+        "definition": "Öz geçmiş (CV); iş başvurularında adayın eğitimini, iş deneyimini ve mesleki becerilerini özetleyen belge.",
+        "example": "Interested candidates should upload a cover letter and an updated résumé to the careers portal. (İlgilenen adaylar kariyer portalına bir ön yazı ve güncel öz geçmiş yüklemelidir.)"
       },
       "en": {
         "definition": "A brief written summary of a job applicant's education, work experience, and qualifications (curriculum vitae).",
@@ -811,7 +811,7 @@
     "translations": {
       "tr": {
         "definition": "Kiralama, kira işlemi veya kiralık ürün/mülk; araç, ekipman ya da konutun belirli bir ücretle geçici olarak kullanılması ('car rental' = araç kiralama).",
-        "example": "The conference package includes projector rental and technical support for the full day. (Konferans paketine tam gün projektör kiralama ve teknik destek dahildir.)"
+        "example": "The conference package includes projector rental and technical support for the full day. (Konferans paketine tam gün projektör kiralama ve teknik destek dâhildir.)"
       },
       "en": {
         "definition": "An arrangement to rent a vehicle, piece of equipment, or property for a fee, or the item that is rented.",
@@ -3210,7 +3210,7 @@
     "order": 161,
     "translations": {
       "tr": {
-        "definition": "Otoyol, ana karayolu; şehirleri ve bölgeleri birbirine bağlayan, yüksek hızlı trafiğe uygun geniş ana yol.",
+        "definition": "Otoyol, ana kara yolu; şehirleri ve bölgeleri birbirine bağlayan, yüksek hızlı trafiğe uygun geniş ana yol.",
         "example": "Roadwork on the northern highway may cause minor delays for delivery trucks this morning. (Kuzey otoyolundaki yol çalışması bu sabah teslimat kamyonları için kısa süreli gecikmelere neden olabilir.)"
       },
       "en": {
@@ -4531,7 +4531,7 @@
     "translations": {
       "tr": {
         "definition": "Kurulum, montaj, tesisat; bir makinenin, donanımın veya yazılımın yerine yerleştirilip kullanıma hazır hâle getirilmesi işlemi.",
-        "example": "The purchase price includes delivery and professional installation of the air-conditioning unit. (Satın alma fiyatına klima ünitesinin teslimatı ve profesyonel montajı dahildir.)"
+        "example": "The purchase price includes delivery and professional installation of the air-conditioning unit. (Satın alma fiyatına klima ünitesinin teslimatı ve profesyonel montajı dâhildir.)"
       },
       "en": {
         "definition": "The act of putting equipment, machinery, or software into position and making it ready to use.",
@@ -5590,7 +5590,7 @@
     "order": 280,
     "translations": {
       "tr": {
-        "definition": "(Bir bilgiyi, adı veya ayrıntıyı yanlışlıkla ya da bilerek) atlamak, dahil etmemek, dışarıda bırakmak (geçmiş zaman ve ortaç biçimi: 'omitted').",
+        "definition": "(Bir bilgiyi, adı veya ayrıntıyı yanlışlıkla ya da bilerek) atlamak, dâhil etmemek, dışarıda bırakmak (geçmiş zaman ve ortaç biçimi: 'omitted').",
         "example": "Please do not omit your policy number when submitting an online insurance claim. (Çevrim içi sigorta hasar talebi gönderirken lütfen poliçe numaranızı atlamayın.)"
       },
       "en": {
@@ -6271,7 +6271,7 @@
     "translations": {
       "tr": {
         "definition": "Kamu hizmeti, fatura gideri, yarar/kullanışlılık; elektrik, su ve doğal gaz gibi temel altyapı hizmetleri (genellikle çoğul: 'utilities') veya bir ürünün sağladığı pratik fayda.",
-        "example": "The monthly office rent includes heating and water, but electricity and other utility charges are billed separately. (Aylık ofis kirasına ısınma ve su dahildir; ancak elektrik ve diğer fatura giderleri ayrı faturalandırılır.)"
+        "example": "The monthly office rent includes heating and water, but electricity and other utility charges are billed separately. (Aylık ofis kirasına ısınma ve su dâhildir; ancak elektrik ve diğer fatura giderleri ayrı faturalandırılır.)"
       },
       "en": {
         "definition": "An essential public service such as electricity, water, or natural gas (often plural: 'utilities'), or the practical usefulness of a product.",
@@ -6291,7 +6291,7 @@
     "translations": {
       "tr": {
         "definition": "Hediye çeki, kupon, konaklama/hizmet belgesi; belirli bir mal veya hizmetin bedelinin ödendiğini gösteren ya da indirim sağlayan basılı veya dijital fiş.",
-        "example": "The airline gave each delayed passenger a meal voucher valid at any airport restaurant. (Havayolu şirketi, gecikme yaşayan her yolcuya havalimanındaki tüm restoranlarda geçerli bir yemek kuponu verdi.)"
+        "example": "The airline gave each delayed passenger a meal voucher valid at any airport restaurant. (Hava yolu şirketi, gecikme yaşayan her yolcuya havalimanındaki tüm restoranlarda geçerli bir yemek kuponu verdi.)"
       },
       "en": {
         "definition": "A printed or digital coupon or certificate that can be exchanged for specific goods or services or used for a discount.",
@@ -6511,7 +6511,7 @@
     "translations": {
       "tr": {
         "definition": "Çorba; et, sebze veya tahılların suda kaynatılmasıyla hazırlanan sıvı yemek.",
-        "example": "The lunch special at the bistro includes a bowl of vegetable soup and a fresh salad. (Bistrodaki öğle yemeği menüsüne bir kâse sebze çorbası ve taze salata dahildir.)"
+        "example": "The lunch special at the bistro includes a bowl of vegetable soup and a fresh salad. (Bistrodaki öğle yemeği menüsüne bir kâse sebze çorbası ve taze salata dâhildir.)"
       },
       "en": {
         "definition": "A liquid dish made by boiling meat, vegetables, or grains in stock or water.",
@@ -6670,7 +6670,7 @@
     "order": 334,
     "translations": {
       "tr": {
-        "definition": "Şerit, dar yol, kulvar; karayolunda taşıtlar veya bisikletler için çizgilerle ayrılmış bölüm ('traffic/bus/bike lane'), dar sokak ya da yüzme havuzu/koşu pisti kulvarı.",
+        "definition": "Şerit, dar yol, kulvar; kara yolunda taşıtlar veya bisikletler için çizgilerle ayrılmış bölüm ('traffic/bus/bike lane'), dar sokak ya da yüzme havuzu/koşu pisti kulvarı.",
         "example": "The right lane of the bridge will be closed overnight for resurfacing work. (Köprünün sağ şeridi, asfalt yenileme çalışması nedeniyle gece boyunca kapalı olacaktır.)"
       },
       "en": {
@@ -7031,7 +7031,7 @@
     "translations": {
       "tr": {
         "definition": "Klima ('air conditioner') veya saç kremi/bakım ürünü; ortam havasını soğutup nemini düzenleyen cihaz ya da saçı yumuşatan kozmetik ürün.",
-        "example": "Technicians will service the central air conditioner on the third floor this Saturday morning. (Teknisyenler bu cumartesi sabahı üçüncü kattaki merkezi klimanın bakımını yapacak.)"
+        "example": "Technicians will service the central air conditioner on the third floor this Saturday morning. (Teknisyenler bu cumartesi sabahı üçüncü kattaki merkezî klimanın bakımını yapacak.)"
       },
       "en": {
         "definition": "An appliance that cools and dehumidifies indoor air (as in 'air conditioner'), or a cosmetic product applied after shampooing to soften hair.",
@@ -7551,7 +7551,7 @@
     "translations": {
       "tr": {
         "definition": "Yönetici, idareci; bir kurumun, bölümün ya da bilgisayar/ağ sisteminin ('system/network administrator') günlük işleyişinden sorumlu görevli.",
-        "example": "Contact the network administrator if you cannot log in to the internal file server. (Dahilî dosya sunucusuna giriş yapamıyorsanız ağ yöneticisiyle iletişime geçin.)"
+        "example": "Contact the network administrator if you cannot log in to the internal file server. (Dâhilî dosya sunucusuna giriş yapamıyorsanız ağ yöneticisiyle iletişime geçin.)"
       },
       "en": {
         "definition": "A person responsible for managing the daily operations of an organization, department, or computer system (such as a 'system administrator').",
@@ -8671,7 +8671,7 @@
     "translations": {
       "tr": {
         "definition": "Özür; bir hata, gecikme veya aksaklık nedeniyle duyulan üzüntüyü belirten söz ya da yazılı açıklama.",
-        "example": "The airline issued a formal apology and meal vouchers to passengers affected by the flight cancellation. (Havayolu şirketi, uçuş iptalinden etkilenen yolculara resmî bir özür yayımladı ve yemek kuponları verdi.)"
+        "example": "The airline issued a formal apology and meal vouchers to passengers affected by the flight cancellation. (Hava yolu şirketi, uçuş iptalinden etkilenen yolculara resmî bir özür yayımladı ve yemek kuponları verdi.)"
       },
       "en": {
         "definition": "A spoken or written expression of regret for a mistake, delay, or inconvenience caused.",
@@ -9050,7 +9050,7 @@
     "order": 453,
     "translations": {
       "tr": {
-        "definition": "Tepsi, tabla, hazne; yemek ve içecek taşımaya yarayan düz tepsi ya da ofiste evrak ve yazıcı kağıdı koyulan tabla ('document/paper tray').",
+        "definition": "Tepsi, tabla, hazne; yemek ve içecek taşımaya yarayan düz tepsi ya da ofiste evrak ve yazıcı kâğıdı koyulan tabla ('document/paper tray').",
         "example": "Please load letter-size paper into the lower tray of the copy machine. (Lütfen fotokopi makinesinin alt tepsisine Letter boyutunda kâğıt yerleştirin.)"
       },
       "en": {
@@ -9251,7 +9251,7 @@
     "translations": {
       "tr": {
         "definition": "Gezi, günübirlik tur; genellikle bir grup tarafından dinlenme, kültür veya konferans programı kapsamında yapılan kısa gezi.",
-        "example": "Conference delegates can sign up for a guided excursion to the historic harbor on Friday afternoon. (Konferans delegeleri, cuma öğleden sonra tarihi limana yapılacak rehberli geziye kaydolabilir.)"
+        "example": "Conference delegates can sign up for a guided excursion to the historic harbor on Friday afternoon. (Konferans delegeleri, cuma öğleden sonra tarihî limana yapılacak rehberli geziye kaydolabilir.)"
       },
       "en": {
         "definition": "A short journey or day trip arranged for a group of people for leisure, sightseeing, or educational purposes.",
@@ -9370,7 +9370,7 @@
     "order": 469,
     "translations": {
       "tr": {
-        "definition": "Birleşmek, birleştirmek; iki şirketin, departmanın, veri tabanının veya trafik şeridinin tek bir yapı halinde bütünleşmesi.",
+        "definition": "Birleşmek, birleştirmek; iki şirketin, departmanın, veri tabanının veya trafik şeridinin tek bir yapı hâlinde bütünleşmesi.",
         "example": "The two regional airlines plan to merge their operations by the end of the fiscal year. (İki bölgesel hava yolu şirketi, mali yıl sonuna kadar operasyonlarını birleştirmeyi planlıyor.)"
       },
       "en": {
@@ -10210,7 +10210,7 @@
     "order": 511,
     "translations": {
       "tr": {
-        "definition": "Tünel, yer altı geçidi; tepelerin, nehirlerin veya yoğun şehir trafiğinin altından geçen karayolu ya da demiryolu geçidi.",
+        "definition": "Tünel, yer altı geçidi; tepelerin, nehirlerin veya yoğun şehir trafiğinin altından geçen kara yolu ya da demir yolu geçidi.",
         "example": "The new harbor tunnel shortened the bus commute between the island and the financial district. (Yeni liman tüneli, ada ile finans bölgesi arasındaki otobüs yolculuğunu kısalttı.)"
       },
       "en": {
@@ -10530,7 +10530,7 @@
     "order": 527,
     "translations": {
       "tr": {
-        "definition": "Mineral, maden; doğada katı halde bulunan inorganik madde, yer altı zenginliği veya besin ve içme suyundaki yararlı mineral öğesi ('mineral water/resources').",
+        "definition": "Mineral, maden; doğada katı hâlde bulunan inorganik madde, yer altı zenginliği veya besin ve içme suyundaki yararlı mineral öğesi ('mineral water/resources').",
         "example": "Complimentary sparkling mineral water is served in all executive conference rooms. (Tüm üst düzey toplantı odalarında ikram olarak maden suyu sunulur.)"
       },
       "en": {
@@ -10571,7 +10571,7 @@
     "translations": {
       "tr": {
         "definition": "Gereklilik, zorunluluk, temel ihtiyaç; vazgeçilmez olma durumu veya yaşam/iş için zorunlu olan şey ('daily necessities', 'out of necessity').",
-        "example": "Reliable high-speed internet has become an absolute necessity for remote teams. (Güvenilir yüksek hızlı internet, uzaktan çalışan ekipler için mutlak bir zorunluluk haline geldi.)"
+        "example": "Reliable high-speed internet has become an absolute necessity for remote teams. (Güvenilir yüksek hızlı internet, uzaktan çalışan ekipler için mutlak bir zorunluluk hâline geldi.)"
       },
       "en": {
         "definition": "The state of being indispensable, or something that is essential for living or working.",
@@ -11011,7 +11011,7 @@
     "translations": {
       "tr": {
         "definition": "Yaya; bir taşıtta bulunmayıp caddede veya kaldırımda yürüyerek ilerleyen kişi. 'Pedestrian zone/crossing' (yaya bölgesi/geçidi) gibi tamlamalarda sıfat görevinde de kullanılır.",
-        "example": "The city council plans to close the historic market street to vehicle traffic so pedestrians can shop safely. (Belediye meclisi, yayaların güvenle alışveriş yapabilmesi için tarihi çarşı caddesini araç trafiğine kapatmayı planlıyor.)"
+        "example": "The city council plans to close the historic market street to vehicle traffic so pedestrians can shop safely. (Belediye meclisi, yayaların güvenle alışveriş yapabilmesi için tarihî çarşı caddesini araç trafiğine kapatmayı planlıyor.)"
       },
       "en": {
         "definition": "A person walking along a road or in a developed area rather than traveling in a vehicle; also used attributively before nouns.",
@@ -11391,7 +11391,7 @@
     "translations": {
       "tr": {
         "definition": "Kostüm, sahne giysisi; tiyatro, sinema veya kültürel bir etkinlikte belirli bir dönemi ya da karakteri canlandırmak için giyilen kıyafet.",
-        "example": "The theater company hired an experienced tailor to repair the historical costumes before opening night. (Tiyatro topluluğu, prömiyer gecesinden önce tarihi kostümleri onarması için deneyimli bir terzi tuttu.)"
+        "example": "The theater company hired an experienced tailor to repair the historical costumes before opening night. (Tiyatro topluluğu, prömiyer gecesinden önce tarihî kostümleri onarması için deneyimli bir terzi tuttu.)"
       },
       "en": {
         "definition": "A set of clothes worn by an actor or performer for a particular role, or clothing typical of a specific period or festival.",
@@ -12191,11 +12191,11 @@
     "translations": {
       "tr": {
         "definition": "Geçit töreni, kortej; bir kutlama veya etkinlik kapsamında bando ve grupların cadde boyunca yaptığı yürüyüş. Fiil olarak geçit töreniyle yürümek anlamına gelir.",
-        "example": "Several downtown streets will be closed on Saturday morning for the city founder's parade. (Şehir merkezindeki birkaç cadde, cumartesi sabahı kentin kuruluş yıl dönümü geçit töreni nedeniyle trafiğe kapatılacak.)"
+        "example": "Several downtown streets will be closed on Saturday morning for the city's Founders' Day parade. (Şehir merkezindeki birkaç cadde, cumartesi sabahı kentin Kuruluş Günü geçit töreni nedeniyle trafiğe kapatılacak.)"
       },
       "en": {
         "definition": "A public procession held along a street to celebrate a holiday or special event; as a verb, to march or display in a procession.",
-        "example": "Several downtown streets will be closed on Saturday morning for the city founder's parade."
+        "example": "Several downtown streets will be closed on Saturday morning for the city's Founders' Day parade."
       }
     }
   },
@@ -12230,7 +12230,7 @@
     "order": 612,
     "translations": {
       "tr": {
-        "definition": "Parlatmak, cilalamak; mecazi olarak bir sunumu, raporu veya beceriyi son rötuşlarla kusursuz hale getirmek. İsim olarak cila veya ayakkabı boyası anlamına gelir.",
+        "definition": "Parlatmak, cilalamak; mecazi olarak bir sunumu, raporu veya beceriyi son rötuşlarla kusursuz hâle getirmek. İsim olarak cila veya ayakkabı boyası anlamına gelir.",
         "example": "Ms. Lin spent the afternoon helping the interns polish their client presentation slides. (Bayan Lin, öğleden sonrayı stajyerlerin müşteri sunumu slaytlarını kusursuzlaştırmalarına yardım ederek geçirdi.)"
       },
       "en": {
@@ -12690,8 +12690,8 @@
     "order": 635,
     "translations": {
       "tr": {
-        "definition": "Jenerik, markasız, genel; tescilli bir marka adı taşımayan (ürün veya eşdeğer ilaç) ya da belirli bir duruma özel olmayıp genele hitap eden.",
-        "example": "Patients can lower their prescription costs by asking the pharmacist for a generic alternative. (Hastalar, eczacıdan eşdeğer bir alternatif isteyerek reçeteli ilaç masraflarını düşürebilir.)"
+        "definition": "Jenerik, markasız, genel; tescilli bir marka adı taşımayan (ürün veya eş değer ilaç) ya da belirli bir duruma özel olmayıp genele hitap eden.",
+        "example": "Patients can lower their prescription costs by asking the pharmacist for a generic alternative. (Hastalar, eczacıdan eş değer bir alternatif isteyerek reçeteli ilaç masraflarını düşürebilir.)"
       },
       "en": {
         "definition": "Not sold under a specific brand name, especially in reference to medications or consumer goods, or general rather than specific.",
@@ -14371,7 +14371,7 @@
     "translations": {
       "tr": {
         "definition": "Bahçıvan; bahçe, park veya peyzaj alanlarının bakımını yapan kişi.",
-        "example": "The hotel hired a gardener to maintain the lawn and flower beds. (Otel, çimleri ve çiçek tarhlarının bakımını yapması için bir bahçıvan işe aldı.)"
+        "example": "The hotel hired a gardener to maintain the lawn and flower beds. (Otel, çimlerin ve çiçek tarhlarının bakımını yapması için bir bahçıvan işe aldı.)"
       },
       "en": {
         "definition": "A person who takes care of gardens, parks, or landscaped grounds, often as a job.",
@@ -14410,8 +14410,8 @@
     "order": 721,
     "translations": {
       "tr": {
-        "definition": "Dahil, kapsayan; fiyata belirtilen hizmetlerin veya tarihlere başlangıç ve bitiş günlerinin dahil olduğunu gösterir. Ayrıca herkesi kapsayan, dışlamayan.",
-        "example": "The conference package costs $400, inclusive of meals and accommodation. (Konferans paketi yemek ve konaklama dahil 400 dolar.)"
+        "definition": "Dâhil, kapsayan; fiyata belirtilen hizmetlerin veya tarihlere başlangıç ve bitiş günlerinin dâhil olduğunu gösterir. Ayrıca herkesi kapsayan, dışlamayan.",
+        "example": "The conference package costs $400, inclusive of meals and accommodation. (Konferans paketi yemek ve konaklama dâhil 400 dolar.)"
       },
       "en": {
         "definition": "Including all the stated services or costs, or the first and last items of a range; also, not excluding any group of people.",
@@ -15131,7 +15131,7 @@
     "translations": {
       "tr": {
         "definition": "Uyumlu; bir yazılım, cihaz veya sistemin başka bir donanım ya da programla sorunsuz çalışabilmesi durumu.",
-        "example": "Make sure the new accounting plugin is compatible with our existing database software. (Yeni muhasebe eklentisinin mevcut veritabanı yazılımımızla uyumlu olduğundan emin olun.)"
+        "example": "Make sure the new accounting plugin is compatible with our existing database software. (Yeni muhasebe eklentisinin mevcut veri tabanı yazılımımızla uyumlu olduğundan emin olun.)"
       },
       "en": {
         "definition": "Capable of working together smoothly with another device, program, or system without conflict.",
@@ -15451,7 +15451,7 @@
     "translations": {
       "tr": {
         "definition": "Grafikler, görsel tasarımlar; sunumlarda, yazılımlarda veya basılı yayınlarda kullanılan çizim, diyagram ve görsel öğeler.",
-        "example": "Our marketing team updated the brochure with high-resolution graphics and clearer charts. (Pazarlama ekibimiz broşürü yüksek çözünürlüklü grafikler ve daha anlaşılır tablolarla güncelledi.)"
+        "example": "Our marketing team updated the brochure with high-resolution graphics and clearer charts. (Pazarlama ekibimiz broşürü yüksek çözünürlüklü grafikler ve daha anlaşılır şemalarla güncelledi.)"
       },
       "en": {
         "definition": "Visual images, diagrams, and designs produced for presentations, publications, or software.",
@@ -16030,7 +16030,7 @@
     "order": 802,
     "translations": {
       "tr": {
-        "definition": "Bir kurumu, fonu veya süreci yönetmek ve idare etmek; sınav, anket ya da resmi bir programı uygulamak.",
+        "definition": "Bir kurumu, fonu veya süreci yönetmek ve idare etmek; sınav, anket ya da resmî bir programı uygulamak.",
         "example": "The human resources department will administer the annual employee satisfaction survey next week. (İnsan kaynakları departmanı yıllık çalışan memnuniyeti anketini gelecek hafta uygulayacak.)"
       },
       "en": {
@@ -16070,7 +16070,7 @@
     "order": 804,
     "translations": {
       "tr": {
-        "definition": "Antika eşya; geçmiş bir dönemden kalma, nadir bulunduğu ve işçiliğiyle öne çıktığı için yüksek değer taşıyan tarihi nesne.",
+        "definition": "Antika eşya; geçmiş bir dönemden kalma, nadir bulunduğu ve işçiliğiyle öne çıktığı için yüksek değer taşıyan tarihî nesne.",
         "example": "The hotel lobby is decorated with authentic antiques purchased from local auctions. (Otel lobisi, yerel müzayedelerden satın alınan özgün antika eşyalarla dekore edilmiştir.)"
       },
       "en": {
@@ -16111,7 +16111,7 @@
     "translations": {
       "tr": {
         "definition": "Bir mağazadaki ürünleri, kataloğu veya internet sitesini satın alma kararı vermeden önce incelemek, göz atmak.",
-        "example": "Customers can browse our updated product catalog online before visiting the showroom. (Müşteriler teşhir salonunu ziyaret etmeden önce güncellenmiş ürün kataloğumuza çevrimiçi olarak göz atabilirler.)"
+        "example": "Customers can browse our updated product catalog online before visiting the showroom. (Müşteriler teşhir salonunu ziyaret etmeden önce güncellenmiş ürün kataloğumuza çevrim içi olarak göz atabilirler.)"
       },
       "en": {
         "definition": "To look through goods in a store, a catalog, or web pages casually or in search of something of interest.",
@@ -16270,7 +16270,7 @@
     "order": 814,
     "translations": {
       "tr": {
-        "definition": "Diploma; bir okul, üniversite veya mesleki eğitim programının başarıyla tamamlandığını gösteren resmi belge.",
+        "definition": "Diploma; bir okul, üniversite veya mesleki eğitim programının başarıyla tamamlandığını gösteren resmî belge.",
         "example": "Applicants for the technician role must hold a diploma in electrical engineering or a related field. (Teknisyen pozisyonuna başvuranların elektrik mühendisliği veya ilgili bir alanda diplomaya sahip olması gerekir.)"
       },
       "en": {
@@ -16750,7 +16750,7 @@
     "order": 838,
     "translations": {
       "tr": {
-        "definition": "Refleks niteliğinde, kendiliğinden gelişen; üzerinde düşünülmeden ani bir tepki olarak ortaya çıkan veya dilbilgisinde dönüşlü olan.",
+        "definition": "Refleks niteliğinde, kendiliğinden gelişen; üzerinde düşünülmeden ani bir tepki olarak ortaya çıkan veya dil bilgisinde dönüşlü olan.",
         "example": "Cutting the marketing budget is often a reflexive response when companies face a temporary sales slump. (Pazarlama bütçesini kısmak, şirketler geçici bir satış düşüşüyle karşılaştığında genellikle ani bir refleks tepkisidir.)"
       },
       "en": {
@@ -16810,7 +16810,7 @@
     "order": 841,
     "translations": {
       "tr": {
-        "definition": "Çıkartma, yapışkanlı etiket; bir yüzeye yapıştırılmak üzere arka yüzü yapışkanlı olarak üretilen fiyat, uyarı veya tanıtım kağıdı.",
+        "definition": "Çıkartma, yapışkanlı etiket; bir yüzeye yapıştırılmak üzere arka yüzü yapışkanlı olarak üretilen fiyat, uyarı veya tanıtım kâğıdı.",
         "example": "Employees must display a valid parking sticker on their vehicle windshield to enter the company lot. (Çalışanlar şirket otoparkına girebilmek için araçlarının ön camında geçerli bir otopark çıkartması bulundurmalıdır.)"
       },
       "en": {
@@ -16930,7 +16930,7 @@
     "order": 847,
     "translations": {
       "tr": {
-        "definition": "Beklemek; resmi bir kararı, onayı, yanıtı veya sevkiyatı hazır biçimde beklemek.",
+        "definition": "Beklemek; resmî bir kararı, onayı, yanıtı veya sevkiyatı hazır biçimde beklemek.",
         "example": "The construction team is currently awaiting final permit approval from the municipal council. (İnşaat ekibi şu anda belediye meclisinden nihai ruhsat onayını bekliyor.)"
       },
       "en": {
@@ -17030,7 +17030,7 @@
     "order": 852,
     "translations": {
       "tr": {
-        "definition": "Başkan, oturum veya kurul başkanı; bir yönetim kuruluna, komiteye ya da resmi toplantıya liderlik eden ve görüşmeleri yöneten kişi.",
+        "definition": "Başkan, oturum veya kurul başkanı; bir yönetim kuruluna, komiteye ya da resmî toplantıya liderlik eden ve görüşmeleri yöneten kişi.",
         "example": "The chairperson called the annual shareholders' meeting to order at nine o'clock sharp. (Kurul başkanı, yıllık hissedarlar toplantısını tam saat dokuzda başlattı.)"
       },
       "en": {
@@ -17311,7 +17311,7 @@
     "translations": {
       "tr": {
         "definition": "Alışkanlık hâline gelmiş, sürekli tekrarlanan, kronik; düzenli olarak ve çoğu kez farkında olmadan yapılan davranış veya durum.",
-        "example": "Habitual lateness may result in formal disciplinary action according to the employee handbook. (Çalışan el kitabına göre, alışkanlık hâline gelen geç kalma durumu resmi disiplin işlemine yol açabilir.)"
+        "example": "Habitual lateness may result in formal disciplinary action according to the employee handbook. (Çalışan el kitabına göre, alışkanlık hâline gelen geç kalma durumu resmî disiplin işlemine yol açabilir.)"
       },
       "en": {
         "definition": "Done regularly and repeatedly as a settled practice, custom, or habit.",
@@ -17390,7 +17390,7 @@
     "order": 870,
     "translations": {
       "tr": {
-        "definition": "Karton kapaklı kitap; sert cilt yerine esnek kağıt veya karton kapakla basılmış, genellikle daha uygun fiyatlı kitap türü.",
+        "definition": "Karton kapaklı kitap; sert cilt yerine esnek kâğıt veya karton kapakla basılmış, genellikle daha uygun fiyatlı kitap türü.",
         "example": "The bestselling business biography will be released in paperback next month. (Çok satan iş dünyası biyografisinin gelecek ay karton kapaklı baskısı çıkacak.)"
       },
       "en": {
@@ -17490,7 +17490,7 @@
     "order": 875,
     "translations": {
       "tr": {
-        "definition": "Temel ürün, ana kalem; bir bölgenin veya işletmenin sürekli tüketilen ve talep gören başlıca ürünü (ayrıca kağıtları birbirine tutturmaya yarayan zımba teli).",
+        "definition": "Temel ürün, ana kalem; bir bölgenin veya işletmenin sürekli tüketilen ve talep gören başlıca ürünü (ayrıca kâğıtları birbirine tutturmaya yarayan zımba teli).",
         "example": "Rice and wheat remain the primary dietary staples exported by the agricultural cooperative. (Pirinç ve buğday, tarım kooperatifi tarafından ihraç edilen başlıca temel gıda ürünleri olmayı sürdürüyor.)"
       },
       "en": {
@@ -17650,7 +17650,7 @@
     "order": 883,
     "translations": {
       "tr": {
-        "definition": "Boşaltmak, tahliye etmek, ayrılmak; kiralanan bir mülkü, otel odasını, binayı veya resmi bir kadroyu terk ederek kullanıma açık bırakmak.",
+        "definition": "Boşaltmak, tahliye etmek, ayrılmak; kiralanan bir mülkü, otel odasını, binayı veya resmî bir kadroyu terk ederek kullanıma açık bırakmak.",
         "example": "Tenants are required to vacate the office suite by the last day of the lease term. (Kiracıların kira süresinin son gününe kadar ofis katını boşaltması gerekmektedir.)"
       },
       "en": {
@@ -17771,7 +17771,7 @@
     "translations": {
       "tr": {
         "definition": "Mimari; binaların ve yapıların tasarımı, planlanması, üslubu veya inşaat tekniği ile ilgili olan.",
-        "example": "The renovation project preserves the historic building's original architectural features. (Yenileme projesi, tarihi binanın özgün mimari özelliklerini koruyor.)"
+        "example": "The renovation project preserves the historic building's original architectural features. (Yenileme projesi, tarihî binanın özgün mimari özelliklerini koruyor.)"
       },
       "en": {
         "definition": "Relating to the art, style, or practice of designing and constructing buildings.",
@@ -17951,7 +17951,7 @@
     "translations": {
       "tr": {
         "definition": "İletmek, aktarmak, ifade etmek; bir düşünceyi, mesajı veya duyguyu karşı tarafa bildirmek ya da yolcu ve yük taşımak.",
-        "example": "The spokesperson called a press conference to convey the board's official position on the merger. (Sözcü, yönetim kurulunun birleşmeye ilişkin resmi tutumunu iletmek üzere bir basın toplantısı düzenledi.)"
+        "example": "The spokesperson called a press conference to convey the board's official position on the merger. (Sözcü, yönetim kurulunun birleşmeye ilişkin resmî tutumunu iletmek üzere bir basın toplantısı düzenledi.)"
       },
       "en": {
         "definition": "To communicate or make known a message, idea, or feeling, or to transport people or goods from one place to another.",
@@ -17991,7 +17991,7 @@
     "translations": {
       "tr": {
         "definition": "Danışman, rehber; kariyer planlaması, eğitim, psikolojik destek veya hukuk gibi alanlarda kişilere profesyonel yönlendirme yapan uzman.",
-        "example": "University graduates can meet with a career counselor to improve their resumes and interview skills. (Üniversite mezunları, özgeçmişlerini ve mülakat becerilerini geliştirmek için bir kariyer danışmanıyla görüşebilir.)"
+        "example": "University graduates can meet with a career counselor to improve their resumes and interview skills. (Üniversite mezunları, öz geçmişlerini ve mülakat becerilerini geliştirmek için bir kariyer danışmanıyla görüşebilir.)"
       },
       "en": {
         "definition": "A trained professional who gives advice and guidance on personal, career, educational, or legal matters.",
@@ -18051,7 +18051,7 @@
     "translations": {
       "tr": {
         "definition": "Bağımlılık, bağlı olma durumu; faaliyetleri sürdürebilmek için belirli bir kaynağa, tedarikçiye veya desteğe ihtiyaç duyma.",
-        "example": "Diversifying our supplier network will reduce the factory's dependence on a single raw material source. (Tedarikçi ağımızı çeşitlendirmek, fabrikanın tek bir hammadde kaynağına olan bağımlılığını azaltacaktır.)"
+        "example": "Diversifying our supplier network will reduce the factory's dependence on a single raw material source. (Tedarikçi ağımızı çeşitlendirmek, fabrikanın tek bir ham madde kaynağına olan bağımlılığını azaltacaktır.)"
       },
       "en": {
         "definition": "The state of relying on or needing someone or something in order to operate or succeed.",
@@ -18331,7 +18331,7 @@
     "translations": {
       "tr": {
         "definition": "Tehlike, risk unsuru; iş yerinde, trafikte veya çevrede yaralanmaya, hastalığa ya da hasara yol açabilecek durum.",
-        "example": "Factory supervisors must report any potential safety hazard on the assembly line immediately. (Fabrika amirleri, montaj hattındaki her türlü olası güvenlik tehlikesini derhal bildirmelidir.)"
+        "example": "Factory supervisors must report any potential safety hazard on the assembly line immediately. (Fabrika amirleri, montaj hattındaki her türlü olası güvenlik tehlikesini derhâl bildirmelidir.)"
       },
       "en": {
         "definition": "A source of potential danger or risk to health, safety, or property.",
@@ -18370,7 +18370,7 @@
     "order": 919,
     "translations": {
       "tr": {
-        "definition": "Zorunlu, şart, hayati önem taşıyan; göz ardı edilemeyecek kadar önemli ve derhal yerine getirilmesi gereken.",
+        "definition": "Zorunlu, şart, hayati önem taşıyan; göz ardı edilemeyecek kadar önemli ve derhâl yerine getirilmesi gereken.",
         "example": "It is imperative that all clinical trial data be verified before the report is submitted to regulators. (Rapor düzenleyici kurumlara sunulmadan önce tüm klinik araştırma verilerinin doğrulanması zorunludur.)"
       },
       "en": {
@@ -18590,7 +18590,7 @@
     "order": 930,
     "translations": {
       "tr": {
-        "definition": "Dilekçe, toplu imza başvurusu; resmi bir kuruma veya yönetime ortak bir talebi iletmek amacıyla çok sayıda kişinin imzaladığı belge.",
+        "definition": "Dilekçe, toplu imza başvurusu; resmî bir kuruma veya yönetime ortak bir talebi iletmek amacıyla çok sayıda kişinin imzaladığı belge.",
         "example": "Local shopkeepers signed a petition asking the city council to add more pedestrian crosswalks on Main Street. (Yerel esnaf, belediye meclisinden Ana Cadde'ye daha fazla yaya geçidi eklenmesini talep eden bir dilekçe imzaladı.)"
       },
       "en": {
@@ -18671,7 +18671,7 @@
     "translations": {
       "tr": {
         "definition": "Profesyonelce, uzmanlıkla, mesleki olarak; iş etiğine ve yüksek kalite standartlarına uygun biçimde ya da bir meslek kapsamında.",
-        "example": "All customer complaints must be handled calmly and professionally, regardless of the situation. (Durum ne olursa olsun, tüm müşteri şikayetleri sakin ve profesyonelce ele alınmalıdır.)"
+        "example": "All customer complaints must be handled calmly and professionally, regardless of the situation. (Durum ne olursa olsun, tüm müşteri şikâyetleri sakin ve profesyonelce ele alınmalıdır.)"
       },
       "en": {
         "definition": "In a competent, skillful manner that meets business standards, or as part of a paid occupation.",
@@ -18750,7 +18750,7 @@
     "order": 938,
     "translations": {
       "tr": {
-        "definition": "Rafineri, arıtma tesisi; ham petrol, şeker veya maden gibi hammaddelerin işlenerek kullanıma hazır ürünlere dönüştürüldüğü sanayi tesisi.",
+        "definition": "Rafineri, arıtma tesisi; ham petrol, şeker veya maden gibi ham maddelerin işlenerek kullanıma hazır ürünlere dönüştürüldüğü sanayi tesisi.",
         "example": "Scheduled maintenance at the coastal oil refinery will temporarily reduce fuel output this month. (Kıyıdaki petrol rafinerisinde yapılacak planlı bakım, bu ay yakıt üretimini geçici olarak azaltacak.)"
       },
       "en": {

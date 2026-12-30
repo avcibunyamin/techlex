@@ -451,7 +451,7 @@
     "translations": {
       "tr": {
         "definition": "Milliyetçilik, ulusçuluk; ulusal birliği, kimliği ve siyasi egemenliği ön plana çıkaran düşünce akımı.",
-        "example": "Print media played a central role in spreading civic nationalism across nineteenth-century Europe. (Basılı medya, on dokuzuncu yüzyılda Avrupa genelinde yurttaşlık temelli milliyetçiliğin yayılmasında merkezi bir rol oynadı.)"
+        "example": "Print media played a central role in spreading civic nationalism across nineteenth-century Europe. (Basılı medya, on dokuzuncu yüzyılda Avrupa genelinde yurttaşlık temelli milliyetçiliğin yayılmasında merkezî bir rol oynadı.)"
       },
       "en": {
         "definition": "A political ideology and movement emphasizing shared national identity, unity, and self-determination.",
@@ -911,7 +911,7 @@
     "translations": {
       "tr": {
         "definition": "İddiaya göre, görünüşte, sözde; yaygın olarak doğru sanılan ancak yazarın kuşkuyla yaklaştığı durumları belirtir.",
-        "example": "Several supposedly neutral algorithms reproduced historical biases present in the training data. (Sözde tarafsız olan birkaç algoritma, eğitim verilerindeki tarihsel önyargıları yeniden üretti.)"
+        "example": "Several supposedly neutral algorithms reproduced historical biases present in the training data. (Sözde tarafsız olan birkaç algoritma, eğitim verilerindeki tarihsel ön yargıları yeniden üretti.)"
       },
       "en": {
         "definition": "According to general belief or claim, often implying skepticism about whether the statement is actually true.",
@@ -1590,7 +1590,7 @@
     "order": 80,
     "translations": {
       "tr": {
-        "definition": "Koşullu, belirli bir şartın gerçekleşmesine bağlı olan ('conditional on'); dilbilgisi ve mantıkta şart bildiren yapı.",
+        "definition": "Koşullu, belirli bir şartın gerçekleşmesine bağlı olan ('conditional on'); dil bilgisi ve mantıkta şart bildiren yapı.",
         "example": "International loan disbursements were conditional on transparent budget reforms. (Uluslararası kredi ödemeleri şeffaf bütçe reformlarının yapılması koşuluna bağlıydı.)"
       },
       "en": {
@@ -2630,7 +2630,7 @@
     "order": 132,
     "translations": {
       "tr": {
-        "definition": "İşlemci; bilgisayarda komutları yürüten ve verileri işleyen merkezi elektronik birim (CPU); genel anlamda ham maddeyi, gıdayı veya işlemleri işleyen makine ya da kuruluş.",
+        "definition": "İşlemci; bilgisayarda komutları yürüten ve verileri işleyen merkezî elektronik birim (CPU); genel anlamda ham maddeyi, gıdayı veya işlemleri işleyen makine ya da kuruluş.",
         "example": "A low-power processor enabled continuous edge inference on wearable sensors. (Düşük güç tüketimli bir işlemci, giyilebilir sensörlerde kesintisiz uç çıkarıma olanak tanıdı.)"
       },
       "en": {
@@ -2710,7 +2710,7 @@
     "order": 136,
     "translations": {
       "tr": {
-        "definition": "Aşamalı, kademeli olarak ilerleyen (tıpta zamanla ağırlaşan); toplumsal reform yanlısı; ekonomide gelir yükseldikçe oranı artan ('artan oranlı') ve dilbilgisinde süregelen eylemi gösteren; isim olarak reform yanlısı kimse.",
+        "definition": "Aşamalı, kademeli olarak ilerleyen (tıpta zamanla ağırlaşan); toplumsal reform yanlısı; ekonomide gelir yükseldikçe oranı artan ('artan oranlı') ve dil bilgisinde süregelen eylemi gösteren; isim olarak reform yanlısı kimse.",
         "example": "Progressive taxation reduces post-tax disparities more than flat levies do. (Artan oranlı vergilendirme, vergi sonrası gelir farklarını sabit oranlı kesintilerden daha fazla azaltır.)"
       },
       "en": {
@@ -4090,7 +4090,7 @@
     "order": 205,
     "translations": {
       "tr": {
-        "definition": "Denetim, teftiş; mali kayıtların, kurumsal süreçlerin veya klinik uygulamaların bağımsız ve sistematik biçimde incelenmesi; fiil olarak resmi denetim yapmak.",
+        "definition": "Denetim, teftiş; mali kayıtların, kurumsal süreçlerin veya klinik uygulamaların bağımsız ve sistematik biçimde incelenmesi; fiil olarak resmî denetim yapmak.",
         "example": "An external energy audit identified substantial heat loss across older laboratory buildings. (Dış kaynaklı bir enerji denetimi eski laboratuvar binalarında önemli ısı kaybı tespit etti.)"
       },
       "en": {
@@ -4350,7 +4350,7 @@
     "order": 218,
     "translations": {
       "tr": {
-        "definition": "Sömürgeci, kolonyal; bir devletin başka topraklar üzerinde kurduğu sömürge yönetimiyle veya o dönemle ilgili; biyolojide koloni halinde yaşayan organizmalara ilişkin.",
+        "definition": "Sömürgeci, kolonyal; bir devletin başka topraklar üzerinde kurduğu sömürge yönetimiyle veya o dönemle ilgili; biyolojide koloni hâlinde yaşayan organizmalara ilişkin.",
         "example": "Land tenure archives reveal how colonial administrations redrew customary village boundaries. (Toprak mülkiyeti arşivleri sömürge yönetimlerinin geleneksel köy sınırlarını nasıl yeniden çizdiğini ortaya koymaktadır.)"
       },
       "en": {
@@ -4391,7 +4391,7 @@
     "translations": {
       "tr": {
         "definition": "İletişimsel; bilgi, düşünce ve niyet aktarmaya yönelik ya da iletişim kurmaya açık ve istekli.",
-        "example": "Communicative language teaching prioritizes authentic interaction over isolated grammar drills. (İletişimsel dil öğretimi bağlamdan kopuk dilbilgisi alıştırmaları yerine özgün etkileşime öncelik verir.)"
+        "example": "Communicative language teaching prioritizes authentic interaction over isolated grammar drills. (İletişimsel dil öğretimi bağlamdan kopuk dil bilgisi alıştırmaları yerine özgün etkileşime öncelik verir.)"
       },
       "en": {
         "definition": "Relating to the transmission of meaning and interaction through language or signals; also willing and eager to talk or share information.",
@@ -4451,7 +4451,7 @@
     "translations": {
       "tr": {
         "definition": "Yetkin, yeterli, ehil; bir işi başarıyla yürütecek bilgi ve beceriye sahip; hukukta karar vermeye yetkili, biyolojide dışarıdan DNA alabilen veya gelişimsel tepki verebilen.",
-        "example": "Cross-cultural training prepares clinicians to provide culturally competent care. (Kültürlerarası eğitim klinisyenleri kültürel açıdan yetkin sağlık hizmeti sunmaya hazırlar.)"
+        "example": "Cross-cultural training prepares clinicians to provide culturally competent care. (Kültürler arası eğitim klinisyenleri kültürel açıdan yetkin sağlık hizmeti sunmaya hazırlar.)"
       },
       "en": {
         "definition": "Having the necessary skill, knowledge, or ability to perform a task well; in law, legally qualified or authorized, and in biology, able to take up extracellular DNA or respond to a developmental signal.",
@@ -4630,8 +4630,8 @@
     "order": 232,
     "translations": {
       "tr": {
-        "definition": "Korumak, idareli kullanıp israfını önlemek; doğal kaynakları, enerjiyi veya tarihi eserleri zarar görmeden muhafaza etmek; fizik ve biyolojide bir niceliği ya da diziyi değişmeden sürdürmek.",
-        "example": "Drip irrigation systems conserve scarce groundwater during prolonged summer droughts. (Damla sulama sistemleri uzun süreli yaz kuraklıklarında kıt yeraltı suyunu korur.)"
+        "definition": "Korumak, idareli kullanıp israfını önlemek; doğal kaynakları, enerjiyi veya tarihî eserleri zarar görmeden muhafaza etmek; fizik ve biyolojide bir niceliği ya da diziyi değişmeden sürdürmek.",
+        "example": "Drip irrigation systems conserve scarce groundwater during prolonged summer droughts. (Damla sulama sistemleri uzun süreli yaz kuraklıklarında kıt yer altı suyunu korur.)"
       },
       "en": {
         "definition": "To protect natural resources, energy, or cultural artifacts from waste, loss, or harm; in physics and biology, to keep a physical quantity or genetic sequence unchanged.",
@@ -4730,7 +4730,7 @@
     "order": 237,
     "translations": {
       "tr": {
-        "definition": "Kıta, anakara; yeryüzünün okyanuslarla çevrili en büyük kara kütlelerinden her biri; tıpta sıfat olarak idrar veya dışkı tutma kontrolüne sahip olan.",
+        "definition": "Kıta, ana kara; yeryüzünün okyanuslarla çevrili en büyük kara kütlelerinden her biri; tıpta sıfat olarak idrar veya dışkı tutma kontrolüne sahip olan.",
         "example": "Fossil pollen records trace how temperate forests migrated northward across the continent. (Fosil polen kayıtları ılıman ormanların kıta boyunca kuzeye doğru nasıl göç ettiğini izler.)"
       },
       "en": {
@@ -4830,7 +4830,7 @@
     "order": 242,
     "translations": {
       "tr": {
-        "definition": "Eşgüdüm sağlamak, koordine etmek; farklı birimleri, etkinlikleri veya hareketleri uyumlu çalışacak biçimde düzenlemek; isim olarak uzayda konumu belirten koordinat, sıfat olarak eş düzeyli.",
+        "definition": "Eş güdüm sağlamak, koordine etmek; farklı birimleri, etkinlikleri veya hareketleri uyumlu çalışacak biçimde düzenlemek; isim olarak uzayda konumu belirten koordinat, sıfat olarak eş düzeyli.",
         "example": "Regional agencies coordinate flood-warning protocols across shared river basins. (Bölgesel kurumlar ortak nehir havzaları genelinde taşkın uyarı protokollerini koordine eder.)"
       },
       "en": {
@@ -4850,7 +4850,7 @@
     "order": 243,
     "translations": {
       "tr": {
-        "definition": "Eşgüdüm, koordinasyon; farklı kişi, kurum veya süreçlerin ortak bir hedef doğrultusunda uyumlu çalışması, fizyolojide kas ve sinir hareketlerinin dengeli uyumu.",
+        "definition": "Eş güdüm, koordinasyon; farklı kişi, kurum veya süreçlerin ortak bir hedef doğrultusunda uyumlu çalışması, fizyolojide kas ve sinir hareketlerinin dengeli uyumu.",
         "example": "Fine motor coordination improves steadily as cerebellar circuits mature during childhood. (Çocuklukta beyincik devreleri olgunlaştıkça ince motor koordinasyonu düzenli biçimde gelişir.)"
       },
       "en": {
@@ -5131,7 +5131,7 @@
     "translations": {
       "tr": {
         "definition": "Tasvir etmek, betimlemek, resmetmek; bir olguyu, kişiyi veya süreci resim, grafik, model ya da sözcüklerle canlandırıp göstermek.",
-        "example": "Contour lines on topographic maps depict changes in terrain steepness. (Topoğrafik haritalardaki eşyükselti eğrileri arazi eğimindeki değişimleri gösterir.)"
+        "example": "Contour lines on topographic maps depict changes in terrain steepness. (Topoğrafik haritalardaki eş yükselti eğrileri arazi eğimindeki değişimleri gösterir.)"
       },
       "en": {
         "definition": "To represent, portray, or show something through images, diagrams, models, or descriptive language.",
@@ -5550,7 +5550,7 @@
     "order": 278,
     "translations": {
       "tr": {
-        "definition": "Ortaya çıkış, beliriş; yeni bir olgunun, kurumun veya hastalık etkeninin görünür hale gelmesi, karmaşık sistemlerde alt bileşenlerin etkileşiminden yeni üst özelliklerin doğması.",
+        "definition": "Ortaya çıkış, beliriş; yeni bir olgunun, kurumun veya hastalık etkeninin görünür hâle gelmesi, karmaşık sistemlerde alt bileşenlerin etkileşiminden yeni üst özelliklerin doğması.",
         "example": "Overuse of broad-spectrum antibiotics accelerated the emergence of resistant strains. (Geniş spektrumlu antibiyotiklerin aşırı kullanımı dirençli suşların ortaya çıkışını hızlandırdı.)"
       },
       "en": {
@@ -5710,7 +5710,7 @@
     "order": 286,
     "translations": {
       "tr": {
-        "definition": "Uygulamak, yürütmek, yerine getirmek; bir planı, deney protokolünü veya bilgisayar komutunu çalıştırmak, hukukta resmi belgeyi geçerli kılmak ya da idam cezasını infaz etmek.",
+        "definition": "Uygulamak, yürütmek, yerine getirmek; bir planı, deney protokolünü veya bilgisayar komutunu çalıştırmak, hukukta resmî belgeyi geçerli kılmak ya da idam cezasını infaz etmek.",
         "example": "Modern processors can execute billions of floating-point instructions per second. (Modern işlemciler saniyede milyarlarca kayan nokta komutunu çalıştırabilir.)"
       },
       "en": {
@@ -5950,7 +5950,7 @@
     "order": 298,
     "translations": {
       "tr": {
-        "definition": "Resmen, resmi usullere uygun olarak; matematik, mantık ve bilgisayar biliminde ise biçimsel kurallarla ve kesin simgesel tanımlarla.",
+        "definition": "Resmen, resmî usullere uygun olarak; matematik, mantık ve bilgisayar biliminde ise biçimsel kurallarla ve kesin simgesel tanımlarla.",
         "example": "Engineers formally verified the flight-control algorithm before hardware testing began. (Mühendisler donanım testleri başlamadan önce uçuş kontrol algoritmasını biçimsel olarak doğruladı.)"
       },
       "en": {
@@ -5991,7 +5991,7 @@
     "translations": {
       "tr": {
         "definition": "Kurmak, tesis etmek, temelini atmak; bir kurumu, araştırma merkezini veya kuramsal yaklaşımı başlatıp belirli temellere oturtmak ('find' fiilinin geçmiş zamanı 'found' ile karışmaması için listede geniş zaman 3. tekil şahıs biçimiyle yer alır).",
-        "example": "When a university founds an interdisciplinary institute, joint grant proposals typically rise. (Bir üniversite disiplinlerarası bir enstitü kurduğunda ortak proje başvuruları genellikle artar.)"
+        "example": "When a university founds an interdisciplinary institute, joint grant proposals typically rise. (Bir üniversite disiplinler arası bir enstitü kurduğunda ortak proje başvuruları genellikle artar.)"
       },
       "en": {
         "definition": "To establish, set up, or lay the basis of an institution, organization, or theoretical framework (listed in its third-person singular form 'founds' in NAWL to distinguish this verb from the past tense of 'find').",
@@ -6130,8 +6130,8 @@
     "order": 307,
     "translations": {
       "tr": {
-        "definition": "Kütleçekimi, yerçekimi; ayrıca bir durumun, krizin veya kararın taşıdığı büyük ciddiyet, ağırlık ve vahamet.",
-        "example": "Bone density declines noticeably when astronauts spend months in microgravity away from Earth's gravity. (Astronotlar Dünya'nın yerçekiminden uzakta aylarca mikroçekim ortamında kaldığında kemik yoğunluğu belirgin biçimde azalır.)"
+        "definition": "Kütleçekimi, yer çekimi; ayrıca bir durumun, krizin veya kararın taşıdığı büyük ciddiyet, ağırlık ve vahamet.",
+        "example": "Bone density declines noticeably when astronauts spend months in microgravity away from Earth's gravity. (Astronotlar Dünya'nın yer çekiminden uzakta aylarca mikroçekim ortamında kaldığında kemik yoğunluğu belirgin biçimde azalır.)"
       },
       "en": {
         "definition": "The physical force of attraction between masses, especially toward a planet's center; also the extreme seriousness or weight of a situation.",
@@ -6911,7 +6911,7 @@
     "translations": {
       "tr": {
         "definition": "Göç, yer değiştirme; insan topluluklarının veya canlı türlerinin bölgeler arası hareketi; ayrıca hücrelerin, parçacıkların ya da dijital verilerin başka bir ortama aktarımı.",
-        "example": "Rural-to-urban migration reshaped labor markets and housing demand across industrializing nations. (Kırdan kente göç, sanayileşen ülkelerde işgücü piyasalarını ve konut talebini yeniden biçimlendirdi.)"
+        "example": "Rural-to-urban migration reshaped labor markets and housing demand across industrializing nations. (Kırdan kente göç, sanayileşen ülkelerde iş gücü piyasalarını ve konut talebini yeniden biçimlendirdi.)"
       },
       "en": {
         "definition": "Movement of human populations or animal species between regions; also the transfer of cells, particles, or digital systems to a new environment.",
@@ -7111,7 +7111,7 @@
     "translations": {
       "tr": {
         "definition": "Çıplak, örtüsüz veya koruyucu kılıftan yoksun; bilimde mercek ya da optik aygıt kullanmadan ('with the naked eye': çıplak gözle); mecazi olarak gizlenmemiş, apaçık.",
-        "example": "Under dark rural skies, the Andromeda Galaxy is faintly visible to the naked eye. (Karanlık kırsal gökyüzü altında Andromeda Gökadası çıplak gözle soluk biçimde görülebilir.)"
+        "example": "Under dark rural skies, the Andromeda Galaxy is faintly visible to the naked eye. (Karanlık kırsal gökyüzü altında Andromeda Gök adası çıplak gözle soluk biçimde görülebilir.)"
       },
       "en": {
         "definition": "Unclothed or lacking a protective outer layer; in science, unassisted by optical instruments ('to the naked eye'); figuratively, undisguised.",
@@ -7190,7 +7190,7 @@
     "order": 360,
     "translations": {
       "tr": {
-        "definition": "Kişinin geçimini sağladığı düzenli meslek, iş kolu veya uğraş; tarih ve siyaset biliminde bir bölgenin askeri işgali ya da bir mekânda yerleşim.",
+        "definition": "Kişinin geçimini sağladığı düzenli meslek, iş kolu veya uğraş; tarih ve siyaset biliminde bir bölgenin askerî işgali ya da bir mekânda yerleşim.",
         "example": "Epidemiologists adjusted the respiratory risk model for smoking history and hazardous occupation. (Epidemiyologlar, solunum riski modelini sigara geçmişi ve tehlikeli meslek değişkenlerine göre uyarladı.)"
       },
       "en": {
@@ -7911,7 +7911,7 @@
     "translations": {
       "tr": {
         "definition": "Ritüel, ayin, törensel uygulama; kültürel, dinî veya toplumsal anlam taşıyan yerleşik simgesel davranış dizisi (etolojide kalıplaşmış kur/iletişim davranışı); sıfat olarak törensel.",
-        "example": "Shared harvest rituals strengthened cooperative labor ties across neighboring villages. (Ortak hasat ritüelleri, komşu köyler arasındaki imece ve işbirliği bağlarını güçlendirdi.)"
+        "example": "Shared harvest rituals strengthened cooperative labor ties across neighboring villages. (Ortak hasat ritüelleri, komşu köyler arasındaki imece ve iş birliği bağlarını güçlendirdi.)"
       },
       "en": {
         "definition": "A prescribed sequence of symbolic actions performed in cultural, religious, or behavioral contexts; as an adjective, relating to or performed as a rite.",
@@ -8030,7 +8030,7 @@
     "order": 402,
     "translations": {
       "tr": {
-        "definition": "Günah; dini buyruklara veya temel ahlak ilkelerine aykırı sayılan eylem (fiil olarak günah işlemek; matematikte sinüs fonksiyonunun 'sin' kısaltması).",
+        "definition": "Günah; dinî buyruklara veya temel ahlak ilkelerine aykırı sayılan eylem (fiil olarak günah işlemek; matematikte sinüs fonksiyonunun 'sin' kısaltması).",
         "example": "Medieval treatises examined how concepts of sin shaped legal punishment and public penance. (Orta Çağ incelemeleri, günah kavramlarının hukuki cezalandırmayı ve toplumsal kefareti nasıl şekillendirdiğini ele almıştır.)"
       },
       "en": {
@@ -8050,8 +8050,8 @@
     "order": 403,
     "translations": {
       "tr": {
-        "definition": "Bir sistemi, yöntemi veya düşünceyi daha incelikli, karmaşık ve gelişmiş hale getirmek (akademik metinlerde sıkça 'sophisticated' sıfat biçimiyle 'gelişmiş, incelikli'; isim olarak kültürlü, deneyimli kişi).",
-        "example": "High-resolution sensors continue to sophisticate how autonomous vehicles model urban traffic. (Yüksek çözünürlüklü sensörler, otonom araçların kentsel trafiği modelleme biçimini daha da incelikli ve gelişmiş hale getirmeye devam ediyor.)"
+        "definition": "Bir sistemi, yöntemi veya düşünceyi daha incelikli, karmaşık ve gelişmiş hâle getirmek (akademik metinlerde sıkça 'sophisticated' sıfat biçimiyle 'gelişmiş, incelikli'; isim olarak kültürlü, deneyimli kişi).",
+        "example": "High-resolution sensors continue to sophisticate how autonomous vehicles model urban traffic. (Yüksek çözünürlüklü sensörler, otonom araçların kentsel trafiği modelleme biçimini daha da incelikli ve gelişmiş hâle getirmeye devam ediyor.)"
       },
       "en": {
         "definition": "To make a system, method, or idea more refined, complex, and advanced (most often encountered in academic prose in the participial adjective form 'sophisticated'; as a noun, a worldly, cultured person).",
@@ -8431,7 +8431,7 @@
     "translations": {
       "tr": {
         "definition": "İşlem, ticari alım satım veya mali aktarım; bilişimde bölünmez tek bir veri tabanı işlem birimi (çoğul 'transactions' biçimiyle akademik cemiyet bildirileri).",
-        "example": "Cryptographic protocols verify each financial transaction without relying on a central clearinghouse. (Kriptografik protokoller, merkezi bir takas kurumuna ihtiyaç duymadan her mali işlemi doğrular.)"
+        "example": "Cryptographic protocols verify each financial transaction without relying on a central clearinghouse. (Kriptografik protokoller, merkezî bir takas kurumuna ihtiyaç duymadan her mali işlemi doğrular.)"
       },
       "en": {
         "definition": "An instance of buying, selling, or transferring funds or goods; in computing, an indivisible unit of database operations (in plural 'transactions', also published proceedings of a learned society).",
@@ -8671,7 +8671,7 @@
     "translations": {
       "tr": {
         "definition": "Geçerli, sağlam kanıt ve akıl yürütmeye dayanan; araştırma yönteminde hedeflenen yapıyı gerçekten ölçen; hukuken bağlayıcı ve yürürlükte olan.",
-        "example": "Cross-cultural surveys require valid instruments that measure equivalent concepts across languages. (Kültürler arası araştırmalar, farklı dillerde eşdeğer kavramları ölçen geçerli araçlar gerektirir.)"
+        "example": "Cross-cultural surveys require valid instruments that measure equivalent concepts across languages. (Kültürler arası araştırmalar, farklı dillerde eş değer kavramları ölçen geçerli araçlar gerektirir.)"
       },
       "en": {
         "definition": "Logically sound and supported by evidence; in research methodology, accurately measuring the intended construct, and legally acceptable or in force.",
@@ -8690,7 +8690,7 @@
     "order": 435,
     "translations": {
       "tr": {
-        "definition": "Geçerlilik, geçerlik; bir çıkarımın mantıksal doğruluğu, resmi belgenin hukuki yürürlüğü veya bilimsel ölçme aracının hedef olguyu doğru yansıtma derecesi.",
+        "definition": "Geçerlilik, geçerlik; bir çıkarımın mantıksal doğruluğu, resmî belgenin hukuki yürürlüğü veya bilimsel ölçme aracının hedef olguyu doğru yansıtma derecesi.",
         "example": "Independent replication strengthened the external validity of the behavioral findings. (Bağımsız tekrar çalışmaları, davranışsal bulguların dış geçerliliğini güçlendirdi.)"
       },
       "en": {
@@ -8911,7 +8911,7 @@
     "translations": {
       "tr": {
         "definition": "Dizi, düzenli sensör/anten/panel yerleşimi veya geniş çeşitlilik ('a wide array of'); bilişim ve matematikte indeksli veri dizisi (fiil olarak düzenli biçimde sıralamak).",
-        "example": "A phased telescope array captured radio emissions from a distant galaxy cluster. (Eş fazlı bir teleskop dizisi, uzak bir gökada kümesinden gelen radyo yayınımlarını yakaladı.)"
+        "example": "A phased telescope array captured radio emissions from a distant galaxy cluster. (Eş fazlı bir teleskop dizisi, uzak bir gök ada kümesinden gelen radyo yayınımlarını yakaladı.)"
       },
       "en": {
         "definition": "An ordered layout of instruments or panels, or a wide-ranging assortment ('a wide array of'); in computing and mathematics, an indexed sequence of elements (also a verb meaning to arrange systematically).",
@@ -9331,7 +9331,7 @@
     "translations": {
       "tr": {
         "definition": "Sansürlemek, yayın ve iletişim içeriklerini denetleyerek sakıncalı görülen kısımları çıkarmak veya yasaklamak (istatistikte bir olgu süresini kısmen gözlemlemek); isim olarak sansür görevlisi.",
-        "example": "Wartime authorities routinely censored military correspondence to conceal troop movements. (Savaş dönemi makamları, birlik hareketlerini gizlemek amacıyla askeri yazışmaları düzenli olarak sansürledi.)"
+        "example": "Wartime authorities routinely censored military correspondence to conceal troop movements. (Savaş dönemi makamları, birlik hareketlerini gizlemek amacıyla askerî yazışmaları düzenli olarak sansürledi.)"
       },
       "en": {
         "definition": "To examine publications or communications and suppress material deemed sensitive or objectionable (in statistics, to observe an event time only partially); as a noun, an official enforcing censorship.",
@@ -9391,7 +9391,7 @@
     "translations": {
       "tr": {
         "definition": "İri parça, önemli bölüm veya pay; bilişsel psikoloji ve dilbilimde çalışma belleğinde tek birim olarak işlenen anlamlı bilgi kümesi (fiil olarak öğeleri anlamlı kümelere ayırmak).",
-        "example": "Grouping digits into meaningful chunks improves short-term recall accuracy. (Rakamları anlamlı kümeler halinde gruplamak, kısa süreli hatırlama doğruluğunu artırır.)"
+        "example": "Grouping digits into meaningful chunks improves short-term recall accuracy. (Rakamları anlamlı kümeler hâlinde gruplamak, kısa süreli hatırlama doğruluğunu artırır.)"
       },
       "en": {
         "definition": "A thick piece or substantial share; in cognitive psychology and linguistics, a meaningful cluster of items processed as a single unit in working memory (also a verb meaning to group into units).",
@@ -9590,7 +9590,7 @@
     "order": 480,
     "translations": {
       "tr": {
-        "definition": "Kompakt, sıkı yapılı, az yer kaplayan ama işlevsel (topolojide 'kompakt uzay'); fiil olarak presleyip sıkıştırmak; isim olarak devletler veya taraflar arası resmi mutabakat/sözleşme.",
+        "definition": "Kompakt, sıkı yapılı, az yer kaplayan ama işlevsel (topolojide 'kompakt uzay'); fiil olarak presleyip sıkıştırmak; isim olarak devletler veya taraflar arası resmî mutabakat/sözleşme.",
         "example": "Engineers designed a compact spectrometer small enough to fit aboard a nanosatellite. (Mühendisler, bir nano uyduya sığacak kadar küçük ve kompakt bir spektrometre tasarladı.)"
       },
       "en": {
@@ -9610,7 +9610,7 @@
     "order": 481,
     "translations": {
       "tr": {
-        "definition": "Karşılaştırmalı, mukayeseli; farklı toplum, dil veya türleri birlikte incelemeye dayanan; mutlak değil göreli (iktisatta 'comparative advantage'; dilbilgisinde üstünlük derecesi, isim olarak da kullanılır).",
+        "definition": "Karşılaştırmalı, mukayeseli; farklı toplum, dil veya türleri birlikte incelemeye dayanan; mutlak değil göreli (iktisatta 'comparative advantage'; dil bilgisinde üstünlük derecesi, isim olarak da kullanılır).",
         "example": "A comparative analysis of Nordic welfare models revealed distinct pension funding rules. (İskandinav refah modellerinin karşılaştırmalı çözümlemesi, birbirinden farklı emeklilik finansmanı kurallarını ortaya koydu.)"
       },
       "en": {
@@ -9650,7 +9650,7 @@
     "order": 483,
     "translations": {
       "tr": {
-        "definition": "Tamamlamak, bütünlemek; farklı nitelikler katarak bir başka öğenin eksiğini gidermek; isim olarak tamamlayıcı unsur, matematikte küme tümleyeni, dilbilgisinde tümleç veya bağışıklıkta kompleman sistemi.",
+        "definition": "Tamamlamak, bütünlemek; farklı nitelikler katarak bir başka öğenin eksiğini gidermek; isim olarak tamamlayıcı unsur, matematikte küme tümleyeni, dil bilgisinde tümleç veya bağışıklıkta kompleman sistemi.",
         "example": "Qualitative interviews complement survey metrics by revealing participants' underlying reasoning. (Nitel görüşmeler, katılımcıların temel gerekçelerini ortaya koyarak anket ölçümlerini tamamlar.)"
       },
       "en": {
@@ -9830,7 +9830,7 @@
     "order": 492,
     "translations": {
       "tr": {
-        "definition": "Ham, arıtılmamış, doğal halinde bulunan ('crude oil' = ham petrol; isim olarak da kullanılır); istatistik ve epidemiyolojide yaş gibi etkenlere göre düzeltilmemiş ('kaba hız') veya ilkel, kaba.",
+        "definition": "Ham, arıtılmamış, doğal hâlinde bulunan ('crude oil' = ham petrol; isim olarak da kullanılır); istatistik ve epidemiyolojide yaş gibi etkenlere göre düzeltilmemiş ('kaba hız') veya ilkel, kaba.",
         "example": "Epidemiologists adjust crude mortality rates for age before comparing national populations. (Epidemiyologlar, ülke nüfuslarını karşılaştırmadan önce kaba ölüm hızlarını yaş yapısına göre düzeltir.)"
       },
       "en": {
@@ -10230,7 +10230,7 @@
     "order": 512,
     "translations": {
       "tr": {
-        "definition": "Alan, etki sahası; bilgi veya uzmanlık dalı, matematikte bir fonksiyonun tanım kümesi, biyolojide üst alem ya da protein bölgesi ve bilişimde alan adı.",
+        "definition": "Alan, etki sahası; bilgi veya uzmanlık dalı, matematikte bir fonksiyonun tanım kümesi, biyolojide üst âlem ya da protein bölgesi ve bilişimde alan adı.",
         "example": "Transfer learning adapts models trained in one domain to solve tasks in another. (Aktarımlı öğrenme, bir alanda eğitilen modelleri başka bir alandaki görevleri çözmeye uyarlar.)"
       },
       "en": {
@@ -10330,7 +10330,7 @@
     "order": 517,
     "translations": {
       "tr": {
-        "definition": "Elektron; atom çekirdeğinin çevresinde bulunan veya iletkenlerde serbestçe hareket eden temel eksi yüklü atomaltı parçacık.",
+        "definition": "Elektron; atom çekirdeğinin çevresinde bulunan veya iletkenlerde serbestçe hareket eden temel eksi yüklü atom altı parçacık.",
         "example": "The transfer of a single electron can alter a molecule's chemical reactivity. (Tek bir elektronun aktarımı, bir molekülün kimyasal tepkimeye girme eğilimini değiştirebilir.)"
       },
       "en": {
@@ -10570,7 +10570,7 @@
     "order": 529,
     "translations": {
       "tr": {
-        "definition": "Forum, açık tartışma platformu; bilimsel veya toplumsal meselelerin tartışıldığı toplantı ya da çevrimiçi mecra ve Roma kentlerindeki kamusal meydan (çoğulu: 'forums' / 'fora').",
+        "definition": "Forum, açık tartışma platformu; bilimsel veya toplumsal meselelerin tartışıldığı toplantı ya da çevrim içi mecra ve Roma kentlerindeki kamusal meydan (çoğulu: 'forums' / 'fora').",
         "example": "The annual policy forum brings together regulators, clinicians, and patient advocates. (Yıllık politika forumu, düzenleyici kurumları, hekimleri ve hasta savunucularını bir araya getirir.)"
       },
       "en": {
@@ -10950,7 +10950,7 @@
     "order": 548,
     "translations": {
       "tr": {
-        "definition": "Örtük, zımni; açıkça dile getirilmeden veya doğrudan tanımlanmadan bağlam içinde içerilen ya da bilinçdışı biçimde işleyen.",
+        "definition": "Örtük, zımni; açıkça dile getirilmeden veya doğrudan tanımlanmadan bağlam içinde içerilen ya da bilinç dışı biçimde işleyen.",
         "example": "Implicit attitudes can influence hiring decisions even when evaluators endorse fairness. (Örtük tutumlar, değerlendiriciler adaleti savunduğunda bile işe alım kararlarını etkileyebilir.)"
       },
       "en": {
@@ -11231,7 +11231,7 @@
     "translations": {
       "tr": {
         "definition": "Böcek; vücudu baş, göğüs ve karın olmak üzere üç bölümden oluşan, altı bacaklı ve genellikle kanatlı eklembacaklı hayvan.",
-        "example": "Social organization allows an insect such as the honeybee to coordinate foraging across kilometers. (Toplumsal örgütlenme, bal arısı gibi bir böceğin kilometrelerce alanda besin aramayı eşgüdümlemesine olanak tanır.)"
+        "example": "Social organization allows an insect such as the honeybee to coordinate foraging across kilometers. (Toplumsal örgütlenme, bal arısı gibi bir böceğin kilometrelerce alanda besin aramayı eş güdümlemesine olanak tanır.)"
       },
       "en": {
         "definition": "A small six-legged arthropod animal whose body is divided into head, thorax, and abdomen, usually bearing wings.",
@@ -11490,8 +11490,8 @@
     "order": 575,
     "translations": {
       "tr": {
-        "definition": "Dilbilim; insan dilinin ses, biçim, sözdizimi, anlam ve toplumsal bağlam boyutlarını bilimsel yöntemle inceleyen bilim dalı (her zaman tekil fiille kullanılır).",
-        "example": "Computational linguistics combines syntactic theory with statistical models to parse natural text. (Hesaplamalı dilbilim, doğal metni çözümlemek için sözdizimi kuramını istatistiksel modellerle birleştirir.)"
+        "definition": "Dilbilim; insan dilinin ses, biçim, söz dizimi, anlam ve toplumsal bağlam boyutlarını bilimsel yöntemle inceleyen bilim dalı (her zaman tekil fiille kullanılır).",
+        "example": "Computational linguistics combines syntactic theory with statistical models to parse natural text. (Hesaplamalı dilbilim, doğal metni çözümlemek için söz dizimi kuramını istatistiksel modellerle birleştirir.)"
       },
       "en": {
         "definition": "The scientific study of human language, covering sound, structure, meaning, and social context (always takes a singular verb).",
@@ -11610,8 +11610,8 @@
     "order": 581,
     "translations": {
       "tr": {
-        "definition": "Mermer; kireçtaşının yüksek sıcaklık ve basınç altında başkalaşmasıyla oluşan, mimari ve heykelcilikte yaygın kullanılan metamorfik kayaç (ayrıca 'misket').",
-        "example": "High heat and pressure transform sedimentary limestone into crystalline marble. (Yüksek ısı ve basınç, tortul kireçtaşını kristal yapılı mermere dönüştürür.)"
+        "definition": "Mermer; kireç taşının yüksek sıcaklık ve basınç altında başkalaşmasıyla oluşan, mimari ve heykelcilikte yaygın kullanılan metamorfik kayaç (ayrıca 'misket').",
+        "example": "High heat and pressure transform sedimentary limestone into crystalline marble. (Yüksek ısı ve basınç, tortul kireç taşını kristal yapılı mermere dönüştürür.)"
       },
       "en": {
         "definition": "A metamorphic rock formed from recrystallized limestone, widely used in sculpture and architecture (also a small spherical glass ball).",
@@ -12130,7 +12130,7 @@
     "order": 607,
     "translations": {
       "tr": {
-        "definition": "Parçacık, tanecik; maddenin çok küçük bir birimi veya atom altı öğesi; dilbilgisinde çekim almayan küçük işlevsel sözcük veya ilgeç.",
+        "definition": "Parçacık, tanecik; maddenin çok küçük bir birimi veya atom altı öğesi; dil bilgisinde çekim almayan küçük işlevsel sözcük veya ilgeç.",
         "example": "Air filters trap fine dust particles before they reach the lower respiratory tract. (Hava filtreleri, ince toz parçacıklarını alt solunum yollarına ulaşmadan tutar.)"
       },
       "en": {
@@ -12210,7 +12210,7 @@
     "order": 611,
     "translations": {
       "tr": {
-        "definition": "Çoğul; dilbilgisinde birden fazla kişi, nesne veya kavramı gösteren ya da birden çok öğeden oluşan (isim olarak bir sözcüğün çoğul biçimi).",
+        "definition": "Çoğul; dil bilgisinde birden fazla kişi, nesne veya kavramı gösteren ya da birden çok öğeden oluşan (isim olarak bir sözcüğün çoğul biçimi).",
         "example": "In academic prose, nouns such as 'data' and 'criteria' often govern plural verbs. (Akademik metinlerde 'data' ve 'criteria' gibi isimler sıklıkla çoğul fiil alır.)"
       },
       "en": {
@@ -12370,8 +12370,8 @@
     "order": 619,
     "translations": {
       "tr": {
-        "definition": "Önyargı, peşin hüküm; nesnel kanıta dayanmadan bir kişi veya gruba yönelik geliştirilen olumsuz tutum; hukukta hak kaybı veya zarar (fiil olarak önyargı oluşturmak).",
-        "example": "Structured blind auditions helped orchestras reduce gender prejudice during hiring. (Yapılandırılmış kör seçmeler, orkestraların işe alımda cinsiyet önyargısını azaltmasına yardımcı oldu.)"
+        "definition": "Ön yargı, peşin hüküm; nesnel kanıta dayanmadan bir kişi veya gruba yönelik geliştirilen olumsuz tutum; hukukta hak kaybı veya zarar (fiil olarak ön yargı oluşturmak).",
+        "example": "Structured blind auditions helped orchestras reduce gender prejudice during hiring. (Yapılandırılmış kör seçmeler, orkestraların işe alımda cinsiyet ön yargısını azaltmasına yardımcı oldu.)"
       },
       "en": {
         "definition": "An unfounded, typically negative attitude toward a person or group; in law, harm or loss of rights (also a verb meaning to bias or impair).",
@@ -12531,7 +12531,7 @@
     "translations": {
       "tr": {
         "definition": "Anket formu, soru kâğıdı; araştırma verisi veya geri bildirim toplamak amacıyla katılımcılara sunulan yapılandırılmış yazılı veya dijital sorular bütünü.",
-        "example": "Over four hundred teachers completed the online questionnaire on classroom workload. (Dört yüzden fazla öğretmen, sınıf içi iş yüküne ilişkin çevrimiçi anketi doldurdu.)"
+        "example": "Over four hundred teachers completed the online questionnaire on classroom workload. (Dört yüzden fazla öğretmen, sınıf içi iş yüküne ilişkin çevrim içi anketi doldurdu.)"
       },
       "en": {
         "definition": "A structured set of written or digital questions administered to respondents to gather research data or feedback.",
@@ -13270,7 +13270,7 @@
     "order": 664,
     "translations": {
       "tr": {
-        "definition": "Öznel, sübjektif; dışsal ölçümlerden çok bireyin kişisel algısına, duygusuna, yargısına veya bakış açısına dayanan; dilbilgisinde özneye ilişkin.",
+        "definition": "Öznel, sübjektif; dışsal ölçümlerden çok bireyin kişisel algısına, duygusuna, yargısına veya bakış açısına dayanan; dil bilgisinde özneye ilişkin.",
         "example": "Pain intensity remains a subjective measure that clinicians assess alongside physical exams. (Ağrı şiddeti, hekimlerin fiziksel muayenenin yanı sıra değerlendirdiği öznel bir ölçüt olmayı sürdürür.)"
       },
       "en": {
@@ -13770,7 +13770,7 @@
     "order": 689,
     "translations": {
       "tr": {
-        "definition": "Sözel, sözlü; sözcüklerle kurulan veya yazılı yerine konuşmaya dayanan ('verbal communication', 'verbal reasoning'); dilbilgisinde fiille ilgili.",
+        "definition": "Sözel, sözlü; sözcüklerle kurulan veya yazılı yerine konuşmaya dayanan ('verbal communication', 'verbal reasoning'); dil bilgisinde fiille ilgili.",
         "example": "Young children often demonstrate stronger verbal comprehension than written spelling skills. (Küçük çocuklar çoğu kez yazılı imla becerilerinden daha güçlü sözel kavrama becerisi sergiler.)"
       },
       "en": {
@@ -14911,7 +14911,7 @@
     "translations": {
       "tr": {
         "definition": "Niş, özel konum; ekolojide bir türün ekosistemdeki işlevsel rolü ve yaşam alanı; iktisat ve pazarlamada ise belirli, dar ve uzmanlaşmış pazar dilimi (ayrıca duvardaki oyuk veya sıfat olarak dar bir alana hitap eden).",
-        "example": "Two bird species can coexist in the same forest by occupying distinct feeding niches. (İki kuş türü, farklı beslenme nişlerini paylaşarak aynı ormanda bir arada yaşayabilir.)"
+        "example": "Two bird species can coexist in the same forest by occupying distinct feeding niches. (İki kuş türü, farklı beslenme nişlerini doldurarak aynı ormanda bir arada yaşayabilir.)"
       },
       "en": {
         "definition": "In ecology, the functional role and habitat conditions of a species; in economics and culture, a specialized segment of a market or field; also a wall recess (used as an adjective for specialized offerings).",
@@ -14990,7 +14990,7 @@
     "order": 750,
     "translations": {
       "tr": {
-        "definition": "Çekirdek; biyolojide ökaryotik hücrelerde genetik materyali barındıran merkezi organel, fizikte atomun proton ve nötronlardan oluşan yoğun merkezi kısmı; ayrıca bir yapının temel özü (çoğulu: 'nuclei').",
+        "definition": "Çekirdek; biyolojide ökaryotik hücrelerde genetik materyali barındıran merkezî organel, fizikte atomun proton ve nötronlardan oluşan yoğun merkezî kısmı; ayrıca bir yapının temel özü (çoğulu: 'nuclei').",
         "example": "Before eukaryotic cells divide, chromosomes condense inside the nucleus for accurate separation. (Ökaryotik hücreler bölünmeden önce kromozomlar doğru ayrılma için çekirdek içinde yoğunlaşır.)"
       },
       "en": {
@@ -15451,7 +15451,7 @@
     "translations": {
       "tr": {
         "definition": "Rezervuar, su haznesi, birikim kaynağı; su depolamak için oluşturulan yapay ya da doğal göl; jeoloji ve tıpta ise yer altı petrol/gaz yatağı ya da bir patojenin doğada barındığı konakçı popülasyon.",
-        "example": "Wild waterfowl serve as a natural reservoir for several strains of avian influenza. (Yabanî su kuşları, çeşitli kuş gribi suşları için doğal bir rezervuar görevi görür.)"
+        "example": "Wild waterfowl serve as a natural reservoir for several strains of avian influenza. (Yabani su kuşları, çeşitli kuş gribi suşları için doğal bir rezervuar görevi görür.)"
       },
       "en": {
         "definition": "A natural or artificial basin storing water; in geology, a rock formation holding oil or gas; in epidemiology, a host population maintaining a pathogen; figuratively, an abundant reserve.",
@@ -15550,7 +15550,7 @@
     "order": 778,
     "translations": {
       "tr": {
-        "definition": "Tekil (dilbilgisinde tek bir varlığı gösteren biçim); matematikte tersi olmayan veya özel durum gösteren; genel akademik dilde eşsiz, olağanüstü; isim olarak sözcüğün tekil biçimi.",
+        "definition": "Tekil (dil bilgisinde tek bir varlığı gösteren biçim); matematikte tersi olmayan veya özel durum gösteren; genel akademik dilde eşsiz, olağanüstü; isim olarak sözcüğün tekil biçimi.",
         "example": "In formal prose, collective nouns like 'committee' usually take a singular verb when acting as one unit. (Resmî düzyazıda 'committee' gibi topluluk adları, tek bir birim olarak ele alındığında genellikle tekil fiil alır.)"
       },
       "en": {
@@ -16070,8 +16070,8 @@
     "order": 804,
     "translations": {
       "tr": {
-        "definition": "Antik çağ, ilkçağ; özellikle Orta Çağ öncesindeki eski Yunan ve Roma dönemi; ayrıca bir şeyin çok eski oluşu ve (çoğulda, antiquities) o dönemden kalan eserler.",
-        "example": "Many ideas about democracy can be traced back to political debates in antiquity. (Demokrasiyle ilgili pek çok fikrin kökeni antik çağdaki siyasi tartışmalara dayandırılabilir.)"
+        "definition": "Antik Çağ, İlk Çağ; özellikle Orta Çağ öncesindeki eski Yunan ve Roma dönemi; ayrıca bir şeyin çok eski oluşu ve (çoğulda, antiquities) o dönemden kalan eserler.",
+        "example": "Many ideas about democracy can be traced back to political debates in antiquity. (Demokrasiyle ilgili pek çok fikrin kökeni Antik Çağ'daki siyasi tartışmalara dayandırılabilir.)"
       },
       "en": {
         "definition": "The ancient past, especially the period before the Middle Ages such as classical Greece and Rome; also great age, and (in the plural, antiquities) objects surviving from that time.",
@@ -16511,7 +16511,7 @@
     "translations": {
       "tr": {
         "definition": "Sulama; tarım arazilerine kanal, boru veya yağmurlama sistemleriyle yapay yoldan su verilmesi (sayılamayan isim).",
-        "example": "Drip irrigation lets farmers grow vegetables while using far less groundwater. (Damla sulama, çiftçilerin çok daha az yeraltı suyu kullanarak sebze yetiştirmesine olanak tanır.)"
+        "example": "Drip irrigation lets farmers grow vegetables while using far less groundwater. (Damla sulama, çiftçilerin çok daha az yer altı suyu kullanarak sebze yetiştirmesine olanak tanır.)"
       },
       "en": {
         "definition": "The artificial supply of water to farmland through channels, pipes, or sprinklers (uncountable noun).",
@@ -17831,7 +17831,7 @@
     "translations": {
       "tr": {
         "definition": "Klorür; klorun başka bir element ya da grupla oluşturduğu bileşik (ör. sodyum klorür, yani sofra tuzu).",
-        "example": "High chloride levels in the groundwater indicate seawater intrusion. (Yeraltı suyundaki yüksek klorür düzeyi deniz suyu girişine işaret ediyor.)"
+        "example": "High chloride levels in the groundwater indicate seawater intrusion. (Yer altı suyundaki yüksek klorür düzeyi deniz suyu girişine işaret ediyor.)"
       },
       "en": {
         "definition": "A compound of chlorine with another element or group (e.g. sodium chloride, common table salt).",
@@ -17910,7 +17910,7 @@
     "order": 896,
     "translations": {
       "tr": {
-        "definition": "Tersine çevirme; bir sıranın ya da ilişkinin yer değiştirmesi; dilbilgisinde özne ile yüklemin yer değiştirmesi; meteorolojide sıcaklık terselmesi (inversiyon).",
+        "definition": "Tersine çevirme; bir sıranın ya da ilişkinin yer değiştirmesi; dil bilgisinde özne ile yüklemin yer değiştirmesi; meteorolojide sıcaklık terselmesi (inversiyon).",
         "example": "A temperature inversion trapped pollutants above the city for several days. (Sıcaklık terselmesi, kirleticileri birkaç gün boyunca kentin üzerinde hapsetti.)"
       },
       "en": {
@@ -17930,7 +17930,7 @@
     "order": 897,
     "translations": {
       "tr": {
-        "definition": "Sözcüksel; bir dilin sözcükleriyle ya da söz varlığıyla ilgili (dilbilgisel yapıdan ayrı olarak).",
+        "definition": "Sözcüksel; bir dilin sözcükleriyle ya da söz varlığıyla ilgili (dil bilgisel yapıdan ayrı olarak).",
         "example": "Lexical knowledge is a strong predictor of reading comprehension. (Sözcüksel bilgi, okuduğunu anlamanın güçlü bir yordayıcısıdır.)"
       },
       "en": {
@@ -18030,8 +18030,8 @@
     "order": 902,
     "translations": {
       "tr": {
-        "definition": "Sözdizimsel; cümlede sözcüklerin dizilişiyle ve aralarındaki yapısal ilişkilerle ilgili.",
-        "example": "Learners made more syntactic errors in spontaneous speech than in writing. (Öğrenciler, kendiliğinden konuşmada yazıya göre daha fazla sözdizimsel hata yaptı.)"
+        "definition": "Söz dizimsel; cümlede sözcüklerin dizilişiyle ve aralarındaki yapısal ilişkilerle ilgili.",
+        "example": "Learners made more syntactic errors in spontaneous speech than in writing. (Öğrenciler, kendiliğinden konuşmada yazıya göre daha fazla söz dizimsel hata yaptı.)"
       },
       "en": {
         "definition": "Relating to the arrangement of words in sentences and the structural relations between them.",
@@ -18050,8 +18050,8 @@
     "order": 903,
     "translations": {
       "tr": {
-        "definition": "Sözdizimi; bir dilde sözcüklerin cümle oluşturmak için hangi kurallarla dizildiği; bilişimde bir programlama dilinin yazım kuralları.",
-        "example": "Japanese syntax typically places the verb at the end of the sentence. (Japonca sözdizimi fiili genellikle cümlenin sonuna yerleştirir.)"
+        "definition": "Söz dizimi; bir dilde sözcüklerin cümle oluşturmak için hangi kurallarla dizildiği; bilişimde bir programlama dilinin yazım kuralları.",
+        "example": "Japanese syntax typically places the verb at the end of the sentence. (Japonca söz dizimi fiili genellikle cümlenin sonuna yerleştirir.)"
       },
       "en": {
         "definition": "The rules by which words are arranged to form sentences in a language; in computing, the rules for writing code in a programming language.",
@@ -18230,8 +18230,8 @@
     "order": 912,
     "translations": {
       "tr": {
-        "definition": "Denklik, eşdeğerlik; değer, anlam, işlev ya da miktar bakımından eşit olma durumu.",
-        "example": "Translators must balance linguistic accuracy with cultural equivalence. (Çevirmenler dilsel doğruluk ile kültürel eşdeğerlik arasında denge kurmalıdır.)"
+        "definition": "Denklik, eş değerlik; değer, anlam, işlev ya da miktar bakımından eşit olma durumu.",
+        "example": "Translators must balance linguistic accuracy with cultural equivalence. (Çevirmenler dilsel doğruluk ile kültürel eş değerlik arasında denge kurmalıdır.)"
       },
       "en": {
         "definition": "The state of being equal in value, meaning, function or amount.",

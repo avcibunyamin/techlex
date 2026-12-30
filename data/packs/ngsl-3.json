@@ -970,8 +970,8 @@
     "order": 2049,
     "translations": {
       "tr": {
-        "definition": "Eşdeğer, denk; değer, miktar, anlam ya da etki bakımından eşit. İsim olarak karşılık.",
-        "example": "One kilo is roughly equivalent to 2.2 pounds. (Bir kilo yaklaşık 2,2 libreye eşdeğerdir.)"
+        "definition": "Eş değer, denk; değer, miktar, anlam ya da etki bakımından eşit. İsim olarak karşılık.",
+        "example": "One kilo is roughly equivalent to 2.2 pounds. (Bir kilo yaklaşık 2,2 libreye eş değerdir.)"
       },
       "en": {
         "definition": "Equal in value, amount, meaning, or effect; as a noun, something equal to something else.",
@@ -1751,7 +1751,7 @@
     "translations": {
       "tr": {
         "definition": "Hariç tutmak, dışlamak; birini ya da bir şeyi içine almamak.",
-        "example": "The price excludes tax. (Fiyata vergi dahil değil.)"
+        "example": "The price excludes tax. (Fiyata vergi dâhil değil.)"
       },
       "en": {
         "definition": "To keep someone or something out or not include them.",
@@ -2670,7 +2670,7 @@
     "order": 2134,
     "translations": {
       "tr": {
-        "definition": "Dahil etmek, bünyesine katmak; bir şeyi daha büyük bir bütünün parçası yapmak.",
+        "definition": "Dâhil etmek, bünyesine katmak; bir şeyi daha büyük bir bütünün parçası yapmak.",
         "example": "The new design incorporates many of our suggestions. (Yeni tasarımda önerilerimizin birçoğuna yer verildi.)"
       },
       "en": {
@@ -2890,8 +2890,8 @@
     "order": 2145,
     "translations": {
       "tr": {
-        "definition": "Veritabanı; bilgisayarda düzenli biçimde saklanan büyük bilgi topluluğu.",
-        "example": "All customer details are kept in a secure database. (Tüm müşteri bilgileri güvenli bir veritabanında tutulur.)"
+        "definition": "Veri tabanı; bilgisayarda düzenli biçimde saklanan büyük bilgi topluluğu.",
+        "example": "All customer details are kept in a secure database. (Tüm müşteri bilgileri güvenli bir veri tabanında tutulur.)"
       },
       "en": {
         "definition": "A large, organized collection of information stored on a computer.",
@@ -3530,7 +3530,7 @@
     "order": 2177,
     "translations": {
       "tr": {
-        "definition": "Temel; bir binanın ya da bir fikrin dayandığı alt yapı. Belirli bir amaç için para sağlayan kuruluş, vakıf anlamına da gelir.",
+        "definition": "Temel; bir binanın ya da bir fikrin dayandığı altyapı. Belirli bir amaç için para sağlayan kuruluş, vakıf anlamına da gelir.",
         "example": "Good reading skills are the foundation of learning. (İyi okuma becerileri öğrenmenin temelidir.)"
       },
       "en": {
@@ -3710,7 +3710,7 @@
     "order": 2186,
     "translations": {
       "tr": {
-        "definition": "Uzatma, ek süre; bir şeyi daha büyük ya da daha uzun hâle getirme. Bir binaya eklenen bölüm ya da dahili telefon hattı anlamına da gelir.",
+        "definition": "Uzatma, ek süre; bir şeyi daha büyük ya da daha uzun hâle getirme. Bir binaya eklenen bölüm ya da dâhilî telefon hattı anlamına da gelir.",
         "example": "My teacher gave me a one-week extension on the project. (Öğretmenim proje için bana bir hafta ek süre verdi.)"
       },
       "en": {
@@ -4171,7 +4171,7 @@
     "translations": {
       "tr": {
         "definition": "Yaratıcı; yeni ve özgün fikirler ya da eserler ortaya koyabilen.",
-        "example": "Our teacher always finds creative ways to explain grammar. (Öğretmenimiz dilbilgisini anlatmak için hep yaratıcı yollar bulur.)"
+        "example": "Our teacher always finds creative ways to explain grammar. (Öğretmenimiz dil bilgisini anlatmak için hep yaratıcı yollar bulur.)"
       },
       "en": {
         "definition": "Able to produce new and original ideas or things.",
@@ -4350,7 +4350,7 @@
     "order": 2218,
     "translations": {
       "tr": {
-        "definition": "Kendinden emin, özgüvenli; ayrıca bir şeyin olacağından emin.",
+        "definition": "Kendinden emin, öz güvenli; ayrıca bir şeyin olacağından emin.",
         "example": "I'm confident that we will finish the project on time. (Projeyi zamanında bitireceğimizden eminim.)"
       },
       "en": {
@@ -5050,7 +5050,7 @@
     "order": 2253,
     "translations": {
       "tr": {
-        "definition": "Ceket, mont; beline ya da kalçaya kadar inen, kollu kısa üst giysi.",
+        "definition": "Ceket, mont; bele ya da kalçaya kadar inen, kollu kısa üst giysi.",
         "example": "Take a jacket, it might get cold tonight. (Ceket al, bu gece hava soğuyabilir.)"
       },
       "en": {
@@ -5590,7 +5590,7 @@
     "order": 2280,
     "translations": {
       "tr": {
-        "definition": "Cinsiyet, toplumsal cinsiyet; kadın, erkek ya da başka bir kimlik olarak tanımlanma. Dilbilgisinde isimlerin 'cins' sınıfı.",
+        "definition": "Cinsiyet, toplumsal cinsiyet; kadın, erkek ya da başka bir kimlik olarak tanımlanma. Dil bilgisinde isimlerin 'cins' sınıfı.",
         "example": "Everyone should get equal pay regardless of gender. (Cinsiyetten bağımsız olarak herkes eşit ücret almalı.)"
       },
       "en": {
@@ -5810,7 +5810,7 @@
     "order": 2291,
     "translations": {
       "tr": {
-        "definition": "Kâse, kase; çorba, salata gibi yiyecekler için kullanılan derin, yuvarlak kap.",
+        "definition": "Kâse; çorba, salata gibi yiyecekler için kullanılan derin, yuvarlak kap.",
         "example": "He had a bowl of soup for lunch. (Öğle yemeğinde bir kâse çorba içti.)"
       },
       "en": {
@@ -6110,7 +6110,7 @@
     "order": 2306,
     "translations": {
       "tr": {
-        "definition": "Katılım, dahil olma; bir işte, olayda ya da durumda yer alma.",
+        "definition": "Katılım, dâhil olma; bir işte, olayda ya da durumda yer alma.",
         "example": "Parents' involvement in school life helps children learn. (Velilerin okul hayatına katılımı çocukların öğrenmesine yardım eder.)"
       },
       "en": {
@@ -6290,7 +6290,7 @@
     "order": 2315,
     "translations": {
       "tr": {
-        "definition": "Yurt dışında, yurt dışına; özellikle deniz aşırı ülkelerde. Sıfat olarak 'yurt dışından, yabancı'.",
+        "definition": "Yurt dışında, yurt dışına; özellikle denizaşırı ülkelerde. Sıfat olarak 'yurt dışından, yabancı'.",
         "example": "Her brother has been working overseas for five years. (Kardeşi beş yıldır yurt dışında çalışıyor.)"
       },
       "en": {
@@ -8790,7 +8790,7 @@
     "order": 2440,
     "translations": {
       "tr": {
-        "definition": "Ray; ayrıca demiryolu ('by rail' trenle). Bir de tutunmak için kullanılan tırabzan, korkuluk.",
+        "definition": "Ray; ayrıca demir yolu ('by rail' trenle). Bir de tutunmak için kullanılan tırabzan, korkuluk.",
         "example": "Traveling by rail is cheaper than flying. (Trenle seyahat etmek uçmaktan daha ucuz.)"
       },
       "en": {
@@ -9890,7 +9890,7 @@
     "order": 2495,
     "translations": {
       "tr": {
-        "definition": "Tarihî, tarihi önemi olan; tarihte yer almış ya da tarihe geçecek kadar önemli. ('Historical' ise geçmişle ilgili demektir.)",
+        "definition": "Tarihî, tarihî önemi olan; tarihte yer almış ya da tarihe geçecek kadar önemli. ('Historical' ise geçmişle ilgili demektir.)",
         "example": "We walked around the historic center of the city. (Şehrin tarihî merkezinde dolaştık.)"
       },
       "en": {
@@ -12030,8 +12030,8 @@
     "order": 2602,
     "translations": {
       "tr": {
-        "definition": "Havayolu şirketi; uçakla düzenli olarak yolcu ve yük taşıyan firma.",
-        "example": "Which airline are you flying with to Berlin? (Berlin'e hangi havayoluyla uçuyorsun?)"
+        "definition": "Hava yolu şirketi; uçakla düzenli olarak yolcu ve yük taşıyan firma.",
+        "example": "Which airline are you flying with to Berlin? (Berlin'e hangi hava yoluyla uçuyorsun?)"
       },
       "en": {
         "definition": "A company that carries passengers or goods by plane on regular routes.",
@@ -12970,7 +12970,7 @@
     "order": 2649,
     "translations": {
       "tr": {
-        "definition": "Önyargı, taraflılık; bir kişiyi, grubu ya da görüşü haksız biçimde kayırma ya da ona karşı olma eğilimi.",
+        "definition": "Ön yargı, taraflılık; bir kişiyi, grubu ya da görüşü haksız biçimde kayırma ya da ona karşı olma eğilimi.",
         "example": "A judge must make decisions without bias. (Bir hâkim kararlarını taraf tutmadan vermelidir.)"
       },
       "en": {
@@ -13451,7 +13451,7 @@
     "translations": {
       "tr": {
         "definition": "Şato, kale; eskiden saldırılara karşı korunmak için yapılmış, kalın duvarlı büyük yapı.",
-        "example": "We visited a medieval castle in Scotland. (İskoçya'da bir orta çağ şatosunu gezdik.)"
+        "example": "We visited a medieval castle in Scotland. (İskoçya'da bir Orta Çağ şatosunu gezdik.)"
       },
       "en": {
         "definition": "A large, strong building with thick walls, built in the past to protect people from attack.",

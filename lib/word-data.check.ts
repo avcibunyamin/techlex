@@ -49,4 +49,15 @@ const packWords = [ngsl1, ngsl2, ngsl3, nawl, bsl1, bsl2, tsl1, tsl2].flat() as 
 const badPos = packWords.filter((w) => !PARTS_OF_SPEECH.has(w.pos ?? ''));
 assert.strictEqual(badPos.length, 0, `unknown pos: ${badPos.slice(0, 5).map((w) => `${w.id} ${w.pos}`)}`);
 
+// Turkish compounds the dictionary (TDK) writes apart: 188 places had them joined, others apart, so one word had two spellings.
+const WRITTEN_APART = /(?<!\p{L})(?:veritaban|çevrimiçi|çevrimdışı|işyer|işgüc|işbirliğ|işbölüm|hammadde|havayol|demiryol|karayol|dilbilgi|özgeçmiş|özgüven|önyargı|işadam|olağandışı|doğalgaz|atomaltı|kültürlerarası|disiplinlerarası|bilinçdışı|kireçtaşı|anakara|özkayna|eşyükselti|eşgüdüm|eşdeğer|eşzamanlı|yerçekim|sözdizim|gökada|yeraltı su)/u;
+// Words TDK writes with a circumflex wherever they stand ("kar", "resmi", "tarihi" and "adet" also exist without one).
+const NEEDS_CIRCUMFLEX = /(?<!\p{L})(?:derhal(?!\p{L})|dahil|güzergah|hikaye|imkan|kağı[td]|rüzgar|tezgah|dükkan|zeka(?!t)|şikayet|hal(?:de|e|en|idir|inde|ine|iyle)(?!\p{L}))/u;
+const written = [...terms, ...packWords].map((w) => ({
+  id: w.id,
+  text: `${w.translations.tr.definition} ${w.translations.tr.example}`.toLocaleLowerCase('tr'),
+}));
+assert.deepStrictEqual(written.filter((w) => WRITTEN_APART.test(w.text)).map((w) => w.id), [], 'compounds TDK writes apart');
+assert.deepStrictEqual(written.filter((w) => NEEDS_CIRCUMFLEX.test(w.text)).map((w) => w.id), [], 'words TDK writes with a circumflex');
+
 console.log('word-data ok');

@@ -292,7 +292,7 @@
     "term": "RNN (Recurrent Neural Network)",
     "translations": {
       "tr": {
-        "definition": "Sıralı verileri işlemek için tasarlanmış, önceki adımların bilgisini dahili bellekte tutan sinir ağı mimarisidir.",
+        "definition": "Sıralı verileri işlemek için tasarlanmış, önceki adımların bilgisini dâhilî bellekte tutan sinir ağı mimarisidir.",
         "example": "Zaman serisi tahmini için bir RNN modeli kullandık."
       },
       "en": {
@@ -418,7 +418,7 @@
     "term": "Batch Normalization",
     "translations": {
       "tr": {
-        "definition": "Her katmanın girişini normalize ederek eğitimi hızlandıran ve daha kararlı hale getiren tekniktir.",
+        "definition": "Her katmanın girişini normalize ederek eğitimi hızlandıran ve daha kararlı hâle getiren tekniktir.",
         "example": "Batch normalization ekledikten sonra modelin yakınsama hızı iki kat arttı."
       },
       "en": {
@@ -598,7 +598,7 @@
     "term": "RAG (Retrieval-Augmented Generation)",
     "translations": {
       "tr": {
-        "definition": "Dil modelinin yanıt üretirken harici bilgi kaynaklarından ilgili belgeleri getirip kullanmasını sağlayan yaklaşımdır.",
+        "definition": "Dil modelinin yanıt üretirken haricî bilgi kaynaklarından ilgili belgeleri getirip kullanmasını sağlayan yaklaşımdır.",
         "example": "RAG sistemi sayesinde chatbot, şirket dokümanlarından güncel bilgileri alıp doğru yanıtlar üretebiliyor."
       },
       "en": {
@@ -833,11 +833,11 @@
     "translations": {
       "tr": {
         "definition": "Model ağırlıklarının hassasiyetini düşürerek (örneğin 32-bit'ten 4-bit'e) model boyutunu ve bellek gereksinimini azaltan tekniktir.",
-        "example": "4-bit quantization ile 70B parametreli modeli 16GB VRAM'e sığdırabildik."
+        "example": "4-bit quantization ile 70B parametreli modeli 48GB VRAM'e sığdırabildik."
       },
       "en": {
         "definition": "A technique that reduces model size and memory requirements by lowering the precision of weights, such as from 32-bit to 4-bit.",
-        "example": "4-bit quantization reduced the 70B model's VRAM requirement from 140GB to 16GB with minimal quality loss."
+        "example": "4-bit quantization reduced the 70B model's VRAM requirement from 140GB to about 40GB with minimal quality loss."
       }
     },
     "difficulty": 2,
@@ -995,7 +995,7 @@
     "translations": {
       "tr": {
         "definition": "Veriye kademeli olarak gürültü ekleyip ardından bu gürültüyü geri alarak yeni veri üreten üretici model türüdür.",
-        "example": "Stable Diffusion gibi diffusion model'lar metin açıklamalarından fotogerçekçi görüntüler üretebiliyor."
+        "example": "Stable Diffusion gibi diffusion model'ler metin açıklamalarından fotogerçekçi görüntüler üretebiliyor."
       },
       "en": {
         "definition": "A generative model that learns to produce data by gradually adding noise and then learning to reverse the process to generate new samples.",
@@ -1012,7 +1012,7 @@
     "term": "Multimodal Model",
     "translations": {
       "tr": {
-        "definition": "Metin, görüntü, ses gibi birden fazla veri türünü aynı anda işleyebilen ve anlayabilen yapay zeka modelidir.",
+        "definition": "Metin, görüntü, ses gibi birden fazla veri türünü aynı anda işleyebilen ve anlayabilen yapay zekâ modelidir.",
         "example": "Multimodal model, bir fotoğrafı analiz edip metin olarak açıklayabiliyor."
       },
       "en": {
@@ -1139,7 +1139,7 @@
     "translations": {
       "tr": {
         "definition": "Bir ajanın çevresiyle etkileşerek deneme-yanılma yoluyla ödülleri maksimize edecek şekilde öğrendiği makine öğrenmesi paradigmasıdır.",
-        "example": "Oyun oynayan yapay zeka, reinforcement learning ile milyonlarca deneme sonucunda insan seviyesine ulaştı."
+        "example": "Oyun oynayan yapay zekâ, reinforcement learning ile milyonlarca deneme sonucunda insan seviyesine ulaştı."
       },
       "en": {
         "definition": "A machine learning paradigm where an agent learns to maximize cumulative rewards through trial-and-error interactions with an environment.",
@@ -1246,11 +1246,11 @@
     "term": "AUC-ROC",
     "translations": {
       "tr": {
-        "definition": "Sınıflandırma modelinin farklı eşik değerlerinde doğru pozitif ve yanlış pozitif oranları arasındaki dengeyi gösteren performans eğrisidir.",
+        "definition": "Sınıflandırma modelinin farklı eşik değerlerindeki doğru pozitif ve yanlış pozitif oranlarını gösteren eğrinin altında kalan alandır; 1'e yaklaştıkça model sınıfları daha iyi ayırır.",
         "example": "Modelimizin AUC-ROC değeri 0.95 olup, rastgele sınıflandırıcıdan çok daha iyi performans gösteriyor."
       },
       "en": {
-        "definition": "A performance curve that plots the true positive rate against the false positive rate at various thresholds, with the area under it summarizing model quality.",
+        "definition": "The area under the curve that plots the true positive rate against the false positive rate at various thresholds; the closer it is to 1, the better the model separates the classes.",
         "example": "Our model achieved an AUC-ROC of 0.95, indicating excellent discrimination between classes."
       }
     },
@@ -1390,7 +1390,7 @@
     "term": "AI Ethics",
     "translations": {
       "tr": {
-        "definition": "Yapay zeka sistemlerinin adil, şeffaf, hesap verebilir ve insan haklarına saygılı şekilde geliştirilmesini ele alan ilkeler bütünüdür.",
+        "definition": "Yapay zekâ sistemlerinin adil, şeffaf, hesap verebilir ve insan haklarına saygılı şekilde geliştirilmesini ele alan ilkeler bütünüdür.",
         "example": "AI ethics kapsamında modelimizin farklı demografik gruplar arasında adil sonuçlar ürettiğini doğruladık."
       },
       "en": {
@@ -1408,7 +1408,7 @@
     "term": "Explainable AI (XAI)",
     "translations": {
       "tr": {
-        "definition": "Yapay zeka modellerinin kararlarını insanların anlayabileceği şekilde açıklayabilmesini sağlayan teknikler ve yaklaşımlardır.",
+        "definition": "Yapay zekâ modellerinin kararlarını insanların anlayabileceği şekilde açıklayabilmesini sağlayan teknikler ve yaklaşımlardır.",
         "example": "XAI yöntemleri ile modelin kredi başvurusunu neden reddettiğini müşteriye açıklayabildik."
       },
       "en": {
@@ -1426,7 +1426,7 @@
     "term": "Edge AI",
     "translations": {
       "tr": {
-        "definition": "Yapay zeka modellerinin bulut yerine cihaz üzerinde (telefon, IoT sensörü vb.) çalıştırılmasını sağlayan yaklaşımdır.",
+        "definition": "Yapay zekâ modellerinin bulut yerine cihaz üzerinde (telefon, IoT sensörü vb.) çalıştırılmasını sağlayan yaklaşımdır.",
         "example": "Edge AI sayesinde güvenlik kamerası, nesne tespitini buluta veri göndermeden yerel olarak yapıyor."
       },
       "en": {
@@ -1462,7 +1462,7 @@
     "term": "Model Registry",
     "translations": {
       "tr": {
-        "definition": "Eğitilmiş modellerin versiyonlarını, meta verilerini ve durumlarını merkezi olarak yöneten depolama sistemidir.",
+        "definition": "Eğitilmiş modellerin versiyonlarını, meta verilerini ve durumlarını merkezî olarak yöneten depolama sistemidir.",
         "example": "Model registry'de her modelin versiyonu, performans metrikleri ve eğitim parametreleri kaydediliyor."
       },
       "en": {
@@ -1552,7 +1552,7 @@
     "term": "Generative AI",
     "translations": {
       "tr": {
-        "definition": "Metin, görüntü, müzik gibi yeni ve özgün içerikler üretebilen yapay zeka sistemlerinin genel adıdır.",
+        "definition": "Metin, görüntü, müzik gibi yeni ve özgün içerikler üretebilen yapay zekâ sistemlerinin genel adıdır.",
         "example": "Generative AI araçları ile pazarlama içeriklerinin taslak oluşturma süresini %70 kısalttık."
       },
       "en": {
@@ -1570,11 +1570,11 @@
     "term": "Training Set / Test Set / Validation Set",
     "translations": {
       "tr": {
-        "definition": "Veri setinin model eğitimi, hiperparametre ayarı ve nihai performans değerlendirmesi için ayrılan üç alt kümesidir.",
+        "definition": "Veri setinin sırasıyla model eğitimi, nihai performans değerlendirmesi ve hiperparametre ayarı için ayrılan üç alt kümesidir.",
         "example": "Veriyi %70 training, %15 validation ve %15 test set olarak böldük."
       },
       "en": {
-        "definition": "Three subsets of data used respectively for model training, hyperparameter tuning, and final performance evaluation.",
+        "definition": "Three subsets of data used respectively for model training, final performance evaluation, and hyperparameter tuning.",
         "example": "We split the data into 70% training, 15% validation, and 15% test sets for proper evaluation."
       }
     },
@@ -1588,7 +1588,7 @@
     "term": "Natural Language Processing (NLP)",
     "translations": {
       "tr": {
-        "definition": "Bilgisayarların insan dilini anlama, yorumlama ve üretme yeteneğini geliştirmeye odaklanan yapay zeka alt alanıdır.",
+        "definition": "Bilgisayarların insan dilini anlama, yorumlama ve üretme yeteneğini geliştirmeye odaklanan yapay zekâ alt alanıdır.",
         "example": "NLP teknikleri kullanarak müşteri yorumlarından otomatik duygu analizi yapan bir sistem geliştirdik."
       },
       "en": {
@@ -1606,7 +1606,7 @@
     "term": "Computer Vision",
     "translations": {
       "tr": {
-        "definition": "Bilgisayarların dijital görüntü ve videoları anlama ve yorumlama yeteneğini geliştirmeye odaklanan yapay zeka alt alanıdır.",
+        "definition": "Bilgisayarların dijital görüntü ve videoları anlama ve yorumlama yeteneğini geliştirmeye odaklanan yapay zekâ alt alanıdır.",
         "example": "Computer vision ile üretim hattındaki kusurlu ürünleri otomatik olarak tespit ediyoruz."
       },
       "en": {
@@ -1643,7 +1643,7 @@
     "translations": {
       "tr": {
         "definition": "Model ağırlıklarını güncellemek için kullanılan algoritmalardır; Adam, SGD, RMSprop gibi varyantları vardır.",
-        "example": "Adam optimizer, momentum ve adaptif learning rate kombinasyonu sayesinde en sık tercih edilen optimizerdir."
+        "example": "Adam optimizer, momentum ve adaptif learning rate kombinasyonu sayesinde en sık tercih edilen optimizer'dır."
       },
       "en": {
         "definition": "Algorithms used to update model weights during training, with variants like Adam, SGD, and RMSprop offering different convergence strategies.",
@@ -1714,7 +1714,7 @@
     "term": "Tensor",
     "translations": {
       "tr": {
-        "definition": "Derin öğrenme çerçevelerinde veriyi temsil eden çok boyutlu sayısal dizi yapısıdır; skaler, vektör ve matrislerin genelleştirilmiş halidir.",
+        "definition": "Derin öğrenme çerçevelerinde veriyi temsil eden çok boyutlu sayısal dizi yapısıdır; skaler, vektör ve matrislerin genelleştirilmiş hâlidir.",
         "example": "Giriş görüntüsü 3 boyutlu bir tensor olarak (yükseklik, genişlik, kanal) modele aktarıldı."
       },
       "en": {
@@ -1786,7 +1786,7 @@
     "term": "Data Pipeline",
     "translations": {
       "tr": {
-        "definition": "Ham verinin toplanması, temizlenmesi, dönüştürülmesi ve model eğitimine hazır hale getirilmesi sürecini otomatikleştiren iş akışıdır.",
+        "definition": "Ham verinin toplanması, temizlenmesi, dönüştürülmesi ve model eğitimine hazır hâle getirilmesi sürecini otomatikleştiren iş akışıdır.",
         "example": "ETL tabanlı data pipeline'ımız her gece yeni verileri işleyerek modelin eğitim setini güncelliyor."
       },
       "en": {

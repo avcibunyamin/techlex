@@ -58,7 +58,7 @@
     "term": "HTTPS",
     "translations": {
       "tr": {
-        "definition": "HTTP protokolünün TLS/SSL şifrelemesiyle güvenli hale getirilmiş versiyonudur. Verilerin şifreli olarak iletilmesini sağlar.",
+        "definition": "HTTP protokolünün TLS/SSL şifrelemesiyle güvenli hâle getirilmiş versiyonudur. Verilerin şifreli olarak iletilmesini sağlar.",
         "example": "Bankacılık sitelerine erişirken adres çubuğundaki kilit simgesi HTTPS bağlantısını gösterir."
       },
       "en": {
@@ -202,7 +202,7 @@
     "term": "TLS/SSL",
     "translations": {
       "tr": {
-        "definition": "Ağ üzerindeki iletişimi şifreleyerek güvenli hale getiren kriptografik protokollerdir. SSL, TLS'nin öncülüdür.",
+        "definition": "Ağ üzerindeki iletişimi şifreleyerek güvenli hâle getiren kriptografik protokollerdir. SSL, TLS'nin öncülüdür.",
         "example": "Web sunucumuz tüm bağlantılar için TLS 1.3 kullanarak verileri şifreliyor."
       },
       "en": {
@@ -257,7 +257,7 @@
     "translations": {
       "tr": {
         "definition": "Ağ cihazlarını izlemek ve yönetmek için kullanılan standart protokoldür.",
-        "example": "SNMP ile router ve switch'lerin CPU kullanımını ve bant genişliğini merkezi olarak izliyoruz."
+        "example": "SNMP ile router ve switch'lerin CPU kullanımını ve bant genişliğini merkezî olarak izliyoruz."
       },
       "en": {
         "definition": "A standard protocol for monitoring and managing network devices such as routers, switches, and servers.",
@@ -329,7 +329,7 @@
     "translations": {
       "tr": {
         "definition": "IoT cihazları için tasarlanmış hafif bir yayın-abone mesajlaşma protokolüdür. Düşük bant genişliği ve güç tüketimi gerektiren ortamlarda idealdir.",
-        "example": "Akıllı ev sensörlerimiz sıcaklık verilerini MQTT protokolü ile merkezi sunucuya iletiyor."
+        "example": "Akıllı ev sensörlerimiz sıcaklık verilerini MQTT protokolü ile merkezî sunucuya iletiyor."
       },
       "en": {
         "definition": "A lightweight publish-subscribe messaging protocol designed for IoT devices. Ideal for environments with low bandwidth and power constraints.",
@@ -382,7 +382,7 @@
     "term": "IPv4",
     "translations": {
       "tr": {
-        "definition": "32 bitlik adres yapısı kullanan dördüncü nesil İnternet Protokolüdür. Yaklaşık 4.3 milyar benzersiz adres sağlar.",
+        "definition": "32 bitlik adres yapısı kullanan dördüncü nesil İnternet Protokolüdür. Yaklaşık 4,3 milyar benzersiz adres sağlar.",
         "example": "IPv4 adres tükenmesi nedeniyle birçok kuruluş IPv6'ya geçiş planları yapıyor."
       },
       "en": {
@@ -994,7 +994,7 @@
     "term": "Edge Computing",
     "translations": {
       "tr": {
-        "definition": "Veri işlemenin merkezi veri merkezleri yerine verinin üretildiği yere yakın noktalarda yapılmasını sağlayan dağıtık bilgi işlem modelidir.",
+        "definition": "Veri işlemenin merkezî veri merkezleri yerine verinin üretildiği yere yakın noktalarda yapılmasını sağlayan dağıtık bilgi işlem modelidir.",
         "example": "IoT sensör verilerini edge computing ile yerel olarak işleyerek buluta aktarım gecikmesini azalttık."
       },
       "en": {
@@ -1013,7 +1013,7 @@
     "translations": {
       "tr": {
         "definition": "Birden fazla bulut sağlayıcısının hizmetlerini aynı anda kullanarak bağımlılığı azaltan ve esnekliği artıran stratejidir.",
-        "example": "Multi-cloud stratejisiyle bilgi işlem için AWS, yapay zeka için GCP kullanıyoruz."
+        "example": "Multi-cloud stratejisiyle bilgi işlem için AWS, yapay zekâ için GCP kullanıyoruz."
       },
       "en": {
         "definition": "A strategy of using services from multiple cloud providers simultaneously to reduce vendor lock-in and increase flexibility.",
@@ -1067,7 +1067,7 @@
     "translations": {
       "tr": {
         "definition": "Uygulama geliştirme ve dağıtım için gerekli platformun bulut üzerinden hizmet olarak sunulduğu modeldir.",
-        "example": "PaaS platformu üzerinde veritabanı ve sunucu yönetimiyle uğraşmadan uygulama geliştiriyoruz."
+        "example": "PaaS platformu üzerinde veri tabanı ve sunucu yönetimiyle uğraşmadan uygulama geliştiriyoruz."
       },
       "en": {
         "definition": "A cloud service model that provides a platform for developing and deploying applications as a service.",
@@ -1264,7 +1264,7 @@
     "term": "Container Registry",
     "translations": {
       "tr": {
-        "definition": "Docker konteyner imajlarını depolamak, yönetmek ve dağıtmak için kullanılan merkezi depodur.",
+        "definition": "Docker konteyner imajlarını depolamak, yönetmek ve dağıtmak için kullanılan merkezî depodur.",
         "example": "CI/CD pipeline'ı her başarılı build sonrası yeni imajı container registry'ye otomatik olarak push ediyor."
       },
       "en": {
@@ -1354,7 +1354,7 @@
     "term": "Mesh Network",
     "translations": {
       "tr": {
-        "definition": "Ağdaki her düğümün diğer düğümlerle doğrudan iletişim kurabildiği, merkezi olmayan ağ topolojisidir. Tek bir noktanın arızalanması ağı çökertmez.",
+        "definition": "Ağdaki her düğümün diğer düğümlerle doğrudan iletişim kurabildiği, merkezî olmayan ağ topolojisidir. Tek bir noktanın arızalanması ağı çökertmez.",
         "example": "Büyük ofis alanında mesh network kurarak her köşede kesintisiz Wi-Fi kapsama alanı sağladık."
       },
       "en": {
@@ -1408,7 +1408,7 @@
     "term": "DDoS",
     "translations": {
       "tr": {
-        "definition": "Birden fazla kaynaktan eş zamanlı olarak hedefe aşırı trafik göndererek hizmetin kullanılamaz hale getirilmesini amaçlayan saldırı türüdür.",
+        "definition": "Birden fazla kaynaktan eş zamanlı olarak hedefe aşırı trafik göndererek hizmetin kullanılamaz hâle getirilmesini amaçlayan saldırı türüdür.",
         "example": "DDoS saldırısı sırasında sunuculara saniyede milyonlarca istek gönderilerek hizmet kesintisi yaşandı."
       },
       "en": {
@@ -1498,8 +1498,8 @@
     "term": "DNS Record",
     "translations": {
       "tr": {
-        "definition": "DNS veritabanında bir alan adı hakkında saklanan bilgi kaydıdır. Farklı kayıt türleri farklı amaçlara hizmet eder.",
-        "example": "Alan adımız için gerekli DNS kayıtlarını yapılandırarak web sitemizi ve e-posta servisimizi aktif hale getirdik."
+        "definition": "DNS veri tabanında bir alan adı hakkında saklanan bilgi kaydıdır. Farklı kayıt türleri farklı amaçlara hizmet eder.",
+        "example": "Alan adımız için gerekli DNS kayıtlarını yapılandırarak web sitemizi ve e-posta servisimizi aktif hâle getirdik."
       },
       "en": {
         "definition": "An information entry stored in the DNS database about a domain name. Different record types serve different purposes.",

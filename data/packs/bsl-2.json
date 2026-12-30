@@ -571,7 +571,7 @@
     "translations": {
       "tr": {
         "definition": "Kaybeden; borsada değer kaybeden hisse ya da bir değişiklikten zarar gören taraf. Gayriresmî dilde başarısız kişi.",
-        "example": "Airline shares were among the biggest losers on the stock exchange today. (Havayolu hisseleri bugün borsada en çok değer kaybedenler arasındaydı.)"
+        "example": "Airline shares were among the biggest losers on the stock exchange today. (Hava yolu hisseleri bugün borsada en çok değer kaybedenler arasındaydı.)"
       },
       "en": {
         "definition": "A person, company or share that loses, especially a stock whose price falls; informally, an unsuccessful person.",
@@ -630,8 +630,8 @@
     "order": 1032,
     "translations": {
       "tr": {
-        "definition": "Anakara; bir ülkenin adalar dışında kalan ana kara parçası ('mainland China' Çin anakarası).",
-        "example": "The firm plans to open three stores in mainland China next year. (Şirket gelecek yıl Çin anakarasında üç mağaza açmayı planlıyor.)"
+        "definition": "Ana kara; bir ülkenin adalar dışında kalan ana kara parçası ('mainland China' Çin ana karası).",
+        "example": "The firm plans to open three stores in mainland China next year. (Şirket gelecek yıl Çin ana karasında üç mağaza açmayı planlıyor.)"
       },
       "en": {
         "definition": "The main land area of a country, not including its islands ('mainland China').",
@@ -1210,7 +1210,7 @@
     "order": 1061,
     "translations": {
       "tr": {
-        "definition": "Atlamak, dahil etmemek; bilerek ya da yanlışlıkla bir şeyi dışarıda bırakmak.",
+        "definition": "Atlamak, dâhil etmemek; bilerek ya da yanlışlıkla bir şeyi dışarıda bırakmak.",
         "example": "The report omitted several important costs. (Rapor birkaç önemli maliyeti dışarıda bıraktı.)"
       },
       "en": {
@@ -2511,7 +2511,7 @@
     "translations": {
       "tr": {
         "definition": "Merkez, odak noktası; ulaşımda aktarma merkezi, iş dünyasında bir faaliyetin yoğunlaştığı yer ('logistics hub' lojistik merkezi, 'tech hub' teknoloji merkezi).",
-        "example": "The airline uses Istanbul as its main hub. (Havayolu İstanbul'u ana aktarma merkezi olarak kullanıyor.)"
+        "example": "The airline uses Istanbul as its main hub. (Hava yolu İstanbul'u ana aktarma merkezi olarak kullanıyor.)"
       },
       "en": {
         "definition": "A central place where activity is concentrated ('logistics hub', 'tech hub').",
@@ -2791,7 +2791,7 @@
     "translations": {
       "tr": {
         "definition": "Taşıma mesafesi ya da yükü ('long-haul' uzun mesafe, 'short-haul' kısa mesafe); ayrıca bir seferde elde edilen miktar.",
-        "example": "The airline is adding more long-haul flights to Asia. (Havayolu Asya'ya daha fazla uzun mesafe uçuşu ekliyor.)"
+        "example": "The airline is adding more long-haul flights to Asia. (Hava yolu Asya'ya daha fazla uzun mesafe uçuşu ekliyor.)"
       },
       "en": {
         "definition": "A distance or load carried ('long-haul', 'short-haul'); also an amount gained at one time.",
@@ -2911,7 +2911,7 @@
     "translations": {
       "tr": {
         "definition": "Rehber, dizin; kişilerin ya da şirketlerin iletişim bilgilerini içeren liste; bilişimde dosya klasörü.",
-        "example": "You can find her extension in the staff directory. (Dahili numarasını personel rehberinde bulabilirsin.)"
+        "example": "You can find her extension in the staff directory. (Dâhilî numarasını personel rehberinde bulabilirsin.)"
       },
       "en": {
         "definition": "A list of names and contact details; in computing, a folder that holds files.",
@@ -2970,7 +2970,7 @@
     "order": 1149,
     "translations": {
       "tr": {
-        "definition": "Çarpıtma, bozulma; gerçeğin ya da piyasa dengesinin olduğundan farklı hale gelmesi ('market distortion' piyasa bozulması).",
+        "definition": "Çarpıtma, bozulma; gerçeğin ya da piyasa dengesinin olduğundan farklı hâle gelmesi ('market distortion' piyasa bozulması).",
         "example": "Subsidies can create distortions in the market. (Sübvansiyonlar piyasada bozulmalara yol açabilir.)"
       },
       "en": {
@@ -3010,7 +3010,7 @@
     "order": 1151,
     "translations": {
       "tr": {
-        "definition": "Koordinasyon, eşgüdüm; farklı kişi ya da birimlerin uyum içinde birlikte çalışmasını sağlama.",
+        "definition": "Koordinasyon, eş güdüm; farklı kişi ya da birimlerin uyum içinde birlikte çalışmasını sağlama.",
         "example": "The launch needs close coordination between sales and marketing. (Lansman, satış ve pazarlama arasında yakın koordinasyon gerektiriyor.)"
       },
       "en": {
@@ -3091,7 +3091,7 @@
     "translations": {
       "tr": {
         "definition": "Atıl kapasite, boşluk; ekonomide ya da işletmede kullanılmayan kaynak ('economic slack'); 'cut someone some slack' birine hoşgörü göstermek.",
-        "example": "There is still slack in the labor market. (İşgücü piyasasında hâlâ atıl kapasite var.)"
+        "example": "There is still slack in the labor market. (İş gücü piyasasında hâlâ atıl kapasite var.)"
       },
       "en": {
         "definition": "Unused capacity or resources in an economy or business ('economic slack'); 'cut someone some slack' means to be less strict with them.",
@@ -3430,7 +3430,7 @@
     "order": 1172,
     "translations": {
       "tr": {
-        "definition": "Yakınsama, birbirine yaklaşma; farklı ekonomilerin, teknolojilerin ya da fiyatların benzer hale gelmesi.",
+        "definition": "Yakınsama, birbirine yaklaşma; farklı ekonomilerin, teknolojilerin ya da fiyatların benzer hâle gelmesi.",
         "example": "The convergence of interest rates across the region helped trade. (Bölgedeki faiz oranlarının birbirine yaklaşması ticareti kolaylaştırdı.)"
       },
       "en": {
@@ -3450,7 +3450,7 @@
     "order": 1173,
     "translations": {
       "tr": {
-        "definition": "Kötüleşmek ya da kötüleştirmek; bir durumun daha kötü hale gelmesi veya getirilmesi.",
+        "definition": "Kötüleşmek ya da kötüleştirmek; bir durumun daha kötü hâle gelmesi veya getirilmesi.",
         "example": "Delays at the port worsened the supply shortage. (Limandaki gecikmeler tedarik sıkıntısını kötüleştirdi.)"
       },
       "en": {
@@ -3650,7 +3650,7 @@
     "order": 1183,
     "translations": {
       "tr": {
-        "definition": "Bilgisayara geçirmek, bilgisayarlaştırmak; bir işi ya da kayıtları bilgisayar sistemiyle yürütülür hale getirmek.",
+        "definition": "Bilgisayara geçirmek, bilgisayarlaştırmak; bir işi ya da kayıtları bilgisayar sistemiyle yürütülür hâle getirmek.",
         "example": "The clinic computerized all its patient records last year. (Klinik geçen yıl tüm hasta kayıtlarını bilgisayar ortamına aktardı.)"
       },
       "en": {
@@ -3850,7 +3850,7 @@
     "order": 1193,
     "translations": {
       "tr": {
-        "definition": "Tamamlamak; bir şeye uyum sağlayarak onu daha iyi ya da eksiksiz hale getirmek ('compliment' iltifat ile karıştırılmamalı).",
+        "definition": "Tamamlamak; bir şeye uyum sağlayarak onu daha iyi ya da eksiksiz hâle getirmek ('compliment' iltifat ile karıştırılmamalı).",
         "example": "The new service line complements our existing products. (Yeni hizmet kolu mevcut ürünlerimizi tamamlıyor.)"
       },
       "en": {
@@ -4251,7 +4251,7 @@
     "translations": {
       "tr": {
         "definition": "Bir tutarı belirli bir para birimiyle ifade etmek; genellikle 'be denominated in' (… cinsinden olmak) kalıbında.",
-        "example": "The bonds are denominated in US dollars. (Tahviller ABD doları cinsinden ihraç edildi.)"
+        "example": "The bonds are denominated in US dollars. (Tahviller ABD doları cinsindendir.)"
       },
       "en": {
         "definition": "To express an amount in a particular currency; usually in the pattern 'be denominated in'.",
@@ -4650,7 +4650,7 @@
     "order": 1233,
     "translations": {
       "tr": {
-        "definition": "Yetki ve özgüven vermek; çalışanların kendi başına karar alabilmesini sağlamak.",
+        "definition": "Yetki ve öz güven vermek; çalışanların kendi başına karar alabilmesini sağlamak.",
         "example": "We empower our staff to solve customer problems without asking a manager. (Çalışanlarımıza müşteri sorunlarını yöneticiye sormadan çözme yetkisi veriyoruz.)"
       },
       "en": {
@@ -5091,7 +5091,7 @@
     "translations": {
       "tr": {
         "definition": "Hareketlilik; çalışanların iş ya da yer değiştirebilme kolaylığı ('labour mobility'); ayrıca mobil cihazlarla çalışma.",
-        "example": "Labor mobility within the EU helps fill skill shortages. (AB içindeki işgücü hareketliliği nitelikli eleman açığını kapatmaya yardım ediyor.)"
+        "example": "Labor mobility within the EU helps fill skill shortages. (AB içindeki iş gücü hareketliliği nitelikli eleman açığını kapatmaya yardım ediyor.)"
       },
       "en": {
         "definition": "The ability to move between jobs or places ('labor mobility'); also working on mobile devices.",
@@ -5531,7 +5531,7 @@
     "translations": {
       "tr": {
         "definition": "Dert, sıkıntı; iş haberlerinde genellikle çoğul ('financial woes', mali sıkıntılar).",
-        "example": "The airline's financial woes continued into the new year. (Havayolunun mali sıkıntıları yeni yılda da sürdü.)"
+        "example": "The airline's financial woes continued into the new year. (Hava yolunun mali sıkıntıları yeni yılda da sürdü.)"
       },
       "en": {
         "definition": "Trouble or difficulty; in business news usually plural ('financial woes').",
@@ -6791,7 +6791,7 @@
     "translations": {
       "tr": {
         "definition": "Cami; Müslümanların ibadet ettiği yapı.",
-        "example": "The hotel is a short walk from the city's historic mosque. (Otel, şehrin tarihi camisine kısa bir yürüyüş mesafesinde.)"
+        "example": "The hotel is a short walk from the city's historic mosque. (Otel, şehrin tarihî camisine kısa bir yürüyüş mesafesinde.)"
       },
       "en": {
         "definition": "A building where Muslims gather to pray.",
@@ -6890,7 +6890,7 @@
     "order": 1345,
     "translations": {
       "tr": {
-        "definition": "Otoyol, ana karayolu; şehirleri birbirine bağlayan büyük yol.",
+        "definition": "Otoyol, ana kara yolu; şehirleri birbirine bağlayan büyük yol.",
         "example": "The new warehouse sits right next to the main highway. (Yeni depo ana otoyolun hemen yanında.)"
       },
       "en": {
@@ -9591,7 +9591,7 @@
     "translations": {
       "tr": {
         "definition": "Mudi; bir bankada mevduat hesabı bulunan ve para yatıran kişi veya kurum.",
-        "example": "Deposit insurance protects small depositors if a bank fails. (Mevduat sigortası, bir bankanın batması halinde küçük mudileri korur.)"
+        "example": "Deposit insurance protects small depositors if a bank fails. (Mevduat sigortası, bir bankanın batması hâlinde küçük mudileri korur.)"
       },
       "en": {
         "definition": "A person or organization that keeps money in a bank account.",
@@ -9690,7 +9690,7 @@
     "order": 1485,
     "translations": {
       "tr": {
-        "definition": "Yetkilendirme, resmi izin, onay; bu izni gösteren belge (İngiliz İngilizcesinde 'authorisation').",
+        "definition": "Yetkilendirme, resmî izin, onay; bu izni gösteren belge (İngiliz İngilizcesinde 'authorisation').",
         "example": "Purchases above ten thousand dollars require written authorization from a director. (On bin doların üzerindeki alımlar bir direktörden yazılı onay gerektirir.)"
       },
       "en": {
@@ -9730,7 +9730,7 @@
     "order": 1487,
     "translations": {
       "tr": {
-        "definition": "Kararname, resmi hüküm veya mahkeme kararı ('consent decree' gibi); fiil olarak kararnameyle emretmek.",
+        "definition": "Kararname, resmî hüküm veya mahkeme kararı ('consent decree' gibi); fiil olarak kararnameyle emretmek.",
         "example": "The new import tariffs were introduced by presidential decree. (Yeni ithalat tarifeleri cumhurbaşkanlığı kararnamesiyle yürürlüğe kondu.)"
       },
       "en": {
@@ -9890,8 +9890,8 @@
     "order": 1495,
     "translations": {
       "tr": {
-        "definition": "Yetkisiz, izinsiz, resmi onayı olmayan (listede kök 'unauthorize' biçimindedir; kullanımda 'unauthorized', İngiliz İngilizcesinde 'unauthorised' olarak geçer).",
-        "example": "The bank immediately blocked the card after detecting an unauthorized transaction. (Banka, yetkisiz bir işlem tespit ettikten sonra kartı derhal bloke etti.)"
+        "definition": "Yetkisiz, izinsiz, resmî onayı olmayan (listede kök 'unauthorize' biçimindedir; kullanımda 'unauthorized', İngiliz İngilizcesinde 'unauthorised' olarak geçer).",
+        "example": "The bank immediately blocked the card after detecting an unauthorized transaction. (Banka, yetkisiz bir işlem tespit ettikten sonra kartı derhâl bloke etti.)"
       },
       "en": {
         "definition": "Without official permission or approval (listed in stem form 'unauthorize'; used in practice as 'unauthorized', or British 'unauthorised').",
@@ -10030,7 +10030,7 @@
     "order": 1502,
     "translations": {
       "tr": {
-        "definition": "Nüfus sayımı; bir ülke nüfusunun veya iş yerlerinin resmi ve kapsamlı istatistiksel sayımı.",
+        "definition": "Nüfus sayımı; bir ülke nüfusunun veya iş yerlerinin resmî ve kapsamlı istatistiksel sayımı.",
         "example": "Retailers use census data to decide where to open new stores. (Perakendeciler yeni mağazaları nerede açacaklarına karar vermek için nüfus sayımı verilerini kullanır.)"
       },
       "en": {
@@ -10150,7 +10150,7 @@
     "order": 1508,
     "translations": {
       "tr": {
-        "definition": "Tanıklık, yeminli ifade, resmi beyan (mahkemede veya meclis/düzenleyici kurum oturumlarında verilen ifade).",
+        "definition": "Tanıklık, yeminli ifade, resmî beyan (mahkemede veya meclis/düzenleyici kurum oturumlarında verilen ifade).",
         "example": "Markets rose after the central bank chair's testimony before the senate committee. (Merkez bankası başkanının senato komitesi önündeki ifadesinin ardından piyasalar yükseldi.)"
       },
       "en": {
@@ -10210,7 +10210,7 @@
     "order": 1511,
     "translations": {
       "tr": {
-        "definition": "Sadeleştirip verimli hale getirmek; bir iş sürecini veya organizasyonu gereksiz adımlardan arındırarak hızlandırmak.",
+        "definition": "Sadeleştirip verimli hâle getirmek; bir iş sürecini veya organizasyonu gereksiz adımlardan arındırarak hızlandırmak.",
         "example": "We streamlined the approval workflow to cut invoice processing time in half. (Fatura işleme süresini yarıya indirmek için onay iş akışını sadeleştirdik.)"
       },
       "en": {
@@ -10250,7 +10250,7 @@
     "order": 1513,
     "translations": {
       "tr": {
-        "definition": "Görev süresi, bir makam veya pozisyonda bulunma dönemi; akademide ve bazı kurumlarda daimi kadro hakkı.",
+        "definition": "Görev süresi, bir makam veya pozisyonda bulunma dönemi; akademide ve bazı kurumlarda daimî kadro hakkı.",
         "example": "During her five-year tenure as CFO, the company reduced its debt by half. (CFO olarak beş yıllık görev süresi boyunca şirket borcunu yarıya indirdi.)"
       },
       "en": {
@@ -10971,7 +10971,7 @@
     "translations": {
       "tr": {
         "definition": "Yapılandırma, konfigürasyon, yerleşim düzeni (bir bilgisayar sisteminin, yazılımın, ağın veya üretim hattının bileşenlerinin ayarlanma ve bir araya getirilme biçimi).",
-        "example": "A single configuration error caused the cloud storage service to go offline. (Tek bir yapılandırma hatası bulut depolama hizmetinin çevrimdışı kalmasına yol açtı.)"
+        "example": "A single configuration error caused the cloud storage service to go offline. (Tek bir yapılandırma hatası bulut depolama hizmetinin çevrim dışı kalmasına yol açtı.)"
       },
       "en": {
         "definition": "The specific arrangement, setup, or settings of hardware, software, network components, or machinery for a particular use.",
@@ -11171,7 +11171,7 @@
     "translations": {
       "tr": {
         "definition": "Madde işareti veya mermi (iş yazışmaları ve sunumlarda 'bullet point' / madde başlığı, finansta anaparanın vade sonunda tek seferde ödendiği 'bullet loan/bond', ayrıca 'silver bullet' / sihirli çözüm).",
-        "example": "Please summarize the key audit findings in five short bullet points. (Lütfen temel denetim bulgularını beş kısa madde işareti halinde özetleyin.)"
+        "example": "Please summarize the key audit findings in five short bullet points. (Lütfen temel denetim bulgularını beş kısa madde işareti hâlinde özetleyin.)"
       },
       "en": {
         "definition": "A bullet point in a document or presentation, a projectile from a gun, or in finance a 'bullet loan/bond' whose entire principal is repaid at maturity (also in idioms like 'silver bullet').",
@@ -11191,7 +11191,7 @@
     "translations": {
       "tr": {
         "definition": "Kalıcı olarak, temelli, sürekli biçimde (geçici değil, geri dönülmeyecek veya süresiz devam edecek şekilde).",
-        "example": "Several regional branches were permanently closed as customers shifted to online banking. (Müşterilerin çevrimiçi bankacılığa yönelmesiyle birlikte birkaç bölge şubesi kalıcı olarak kapatıldı.)"
+        "example": "Several regional branches were permanently closed as customers shifted to online banking. (Müşterilerin çevrim içi bankacılığa yönelmesiyle birlikte birkaç bölge şubesi kalıcı olarak kapatıldı.)"
       },
       "en": {
         "definition": "In a way that lasts indefinitely or without change; not temporarily.",
@@ -11231,7 +11231,7 @@
     "translations": {
       "tr": {
         "definition": "Koruma, tasarruf, muhafaza (enerji, su, doğal yaşam veya şirket nakit rezervlerinin israf edilmeden dikkatli kullanılması; 'energy/cash conservation').",
-        "example": "Cash conservation became the board's top priority during the credit freeze. (Kredi daralması sırasında nakit koruma yönetim kurulunun en önemli önceliği haline geldi.)"
+        "example": "Cash conservation became the board's top priority during the credit freeze. (Kredi daralması sırasında nakit koruma yönetim kurulunun en önemli önceliği hâline geldi.)"
       },
       "en": {
         "definition": "The careful preservation and efficient use of resources such as energy, water, natural habitats, or corporate cash reserves.",
@@ -11371,7 +11371,7 @@
     "translations": {
       "tr": {
         "definition": "Seçici, titiz, elemeci (yatırım, kredi tahsisi, işe alım veya dağıtım kanallarında yalnızca belirli ölçütleri karşılayanları seçen; 'selective hiring/lending').",
-        "example": "Venture capital funds have become much more selective about early-stage deals. (Girişim sermayesi fonları erken aşama yatırımlar konusunda çok daha seçici hale geldi.)"
+        "example": "Venture capital funds have become much more selective about early-stage deals. (Girişim sermayesi fonları erken aşama yatırımlar konusunda çok daha seçici hâle geldi.)"
       },
       "en": {
         "definition": "Carefully choosing only the best or most suitable options rather than accepting everything (e.g., 'selective hiring', 'selective lending').",
@@ -11511,7 +11511,7 @@
     "translations": {
       "tr": {
         "definition": "Çıkarım, sonuç çıkarma (mevcut kanıtlardan, piyasa sinyallerinden veya örneklem verilerinden mantıksal ya da istatistiksel sonuca ulaşma; 'statistical inference', 'draw an inference').",
-        "example": "Analysts drew a clear inference from the drop in raw material orders. (Analistler hammadde siparişlerindeki düşüşten net bir çıkarımda bulundu.)"
+        "example": "Analysts drew a clear inference from the drop in raw material orders. (Analistler ham madde siparişlerindeki düşüşten net bir çıkarımda bulundu.)"
       },
       "en": {
         "definition": "A conclusion reached on the basis of evidence, data, and reasoning rather than direct statement ('draw an inference', 'statistical inference').",
@@ -11671,7 +11671,7 @@
     "translations": {
       "tr": {
         "definition": "Tünel, yer altı geçidi (ulaşım, madencilik ve altyapı projelerinde; ayrıca bilişimde şifreli veri hattı 'VPN tunnel' ve tek noktaya aşırı odaklanmayı anlatan 'tunnel vision').",
-        "example": "The rail tunnel will cut freight transit times between the two ports by half. (Demiryolu tüneli, iki liman arasındaki yük taşıma sürelerini yarıya indirecek.)"
+        "example": "The rail tunnel will cut freight transit times between the two ports by half. (Demir yolu tüneli, iki liman arasındaki yük taşıma sürelerini yarıya indirecek.)"
       },
       "en": {
         "definition": "An underground passage built for rail, road, or utility infrastructure; in computing, an encrypted communications path ('VPN tunnel').",
@@ -11971,7 +11971,7 @@
     "translations": {
       "tr": {
         "definition": "Ne yazık ki, maalesef, üzücü bir şekilde.",
-        "example": "Sadly, the historic plant will close at the end of the quarter due to falling demand. (Ne yazık ki tarihi fabrika, düşen talep nedeniyle çeyrek sonunda kapanacak.)"
+        "example": "Sadly, the historic plant will close at the end of the quarter due to falling demand. (Ne yazık ki tarihî fabrika, düşen talep nedeniyle çeyrek sonunda kapanacak.)"
       },
       "en": {
         "definition": "Unfortunately; in a way that causes regret or disappointment.",
@@ -11990,7 +11990,7 @@
     "order": 1600,
     "translations": {
       "tr": {
-        "definition": "Paramiliter, yarı askeri (resmi silahlı kuvvetler dışında askeri yapıda örgütlenmiş; jeopolitik risk ve tedarik zinciri güvenliği raporlarında; ayrıca isim olarak bu tür grup üyesi).",
+        "definition": "Paramiliter, yarı askerî (resmî silahlı kuvvetler dışında askerî yapıda örgütlenmiş; jeopolitik risk ve tedarik zinciri güvenliği raporlarında; ayrıca isim olarak bu tür grup üyesi).",
         "example": "Insurers raised premiums for cargo passing through regions with paramilitary activity. (Sigortacılar, paramiliter faaliyetlerin bulunduğu bölgelerden geçen yükler için primleri artırdı.)"
       },
       "en": {
@@ -12090,8 +12090,8 @@
     "order": 1605,
     "translations": {
       "tr": {
-        "definition": "Mürekkep; muhasebe ve finans dilinde zarar ('red ink') veya kâr ('black ink') durumu; ayrıca fiil olarak resmi sözleşme imzalamak ('ink a deal / contract').",
-        "example": "After three years of red ink, the airline finally returned to profitability. (Üç yıl süren zararın ardından havayolu şirketi nihayet kârlılığa geri döndü.)"
+        "definition": "Mürekkep; muhasebe ve finans dilinde zarar ('red ink') veya kâr ('black ink') durumu; ayrıca fiil olarak resmî sözleşme imzalamak ('ink a deal / contract').",
+        "example": "After three years of red ink, the airline finally returned to profitability. (Üç yıl süren zararın ardından hava yolu şirketi nihayet kârlılığa geri döndü.)"
       },
       "en": {
         "definition": "Colored fluid used for printing and writing; in financial journalism, losses ('red ink') or profits ('black ink'); as a verb, to sign a contract ('ink a deal').",
@@ -12110,8 +12110,8 @@
     "order": 1606,
     "translations": {
       "tr": {
-        "definition": "Usulüne uygun olarak, gerektiği gibi, zamanında ve kurallara tam uyarak (hukuk ve resmi yazışmalarda 'duly authorized', 'duly executed', 'duly noted').",
-        "example": "The contract becomes binding once it is duly signed by both representatives. (Sözleşme, her iki temsilci tarafından usulüne uygun olarak imzalandığında bağlayıcı hale gelir.)"
+        "definition": "Usulüne uygun olarak, gerektiği gibi, zamanında ve kurallara tam uyarak (hukuk ve resmî yazışmalarda 'duly authorized', 'duly executed', 'duly noted').",
+        "example": "The contract becomes binding once it is duly signed by both representatives. (Sözleşme, her iki temsilci tarafından usulüne uygun olarak imzalandığında bağlayıcı hâle gelir.)"
       },
       "en": {
         "definition": "In accordance with required legal or formal procedure, or at the proper time ('duly authorized', 'duly signed', 'duly noted').",
@@ -12211,7 +12211,7 @@
     "translations": {
       "tr": {
         "definition": "1) Üzüntüyü paylaşma, anlayış, başsağlığı ('express sympathy'); 2) Bir talebe, görüşe veya başka bir iş kolundaki greve verilen destek ('in sympathy with', 'sympathy strike' / dayanışma grevi).",
-        "example": "Dockworkers staged a one-day stoppage in sympathy with striking rail staff. (Liman işçileri, grevdeki demiryolu personeliyle dayanışma amacıyla bir günlük iş bırakma eylemi yaptı.)"
+        "example": "Dockworkers staged a one-day stoppage in sympathy with striking rail staff. (Liman işçileri, grevdeki demir yolu personeliyle dayanışma amacıyla bir günlük iş bırakma eylemi yaptı.)"
       },
       "en": {
         "definition": "Feelings of pity and condolence for someone's misfortune; or support and agreement with a cause or another union's action ('in sympathy with', 'sympathy strike').",
@@ -12351,7 +12351,7 @@
     "translations": {
       "tr": {
         "definition": "Titiz, sıkı, kapsamlı ve tavizsiz (denetim, kalite kontrolü, stres testi veya aday değerlendirme süreçleri için; 'rigorous audit', 'rigorous testing').",
-        "example": "All suppliers must pass a rigorous cybersecurity assessment before onboarding. (Tüm tedarikçiler sisteme dahil edilmeden önce titiz bir siber güvenlik değerlendirmesinden geçmelidir.)"
+        "example": "All suppliers must pass a rigorous cybersecurity assessment before onboarding. (Tüm tedarikçiler sisteme dâhil edilmeden önce titiz bir siber güvenlik değerlendirmesinden geçmelidir.)"
       },
       "en": {
         "definition": "Extremely thorough, strict, and careful in method, testing, or enforcement ('rigorous testing', 'rigorous audit').",
@@ -12430,7 +12430,7 @@
     "order": 1622,
     "translations": {
       "tr": {
-        "definition": "Şimdiye kadar, bugüne değin, o zamana kadar (resmi raporlarda, hukuk metinlerinde ve iktisadi analizlerde).",
+        "definition": "Şimdiye kadar, bugüne değin, o zamana kadar (resmî raporlarda, hukuk metinlerinde ve iktisadi analizlerde).",
         "example": "The reform opens up service sectors that were hitherto closed to foreign investment. (Reform, şimdiye kadar yabancı yatırıma kapalı olan hizmet sektörlerini açıyor.)"
       },
       "en": {
@@ -12590,7 +12590,7 @@
     "order": 1630,
     "translations": {
       "tr": {
-        "definition": "Uzmanlaşma, ihtisaslaşma; işbölümünde belirli bir görev, sektör veya yetkinlik alanına odaklanma ve uzmanlık dalı (İngiliz İngilizcesinde 'specialisation').",
+        "definition": "Uzmanlaşma, ihtisaslaşma; iş bölümünde belirli bir görev, sektör veya yetkinlik alanına odaklanma ve uzmanlık dalı (İngiliz İngilizcesinde 'specialisation').",
         "example": "Greater specialization on the assembly line reduced unit production time. (Montaj hattında artan uzmanlaşma, birim üretim süresini kısalttı.)"
       },
       "en": {
@@ -12650,7 +12650,7 @@
     "order": 1633,
     "translations": {
       "tr": {
-        "definition": "Din görevlisi, din adamı; ekonomi ve finans haberlerinde özellikle kamu politikalarında veya İslami finans danışma kurullarında etkili olan dini otorite.",
+        "definition": "Din görevlisi, din adamı; ekonomi ve finans haberlerinde özellikle kamu politikalarında veya İslami finans danışma kurullarında etkili olan dinî otorite.",
         "example": "Senior clerics on the advisory board approved the new sukuk structure. (Danışma kurulundaki kıdemli din alimleri yeni sukuk yapısını onayladı.)"
       },
       "en": {
@@ -12710,7 +12710,7 @@
     "order": 1636,
     "translations": {
       "tr": {
-        "definition": "Birleştirmek, tek çatı altında toplamak; dağınık sistemleri, standartları, ekipleri veya fiyat yapılarını uyumlu bir bütün haline getirmek.",
+        "definition": "Birleştirmek, tek çatı altında toplamak; dağınık sistemleri, standartları, ekipleri veya fiyat yapılarını uyumlu bir bütün hâline getirmek.",
         "example": "The new platform will unify customer data across all regional branches. (Yeni platform, tüm bölge şubelerindeki müşteri verilerini tek çatı altında birleştirecek.)"
       },
       "en": {
@@ -12891,7 +12891,7 @@
     "translations": {
       "tr": {
         "definition": "Kamulaştırmak, devletleştirmek; özel sektöre ait bir şirketi, bankayı veya doğal kaynak işletmesini devlet mülkiyetine geçirmek (İngiliz İngilizcesinde 'nationalise').",
-        "example": "The government moved to nationalize the troubled railway operator. (Hükümet, mali sıkıntıdaki demiryolu işletmecisini kamulaştırmak için harekete geçti.)"
+        "example": "The government moved to nationalize the troubled railway operator. (Hükümet, mali sıkıntıdaki demir yolu işletmecisini kamulaştırmak için harekete geçti.)"
       },
       "en": {
         "definition": "To transfer a private company, industry, or asset into public or state ownership (UK 'nationalise').",
@@ -12910,7 +12910,7 @@
     "order": 1646,
     "translations": {
       "tr": {
-        "definition": "Hızla, süratle, derhal ve gecikmeksizin.",
+        "definition": "Hızla, süratle, derhâl ve gecikmeksizin.",
         "example": "The incident response team acted swiftly to isolate the affected servers. (Olay müdahale ekibi, etkilenen sunucuları izole etmek için hızla harekete geçti.)"
       },
       "en": {
@@ -12990,7 +12990,7 @@
     "order": 1650,
     "translations": {
       "tr": {
-        "definition": "Onay, teyit, doğrulama; bir siparişin, finansal işlemin, rezervasyonun veya atamanın kesinleştiğini bildiren resmi belge ya da mesaj ('order/trade confirmation').",
+        "definition": "Onay, teyit, doğrulama; bir siparişin, finansal işlemin, rezervasyonun veya atamanın kesinleştiğini bildiren resmî belge ya da mesaj ('order/trade confirmation').",
         "example": "You will receive a written confirmation once the wire transfer is processed. (Banka havalesi işleme alındığında yazılı bir teyit alacaksınız.)"
       },
       "en": {
@@ -13010,7 +13010,7 @@
     "order": 1651,
     "translations": {
       "tr": {
-        "definition": "Önyargı; hukuk ve iş yazışmalarında yasal haklara zarar gelmesi veya hak kaybı ('without prejudice' / 'yasal haklarımız saklı kalmak kaydıyla'; ayrıca fiil olarak haklarına ya da çıkarlarına zarar vermek).",
+        "definition": "Ön yargı; hukuk ve iş yazışmalarında yasal haklara zarar gelmesi veya hak kaybı ('without prejudice' / 'yasal haklarımız saklı kalmak kaydıyla'; ayrıca fiil olarak haklarına ya da çıkarlarına zarar vermek).",
         "example": "The settlement offer was made without prejudice to our legal rights. (Uzlaşma teklifi, yasal haklarımız saklı kalmak kaydıyla sunuldu.)"
       },
       "en": {
@@ -13270,7 +13270,7 @@
     "order": 1664,
     "translations": {
       "tr": {
-        "definition": "Başarı, kazanım, başarıyla tamamlanan önemli iş veya hedef (özellikle özgeçmişlerde ve yıllık performans değerlendirmelerinde).",
+        "definition": "Başarı, kazanım, başarıyla tamamlanan önemli iş veya hedef (özellikle öz geçmişlerde ve yıllık performans değerlendirmelerinde).",
         "example": "Candidates should highlight measurable accomplishments rather than routine duties. (Adaylar, rutin görevler yerine ölçülebilir başarıları öne çıkarmalıdır.)"
       },
       "en": {
@@ -13283,14 +13283,14 @@
     "id": "bsl-1665",
     "term": "alas",
     "rank": 1665,
-    "pos": "adverb",
+    "pos": "interjection",
     "difficulty": 3,
     "tags": ["bsl", "english"],
     "relatedTerms": [],
     "order": 1665,
     "translations": {
       "tr": {
-        "definition": "Ne yazık ki, maalesef (ekonomi yorumlarında, köşe yazılarında ve konuşmalarda üzüntü veya hayal kırıklığı ifade eden zarf/ünlem).",
+        "definition": "Ne yazık ki, maalesef (ekonomi yorumlarında, köşe yazılarında ve konuşmalarda üzüntü veya hayal kırıklığı ifade eden ünlem).",
         "example": "The prototype looked promising, but alas, unit costs proved too high for mass production. (Prototip umut verici görünüyordu; ancak ne yazık ki birim maliyetler seri üretim için fazla yüksek çıktı.)"
       },
       "en": {
@@ -13330,7 +13330,7 @@
     "order": 1667,
     "translations": {
       "tr": {
-        "definition": "Muhtıra, resmi kurum içi yazışma/bilgi notu (kısaca 'memo'); hukuk ve finansta mutabakat zaptı ('memorandum of understanding' - MoU) veya yatırım bilgi dokümanı ('information memorandum').",
+        "definition": "Muhtıra, resmî kurum içi yazışma/bilgi notu (kısaca 'memo'); hukuk ve finansta mutabakat zaptı ('memorandum of understanding' - MoU) veya yatırım bilgi dokümanı ('information memorandum').",
         "example": "The two energy firms signed a memorandum of understanding on joint battery research. (İki enerji şirketi, ortak batarya araştırması konusunda bir mutabakat zaptı imzaladı.)"
       },
       "en": {
@@ -13410,7 +13410,7 @@
     "order": 1671,
     "translations": {
       "tr": {
-        "definition": "Zorbalık yapmak, yıldırmak, baskı kurarak sindirmek (iş yerinde mobbing uygulamak veya hakim konumdaki bir şirketin küçük tedarikçilere baskı yapması; ayrıca isim olarak zorba).",
+        "definition": "Zorbalık yapmak, yıldırmak, baskı kurarak sindirmek (iş yerinde mobbing uygulamak veya hâkim konumdaki bir şirketin küçük tedarikçilere baskı yapması; ayrıca isim olarak zorba).",
         "example": "Antitrust regulators fined the retailer for bullying smaller suppliers over pricing. (Rekabet kurumu, küçük tedarikçilere fiyat konusunda baskı uyguladığı için perakendeciye para cezası kesti.)"
       },
       "en": {
@@ -13490,7 +13490,7 @@
     "order": 1675,
     "translations": {
       "tr": {
-        "definition": "Yeniden değerleme; muhasebede duran varlıkların defter değerinin güncel gerçeğe uygun değere göre güncellenmesi, ayrıca sabit kur rejiminde ulusal paranın resmi değerinin yükseltilmesi (revalüasyon).",
+        "definition": "Yeniden değerleme; muhasebede duran varlıkların defter değerinin güncel gerçeğe uygun değere göre güncellenmesi, ayrıca sabit kur rejiminde ulusal paranın resmî değerinin yükseltilmesi (revalüasyon).",
         "example": "An upward revaluation of the company's commercial properties strengthened its balance sheet. (Şirketin ticari gayrimenkullerinin yukarı yönlü yeniden değerlemesi bilançosunu güçlendirdi.)"
       },
       "en": {
@@ -13571,7 +13571,7 @@
     "translations": {
       "tr": {
         "definition": "Yeniden satış, ikinci el satış; daha önce satın alınmış bir malın, mülkün veya menkul kıymetin tekrar satılması ('resale value' / ikinci el değeri).",
-        "example": "Wholesalers purchase goods in bulk for resale to independent retailers. (Toptancılar, bağımsız perakendecilere yeniden satış amacıyla malları toplu halde satın alır.)"
+        "example": "Wholesalers purchase goods in bulk for resale to independent retailers. (Toptancılar, bağımsız perakendecilere yeniden satış amacıyla malları toplu hâlde satın alır.)"
       },
       "en": {
         "definition": "The sale of goods, property, or securities that have previously been purchased, often discussed in terms of 'resale value' or goods bought 'for resale'.",
@@ -13630,7 +13630,7 @@
     "order": 1682,
     "translations": {
       "tr": {
-        "definition": "Hekim, tıp doktoru; iş dünyasında özellikle işyeri hekimliği, sağlık sigortası ve ilaç sektörü bağlamında kullanılır.",
+        "definition": "Hekim, tıp doktoru; iş dünyasında özellikle iş yeri hekimliği, sağlık sigortası ve ilaç sektörü bağlamında kullanılır.",
         "example": "Employees returning from extended medical leave must provide clearance from a licensed physician. (Uzun süreli hastalık izninden dönen çalışanlar, lisanslı bir hekimden çalışabilir raporu sunmalıdır.)"
       },
       "en": {
@@ -13770,7 +13770,7 @@
     "order": 1689,
     "translations": {
       "tr": {
-        "definition": "Bir tutmak, eşdeğer görmek ('equate A with B'); ayrıca finansal ve sayısal bağlamda belirli bir tutara veya orana karşılık gelmek ('equate to').",
+        "definition": "Bir tutmak, eş değer görmek ('equate A with B'); ayrıca finansal ve sayısal bağlamda belirli bir tutara veya orana karşılık gelmek ('equate to').",
         "example": "A 50-basis-point rate cut would equate to roughly $2 million in annual interest savings. (50 baz puanlık bir faiz indirimi, yıllık yaklaşık 2 milyon dolarlık faiz tasarrufuna karşılık gelecektir.)"
       },
       "en": {
@@ -14010,7 +14010,7 @@
     "order": 1701,
     "translations": {
       "tr": {
-        "definition": "Pasaport; iş seyahati ve Müşterini Tanı (KYC) kimlik doğrulamasında kullanılan resmi belge, ayrıca Avrupa finans hukukunda sınır ötesi faaliyet izni ('passporting').",
+        "definition": "Pasaport; iş seyahati ve Müşterini Tanı (KYC) kimlik doğrulamasında kullanılan resmî belge, ayrıca Avrupa finans hukukunda sınır ötesi faaliyet izni ('passporting').",
         "example": "International contractors must upload a valid passport copy during onboarding verification. (Uluslararası yükleniciler, işe başlama doğrulaması sırasında geçerli bir pasaport kopyası yüklemelidir.)"
       },
       "en": {
@@ -14091,7 +14091,7 @@
     "translations": {
       "tr": {
         "definition": "Acımasız, çok sert, yıpratıcı; iş dünyasında özellikle fiyat savaşları, rekabet koşulları veya maliyet kesintileri için ('brutal competition') kullanılır.",
-        "example": "A brutal price war in the budget airline sector squeezed industry margins. (Düşük maliyetli havayolu sektöründeki acımasız fiyat savaşı sektör marjlarını daralttı.)"
+        "example": "A brutal price war in the budget airline sector squeezed industry margins. (Düşük maliyetli hava yolu sektöründeki acımasız fiyat savaşı sektör marjlarını daralttı.)"
       },
       "en": {
         "definition": "Extremely harsh, unforgiving, and intense, frequently used in business for price wars, competition, or market downturns.",
@@ -14230,7 +14230,7 @@
     "order": 1712,
     "translations": {
       "tr": {
-        "definition": "Yığın, istif; bilişimde bir uygulamayı çalıştıran yazılım bileşenleri bütünü ('tech stack'), finansta ise borç ve özkaynak katmanları ('capital stack') (fiil olarak da kullanılır).",
+        "definition": "Yığın, istif; bilişimde bir uygulamayı çalıştıran yazılım bileşenleri bütünü ('tech stack'), finansta ise borç ve öz kaynak katmanları ('capital stack') (fiil olarak da kullanılır).",
         "example": "Modernizing our cloud tech stack reduced server maintenance costs by a third. (Bulut teknoloji yığınımızı modernize etmek, sunucu bakım maliyetlerini üçte bir oranında azalttı.)"
       },
       "en": {
@@ -14310,7 +14310,7 @@
     "order": 1716,
     "translations": {
       "tr": {
-        "definition": "Biyografi, özgeçmiş yazısı; iş dünyasında özellikle faaliyet raporlarında, izahnamelerde ve kurumsal web sitelerinde yer alan kısa yönetici tanıtım metni ('executive bio').",
+        "definition": "Biyografi, öz geçmiş yazısı; iş dünyasında özellikle faaliyet raporlarında, izahnamelerde ve kurumsal web sitelerinde yer alan kısa yönetici tanıtım metni ('executive bio').",
         "example": "Please send a short speaker biography and headshot for the conference brochure. (Lütfen konferans broşürü için kısa bir konuşmacı biyografisi ve portre fotoğrafı gönderin.)"
       },
       "en": {
@@ -14330,7 +14330,7 @@
     "order": 1717,
     "translations": {
       "tr": {
-        "definition": "Seri halinde olan, ardışık; üretim ve envanterde 'serial number' (seri numarası), girişimcilikte 'serial entrepreneur' (seri girişimci) ve finansta 'serial bond' (seri tahvil) ifadelerinde kullanılır.",
+        "definition": "Seri hâlinde olan, ardışık; üretim ve envanterde 'serial number' (seri numarası), girişimcilikte 'serial entrepreneur' (seri girişimci) ve finansta 'serial bond' (seri tahvil) ifadelerinde kullanılır.",
         "example": "Every warranted device is tracked in our database by its unique serial number. (Garanti kapsamındaki her cihaz, veri tabanımızda benzersiz seri numarasıyla takip edilir.)"
       },
       "en": {

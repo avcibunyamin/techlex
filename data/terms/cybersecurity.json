@@ -58,7 +58,7 @@
     "translations": {
       "tr": {
         "definition": "Verileri yalnızca yetkili tarafların okuyabileceği şekilde kodlayarak koruyan bir güvenlik yöntemidir.",
-        "example": "Müşteri verileri veritabanında encryption ile korunuyor."
+        "example": "Müşteri verileri veri tabanında encryption ile korunuyor."
       },
       "en": {
         "definition": "The process of converting data into a coded format to prevent unauthorized access, ensuring only authorized parties can read it.",
@@ -214,7 +214,7 @@
     "translations": {
       "tr": {
         "definition": "İnsanları manipüle ederek gizli bilgileri paylaşmaya veya güvenlik protokollerini ihlal etmeye yönlendiren psikolojik saldırı tekniğidir.",
-        "example": "Saldırgan, social engineering kullanarak resepsiyon görevlisini sunucu odasına girmeye ikna etti."
+        "example": "Saldırgan, social engineering kullanarak resepsiyon görevlisini sunucu odasının kapısını açmaya ikna etti."
       },
       "en": {
         "definition": "The psychological manipulation of people into performing actions or divulging confidential information for malicious purposes.",
@@ -423,7 +423,7 @@
     "translations": {
       "tr": {
         "definition": "Bir tehdidin bir güvenlik açığından yararlanma olasılığı ve bunun yaratacağı potansiyel etkinin bileşimidir.",
-        "example": "Risk değerlendirmesi sonucunda veritabanının yedeklenmesi öncelikli hale getirildi."
+        "example": "Risk değerlendirmesi sonucunda veri tabanının yedeklenmesi öncelikli hâle getirildi."
       },
       "en": {
         "definition": "The potential for loss or damage resulting from the likelihood of a threat exploiting a vulnerability and its impact.",
@@ -551,7 +551,7 @@
     "translations": {
       "tr": {
         "definition": "Multi-Factor Authentication; kullanıcı kimliğini doğrulamak için iki veya daha fazla bağımsız doğrulama faktörü gerektiren güvenlik yöntemidir.",
-        "example": "Tüm çalışan hesaplarında MFA zorunlu hale getirildi."
+        "example": "Tüm çalışan hesaplarında MFA zorunlu hâle getirildi."
       },
       "en": {
         "definition": "Multi-Factor Authentication; a security method requiring two or more independent verification factors to confirm a user's identity.",
@@ -629,7 +629,7 @@
     "translations": {
       "tr": {
         "definition": "Distributed Denial of Service; birden fazla kaynaktan eş zamanlı olarak hedef sisteme aşırı trafik göndererek hizmet dışı bırakmayı amaçlayan saldırıdır.",
-        "example": "Web sitesi üç saat süren bir DDoS saldırısı nedeniyle erişilemez hale geldi."
+        "example": "Web sitesi üç saat süren bir DDoS saldırısı nedeniyle erişilemez hâle geldi."
       },
       "en": {
         "definition": "Distributed Denial of Service; an attack that floods a target with traffic from multiple sources to overwhelm and disrupt its services.",
@@ -754,11 +754,11 @@
     "term": "SQL Injection",
     "translations": {
       "tr": {
-        "definition": "Web uygulamalarındaki giriş alanlarına kötü amaçlı SQL kodu enjekte ederek veritabanına yetkisiz erişim sağlayan saldırı tekniğidir.",
+        "definition": "Web uygulamalarındaki giriş alanlarına kötü amaçlı SQL kodu enjekte ederek veri tabanına yetkisiz erişim sağlayan saldırı tekniğidir.",
         "example": "Giriş formundaki SQL injection açığı sayesinde saldırgan tüm kullanıcı verilerini ele geçirdi."
       },
       "en": {
-        "definition": "An attack technique that injects malicious SQL code through input fields to manipulate or access the database unauthorized.",
+        "definition": "An attack technique that injects malicious SQL code through input fields to access or manipulate the database without authorization.",
         "example": "The SQL injection vulnerability in the login form allowed the attacker to dump the entire user database."
       }
     },
@@ -835,7 +835,7 @@
     "term": "SIEM",
     "translations": {
       "tr": {
-        "definition": "Security Information and Event Management; güvenlik olaylarını gerçek zamanlı olarak toplayan, analiz eden ve raporlayan merkezi güvenlik yönetim sistemidir.",
+        "definition": "Security Information and Event Management; güvenlik olaylarını gerçek zamanlı olarak toplayan, analiz eden ve raporlayan merkezî güvenlik yönetim sistemidir.",
         "example": "SIEM sistemi gece yarısı şüpheli bir giriş denemesi tespit ederek alarm üretti."
       },
       "en": {
@@ -861,7 +861,7 @@
     "term": "SOC",
     "translations": {
       "tr": {
-        "definition": "Security Operations Center; bir kuruluşun güvenlik olaylarını 7/24 izleyen, analiz eden ve müdahale eden merkezi güvenlik birimi.",
+        "definition": "Security Operations Center; bir kuruluşun güvenlik olaylarını 7/24 izleyen, analiz eden ve müdahale eden merkezî güvenlik birimi.",
         "example": "SOC ekibi, şüpheli ağ trafiğini tespit ederek hemen müdahale etti."
       },
       "en": {
@@ -1190,7 +1190,7 @@
     "translations": {
       "tr": {
         "definition": "Bir sistemin normal çalışma durumunu tanımlayan referans noktasıdır; anormallikleri tespit etmek için kullanılır.",
-        "example": "Ağ trafiği baseline'ı oluşturularak olağandışı aktiviteler daha hızlı tespit ediliyor."
+        "example": "Ağ trafiği baseline'ı oluşturularak olağan dışı aktiviteler daha hızlı tespit ediliyor."
       },
       "en": {
         "definition": "A reference point defining the normal operating state of a system, used to detect deviations and anomalies.",
@@ -1339,7 +1339,7 @@
     "term": "Buffer Overflow",
     "translations": {
       "tr": {
-        "definition": "Bir programın bellek tamponunun kapasitesinden fazla veri yazılarak komşu bellek alanlarının üzerine yazılmasına neden olan güvenlik açığıdır.",
+        "definition": "Bir programın bellek tamponuna kapasitesinden fazla veri yazılarak komşu bellek alanlarının üzerine yazılmasına neden olan güvenlik açığıdır.",
         "example": "Buffer overflow açığı sayesinde saldırgan kendi kodunu çalıştırarak sistem üzerinde kontrol sağladı."
       },
       "en": {
@@ -1592,7 +1592,7 @@
     "term": "Reverse Shell",
     "translations": {
       "tr": {
-        "definition": "Hedef sistemin saldırganın kontrol sunucusuna geri bağlantı kurmasını sağlayan, uzaktan komut çalıştırma imkanı veren tekniktir.",
+        "definition": "Hedef sistemin saldırganın kontrol sunucusuna geri bağlantı kurmasını sağlayan, uzaktan komut çalıştırma imkânı veren tekniktir.",
         "example": "Saldırgan, web uygulamasındaki açıktan yararlanarak sunucuda bir reverse shell elde etti."
       },
       "en": {
@@ -1619,7 +1619,7 @@
     "translations": {
       "tr": {
         "definition": "Kullanıcı etkileşimi olmadan kendi kendine çoğalarak ağ üzerinden diğer sistemlere yayılan kötü amaçlı yazılımdır.",
-        "example": "Worm, yamayı uygulanmamış sistemlere otomatik olarak yayılarak tüm ağı etkiledi."
+        "example": "Worm, yama uygulanmamış sistemlere otomatik olarak yayılarak tüm ağı etkiledi."
       },
       "en": {
         "definition": "Self-replicating malware that spreads across networks to other systems without requiring user interaction.",
@@ -1771,7 +1771,7 @@
     "translations": {
       "tr": {
         "definition": "Advanced Encryption Standard; dünya genelinde en yaygın kullanılan simetrik şifreleme algoritmasıdır. 128, 192 veya 256 bit anahtar uzunluğu kullanır.",
-        "example": "Veritabanındaki hassas veriler AES-256 algoritmasıyla şifreleniyor."
+        "example": "Veri tabanındaki hassas veriler AES-256 algoritmasıyla şifreleniyor."
       },
       "en": {
         "definition": "Advanced Encryption Standard; the most widely used symmetric encryption algorithm, supporting 128, 192, or 256-bit key lengths.",
@@ -1821,7 +1821,7 @@
     "translations": {
       "tr": {
         "definition": "Herhangi bir boyuttaki veriyi sabit uzunlukta benzersiz bir değere dönüştüren tek yönlü matematiksel fonksiyondur.",
-        "example": "Parolalar veritabanında hash'lenerek saklanır, bu sayede doğrudan okunamazlar."
+        "example": "Parolalar veri tabanında hash'lenerek saklanır, bu sayede doğrudan okunamazlar."
       },
       "en": {
         "definition": "A one-way mathematical function that converts data of any size into a fixed-length unique value.",
@@ -1920,8 +1920,8 @@
     "term": "TLS/SSL",
     "translations": {
       "tr": {
-        "definition": "İnternet üzerindeki iletişimi şifreleyerek güvenli hale getiren kriptografik protokollerdir. HTTPS bu protokolleri kullanır.",
-        "example": "Web sitesi TLS 1.3 kullanarak kullanıcı verileri aktarım sırasında şifreleniyor."
+        "definition": "İnternet üzerindeki iletişimi şifreleyerek güvenli hâle getiren kriptografik protokollerdir. HTTPS bu protokolleri kullanır.",
+        "example": "Web sitesi TLS 1.3 kullanarak kullanıcı verilerini aktarım sırasında şifreliyor."
       },
       "en": {
         "definition": "Cryptographic protocols that encrypt internet communications to ensure secure data transmission. HTTPS relies on these protocols.",
@@ -2094,7 +2094,7 @@
     "translations": {
       "tr": {
         "definition": "Verileri kriptografik olarak birbirine bağlı bloklarda saklayan, dağıtık ve değiştirilemez bir dijital kayıt defteridir.",
-        "example": "Blockchain teknolojisi, işlem kayıtlarının değiştirilmesini pratik olarak imkansız hale getiriyor."
+        "example": "Blockchain teknolojisi, işlem kayıtlarının değiştirilmesini pratik olarak imkânsız hâle getiriyor."
       },
       "en": {
         "definition": "A distributed, immutable digital ledger that stores data in cryptographically linked blocks.",

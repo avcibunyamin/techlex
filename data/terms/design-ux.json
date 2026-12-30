@@ -58,8 +58,8 @@
     "term": "Accessibility (a11y)",
     "translations": {
       "tr": {
-        "definition": "Ürün ve hizmetlerin engelli bireyler dahil herkes tarafından kullanılabilir olmasını sağlayan tasarım ilkeleri ve uygulamalarıdır.",
-        "example": "Ekran okuyucu desteği eklenerek uygulamanın erişilebilirliği WCAG AA standartlarına uygun hale getirildi."
+        "definition": "Ürün ve hizmetlerin engelli bireyler dâhil herkes tarafından kullanılabilir olmasını sağlayan tasarım ilkeleri ve uygulamalarıdır.",
+        "example": "Ekran okuyucu desteği eklenerek uygulamanın erişilebilirliği WCAG AA standartlarına uygun hâle getirildi."
       },
       "en": {
         "definition": "Design principles and practices that ensure products and services are usable by everyone, including people with disabilities.",
@@ -221,7 +221,7 @@
     "translations": {
       "tr": {
         "definition": "Tasarım sürecinin her aşamasında gerçek kullanıcıların ihtiyaçlarını, davranışlarını ve geri bildirimlerini ön plana alan tasarım felsefesidir.",
-        "example": "İnsan merkezli tasarım yaklaşımıyla geliştirilen ATM arayüzü, yaşlı kullanıcılar tarafından kolayca kullanılabilir hale geldi."
+        "example": "İnsan merkezli tasarım yaklaşımıyla geliştirilen ATM arayüzü, yaşlı kullanıcılar tarafından kolayca kullanılabilir hâle geldi."
       },
       "en": {
         "definition": "A design philosophy that prioritizes real users' needs, behaviors, and feedback at every stage of the design process.",
@@ -239,7 +239,7 @@
     "translations": {
       "tr": {
         "definition": "Farklı yetenek, yaş, kültür ve bağlamlardaki tüm kullanıcıları kapsayacak şekilde ürün tasarlama yaklaşımıdır.",
-        "example": "Kapsayıcı tasarım ilkeleri uygulanarak uygulama hem tek elle hem de sesli komutlarla kullanılabilir hale getirildi."
+        "example": "Kapsayıcı tasarım ilkeleri uygulanarak uygulama hem tek elle hem de sesli komutlarla kullanılabilir hâle getirildi."
       },
       "en": {
         "definition": "An approach to designing products that accommodate users of all abilities, ages, cultures, and contexts.",
@@ -508,7 +508,7 @@
     "term": "Mockup",
     "translations": {
       "tr": {
-        "definition": "Nihai ürünün görsel tasarımını renkler, tipografi ve görseller dahil yüksek detayla gösteren statik tasarım çıktısıdır.",
+        "definition": "Nihai ürünün görsel tasarımını renkler, tipografi ve görseller dâhil yüksek detayla gösteren statik tasarım çıktısıdır.",
         "example": "Onaylanan wireframe'ler üzerinden yüksek kaliteli mockup'lar hazırlandı ve müşteriye sunuldu."
       },
       "en": {
@@ -761,7 +761,7 @@
     "translations": {
       "tr": {
         "definition": "Dijital arayüz öğelerinin gerçek dünyadaki fiziksel nesnelere benzeyecek şekilde tasarlandığı tasarım yaklaşımıdır.",
-        "example": "iOS'un ilk versiyonlarında not defteri uygulaması, gerçek sarı çizgili kağıt görünümünde tasarlanmıştı."
+        "example": "iOS'un ilk versiyonlarında not defteri uygulaması, gerçek sarı çizgili kâğıt görünümünde tasarlanmıştı."
       },
       "en": {
         "definition": "A design approach where digital interface elements are designed to resemble real-world physical objects.",
@@ -1012,7 +1012,7 @@
     "term": "Component",
     "translations": {
       "tr": {
-        "definition": "Birden fazla yerde kullanılabilen, merkezi olarak yönetilen yeniden kullanılabilir tasarım öğesidir.",
+        "definition": "Birden fazla yerde kullanılabilen, merkezî olarak yönetilen yeniden kullanılabilir tasarım öğesidir.",
         "example": "Navigasyon çubuğu bir component olarak oluşturuldu; güncelleme yapıldığında tüm sayfalara otomatik yansıyor."
       },
       "en": {
@@ -1102,8 +1102,8 @@
     "term": "Design System (Figma)",
     "translations": {
       "tr": {
-        "definition": "Figma'da paylaşılan bileşenler, stiller ve kurallardan oluşan, ekipler arası tutarlılık sağlayan merkezi tasarım kütüphanesidir.",
-        "example": "Şirketin Figma design system'ı tüm ürün ekiplerine paylaşılarak tutarlı bir marka deneyimi sağlandı."
+        "definition": "Figma'da paylaşılan bileşenler, stiller ve kurallardan oluşan, ekipler arası tutarlılık sağlayan merkezî tasarım kütüphanesidir.",
+        "example": "Şirketin Figma design system'ı tüm ürün ekipleriyle paylaşılarak tutarlı bir marka deneyimi sağlandı."
       },
       "en": {
         "definition": "A centralized design library in Figma consisting of shared components, styles, and guidelines that ensure consistency across teams.",
@@ -1121,7 +1121,7 @@
     "translations": {
       "tr": {
         "definition": "Figma'da birden fazla şekli birleştirme, çıkarma, kesişim ve hariç tutma işlemleriyle yeni şekiller oluşturma araçlarıdır.",
-        "example": "İki daireden boolean union işlemiyle birleştirilerek özel bir logo şekli oluşturuldu."
+        "example": "İki daire boolean union işlemiyle birleştirilerek özel bir logo şekli oluşturuldu."
       },
       "en": {
         "definition": "Tools in Figma for creating new shapes by combining multiple shapes through union, subtract, intersect, and exclude operations.",
@@ -1139,7 +1139,7 @@
     "translations": {
       "tr": {
         "definition": "Figma'da prototip geçişlerinde eşleşen katmanlar arasında otomatik olarak akıcı animasyonlar oluşturan özelliktir.",
-        "example": "Smart Animate ile bir butonun tıklanınca genişleyerek kart haline dönüşmesi animasyonu oluşturuldu."
+        "example": "Smart Animate ile bir butonun tıklanınca genişleyerek kart hâline dönüşmesi animasyonu oluşturuldu."
       },
       "en": {
         "definition": "A Figma feature that automatically creates smooth animations between matching layers in prototype transitions.",
@@ -1174,7 +1174,7 @@
     "term": "Variables (Figma)",
     "translations": {
       "tr": {
-        "definition": "Figma'da renk, sayı, metin ve boolean gibi değerleri merkezi olarak tanımlayıp yönetmeyi sağlayan dinamik değişken sistemidir.",
+        "definition": "Figma'da renk, sayı, metin ve boolean gibi değerleri merkezî olarak tanımlayıp yönetmeyi sağlayan dinamik değişken sistemidir.",
         "example": "Tema değişikliği için light ve dark modda farklı değerler döndüren color variable'ları tanımlandı."
       },
       "en": {
@@ -1462,7 +1462,7 @@
     "term": "Atomic Design",
     "translations": {
       "tr": {
-        "definition": "Tasarım bileşenlerini atom, molekül, organizma, şablon ve sayfa olmak üzere beş katmanda organize eden metodolojdir.",
+        "definition": "Tasarım bileşenlerini atom, molekül, organizma, şablon ve sayfa olmak üzere beş katmanda organize eden metodolojidir.",
         "example": "Atomic design yaklaşımıyla buton (atom), arama çubuğu (molekül) ve header (organizma) şeklinde bileşen yapısı kuruldu."
       },
       "en": {
@@ -1535,7 +1535,7 @@
     "translations": {
       "tr": {
         "definition": "Yazılım geliştirme ve proje yönetiminde esnek, yinelemeli ve iş birliğine dayalı çalışma metodolojisidir.",
-        "example": "Agile metodolojisiyle iki haftalık sprint'ler halinde çalışarak müşteriye düzenli olarak çalışan ürün teslim edildi."
+        "example": "Agile metodolojisiyle iki haftalık sprint'ler hâlinde çalışarak müşteriye düzenli olarak çalışan ürün teslim edildi."
       },
       "en": {
         "definition": "A flexible, iterative, and collaborative working methodology in software development and project management.",
@@ -1570,7 +1570,7 @@
     "term": "Kanban",
     "translations": {
       "tr": {
-        "definition": "İş akışını görsel bir tahta üzerinde sütunlar halinde (Yapılacak, Devam Eden, Tamamlanan) yöneten proje yönetim yöntemidir.",
+        "definition": "İş akışını görsel bir tahta üzerinde sütunlar hâlinde (Yapılacak, Devam Eden, Tamamlanan) yöneten proje yönetim yöntemidir.",
         "example": "Tasarım ekibi Kanban tahtasıyla iş yükünü görselleştirerek aynı anda en fazla üç görev üzerinde çalışıyor."
       },
       "en": {
@@ -1643,7 +1643,7 @@
     "translations": {
       "tr": {
         "definition": "Yapılması planlanan ancak henüz başlanmamış tüm iş öğelerinin öncelik sırasına göre listelendiği havuzdur.",
-        "example": "Product backlog'a eklenen 50 kullanıcı hikayesi, Product Owner tarafından önceliklendirilerek sprint'lere dağıtıldı."
+        "example": "Product backlog'a eklenen 50 kullanıcı hikâyesi, Product Owner tarafından önceliklendirilerek sprint'lere dağıtıldı."
       },
       "en": {
         "definition": "A pool where all planned but not yet started work items are listed in order of priority.",
@@ -1660,7 +1660,7 @@
     "term": "User Story Points",
     "translations": {
       "tr": {
-        "definition": "Bir kullanıcı hikayesinin karmaşıklığını ve gerekli çabayı göreli olarak tahmin etmek için kullanılan soyut ölçü birimidir.",
+        "definition": "Bir kullanıcı hikâyesinin karmaşıklığını ve gerekli çabayı göreli olarak tahmin etmek için kullanılan soyut ölçü birimidir.",
         "example": "Login sayfası tasarımı 3 puan, dashboard tasarımı 8 puan olarak tahmin edildi."
       },
       "en": {
