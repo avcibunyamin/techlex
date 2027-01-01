@@ -336,14 +336,35 @@ export function termForms(term: string): string[] {
     .sort((a, b) => b.length - a.length);
 }
 
+const ABBREVIATION = /^(?=(?:.*[A-Z0-9]){2})[A-Za-z0-9]+$/;
+
+/**
+ * The names inside a card's name: both of "CNN (Convolutional Neural Network)", the first of "Plugin (Figma)",
+ * each of "TLS/SSL", and "line-height" for "Line Height".
+ */
+function namesWithin(term: string): string[] {
+  const noted = /^(.+?)\s*\(([^()]+)\)$/.exec(term.trim());
+  // one of the two is short for the other; "(Figma)", "(DNS)" only say where the word belongs
+  const named = !noted ? [term] : ABBREVIATION.test(noted[1]) !== ABBREVIATION.test(noted[2]) ? [noted[1], noted[2]] : [noted[1]];
+  const names = named.flatMap((name) => {
+    const parts = name.split(/\s*\/\s*/);
+    return parts.every((part) => part.length > 1) ? parts : [name];
+  });
+  return names.flatMap((name) => (/\s/.test(name) ? [name, name.replace(/\s+/g, '-')] : [name]));
+}
+
 /**
  * Replaces every occurrence of the term (or a simple inflected form) in the sentence with
  * CLOZE_BLANK. Case-insensitive and word-boundary aware ("cat" does not match "category").
- * Returns null when the term does not occur.
+ * When the full name does not occur, the names within it are tried. Returns null when none occurs.
  */
 export function maskTermInSentence(sentence: string, term: string): ClozeMask | null {
   if (!sentence || !term.trim()) return null;
-  const forms = termForms(term);
+  return maskForms(sentence, termForms(term))
+    ?? maskForms(sentence, namesWithin(term).flatMap(termForms).sort((a, b) => b.length - a.length));
+}
+
+function maskForms(sentence: string, forms: readonly string[]): ClozeMask | null {
   const lower = normalize(sentence);
 
   let masked = '';

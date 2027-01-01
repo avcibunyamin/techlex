@@ -307,4 +307,18 @@ check('prefix terms do not match inside compound words', () => {
   expectEqual(maskTermInSentence('Supersonic jets cross the ocean quickly.', 'super'), null, 'super in Supersonic');
 });
 
+check('a card name with an abbreviation, a note, a slash or a hyphen is found as the sentence writes it', () => {
+  expectMasked('We built a CNN to read X-rays.', 'CNN (Convolutional Neural Network)', `We built a ${B} to read X-rays.`, 'CNN');
+  expectMasked('ResNet-152 is a residual network with skip connections.', 'Residual Network (ResNet)',
+    `${B}-152 is a ${B} with skip connections.`, 'ResNet');   // the other name would give the answer away
+  expectMasked('Two LLMs answered.', 'Large Language Model (LLM)', `Two ${B} answered.`, 'LLMs');
+  expectMasked('The Unsplash plugin adds photos to Figma.', 'Plugin (Figma)', `The Unsplash ${B} adds photos to Figma.`, 'plugin');   // a note is no name
+  expectMasked('Before the DNS move we lowered the TTL.', 'TTL (DNS)', `Before the DNS move we lowered the ${B}.`, 'TTL');   // a short note is no name either
+  expectMasked('The site uses TLS 1.3.', 'TLS/SSL', `The site uses ${B} 1.3.`, 'TLS');
+  expectMasked('The line-height was set to 1.6.', 'Line Height', `The ${B} was set to 1.6.`, 'line-height');
+  expectMasked('An A/B test and A/B testing differ.', 'A/B Testing (ML)', `An A/B test and ${B} differ.`, 'A/B testing');
+  expectEqual(maskTermInSentence('Group A and group B were compared.', 'A/B Testing'), null, 'one letter is no name');
+  expectMasked('CI/CD runs on every push; CI is fast.', 'CI/CD', `${B} runs on every push; CI is fast.`, 'CI/CD');   // the full name first, as before
+});
+
 console.log(`cloze-quiz: ${passed} checks passed`);
